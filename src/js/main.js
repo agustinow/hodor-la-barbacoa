@@ -23,6 +23,8 @@ function watchPace(ms) {
 }
 
 function frame(now) {
+  // Se pide antes de dibujar: un error pierde un cuadro, no la partida.
+  requestAnimationFrame(frame)
   watchPace(now - last)
   let dt = Math.min(0.06, (now - last) / 1000)
   last = now
@@ -41,8 +43,13 @@ function frame(now) {
     else update(d)
     dt -= d
   }
-  draw()
-  requestAnimationFrame(frame)
+  try {
+    draw()
+  } catch (error) {
+    console.error(error)
+    fitted = 0
+    fitCanvas()
+  }
 }
 
 // Dibuja cada imagen una vez, a un tamaño parecido al del juego y dentro del cuadro. Si no,

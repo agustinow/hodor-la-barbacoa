@@ -151,3 +151,21 @@
   for (let i = 0; i < heroes.length; i++)
     if (heroBySprite[heroSprite(i)] !== i) throw Error('ID de personaje ' + i)
 }
+
+// Retroceder disparando recorre los pasos al revés, sin salirse en ningún punto del ciclo.
+{
+  hero = 0
+  start()
+  choices = [26]
+  choose(0)
+  enter(1)
+  const orig = drawSprite,
+    seen = new Set()
+  drawSprite = ({ bounds }) => seen.add(bounds)
+  anim.stance = 1
+  anim.look = pi
+  for (let i = 0; i < 10000; i++)
+    actor(heroSprite(0), 300, 200, 53, 1, { walk: true, blend: 1, bearing: 0, cycle: i / 10000 }, true)
+  check(seen.size === 6 && !seen.has(undefined), 'marcha hacia atrás')
+  drawSprite = orig
+}

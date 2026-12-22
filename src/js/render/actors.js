@@ -258,7 +258,7 @@ function stridePose(id, x, y, h, f, q, ghost, controlled) {
     const upright = { 0: 5, 4: 2 }[row]
     sprite = upright ? stepSprite(id, row, upright) : kickSprite(motion.swing)
   } else if (amount > 0)
-    sprite = stepSprite(id, row, moving ? stepIndex(backwards ? 0.999 - cycle : cycle) : standFrame[row])
+    sprite = stepSprite(id, row, moving ? stepIndex(backwards ? 1 - cycle : cycle) : standFrame[row])
   else if (motion) sprite = kickSprite(motion.swing)
   else sprite = { art: standingArt, bounds: restBounds[id] }
 
