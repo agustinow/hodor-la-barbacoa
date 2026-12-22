@@ -4,7 +4,17 @@
 
 La versión 0.10 describía la v26. Esta revisión parte de la [versión 33 publicada](https://hodor-la-barbacoa.juicyazure128.chatgpt.site) y del [código 05190e9](https://github.com/agustinow/hodor-la-barbacoa/tree/05190e9). La v33 es la línea de base para comparar. El avance posterior figura a continuación.
 
-## Primera entrega sobre la v33
+## Versiones previas al segundo bloque de combate
+
+| Producción | Código en main | Cambio |
+| --- | --- | --- |
+| v34 | [ccce65a](https://github.com/agustinow/hodor-la-barbacoa/commit/ccce65a) | Inicio Rápido en debug, armadura, Hodor, Fede C, Cámara Full Frame y Facu |
+| v35 | [e878dcf](https://github.com/agustinow/hodor-la-barbacoa/commit/e878dcf) | Menú de sinergias en tres páginas |
+| v36 | [db358ad](https://github.com/agustinow/hodor-la-barbacoa/commit/db358ad) | Inicio Rápido siempre visible con perfil de práctica aislado |
+
+La v36 es la referencia para comparar los próximos ataques, los objetos y las partidas guardadas. Para la validación aislada de armadura se conserva la referencia v33.
+
+## Avance sobre la v33
 
 - [x] **Inicio Rápido.** Siempre visible en la portada. Elegir personaje, piso y un jefe válido. «Desde la base» ofrece el objeto inicial. «Ir al jefe» entra con el equipo de origen y la energía llena. Ambos usan dificultad normal y un perfil temporal.
 - [x] **Armadura.** Valores individuales en los 12 tipos comunes y los nueve encuentros. Penetración inicial cero. Las crías y las invocaciones heredan la definición de su tipo.
