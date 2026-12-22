@@ -20,6 +20,8 @@ const textures = []
 function texture(src, scale = 1) {
   const image = new Image()
   image.src = src
+  // Adelantá la decodificación sin bloquear el menú si la promesa no se resuelve.
+  image.decode?.().catch(() => {})
   image.scale = scale
   textures.push(image)
   return image

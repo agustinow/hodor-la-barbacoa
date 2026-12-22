@@ -61,19 +61,18 @@ function warmUp() {
   }
 }
 
+const loadingHint = document.getElementById?.('hint')
 function load() {
   rect(0, 0, 640, 360, night)
   head('HODOR', 320, 160, 36, gold, 'center')
   tag('Prendiendo la parrilla', 320, 203, cream, 'center')
   stat(222, 227, 196, textures.filter(a => a.naturalWidth).length / textures.length, ice)
+  if (loadingHint) loadingHint.textContent = ''
   if (textures.every(a => a.complete && a.naturalWidth)) {
-    // Decodificar ahora evita un tirón la primera vez que aparece cada dibujo.
-    const decoded = textures.map(a => a.decode?.().catch(() => {}))
-    Promise.all([document.fonts.ready, ...decoded]).then(() => {
-      warmUp()
-      late.forEach(load => load())
-      requestAnimationFrame(frame)
-    })
+    // Las imágenes ya se pueden dibujar. Las fuentes se aplican al llegar, sin frenar el menú.
+    warmUp()
+    late.forEach(load => load())
+    requestAnimationFrame(frame)
   } else if (textures.some(a => a.complete && !a.naturalWidth)) {
     label('No se cargó el arte. Volvé a abrir el juego.', 320, 260, 12, red, 'center')
   } else requestAnimationFrame(load)
@@ -81,6 +80,6 @@ function load() {
 
 if (window.ResizeObserver) new ResizeObserver(fitCanvas).observe(cv)
 touch = matchMedia('(pointer:coarse)').matches
-document.fonts.load('12px Cover')
-document.fonts.load('12px Body')
+for (const font of ['Cover', 'Body', 'Head'])
+  document.fonts?.load?.('12px ' + font)?.catch(() => {})
 load()

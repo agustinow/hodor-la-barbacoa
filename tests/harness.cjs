@@ -51,4 +51,4 @@ function loadGame({ seed } = {}) {
   return { run, runFile: file => run(read(file), file) }
 }
 
-module.exports = { loadGame, root, read }
+module.exports = { loadGame, root, read, fakeContext }

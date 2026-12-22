@@ -5,8 +5,9 @@
     "node": ">=22.8"
   },
   "scripts": {
-    "test": "node tests/run.cjs && node tests/music.cjs",
+    "test": "node tests/run.cjs && node tests/music.cjs && node tests/site.cjs",
     "balance": "node tools/balance.cjs",
+    "build:site": "node tools/site.cjs",
     "build": "python3 tools/build.py",
     "images": "node tools/images.cjs",
     "serve": "python3 -m http.server 8000 --directory src",

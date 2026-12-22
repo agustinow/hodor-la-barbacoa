@@ -19,6 +19,7 @@ Hace falta Node 22.8 o posterior, fijado en `mise.toml`, y Python 3 para armar e
 | `node tests/run.cjs aim` | Corre solo las suites que coinciden con el filtro |
 | `npm run balance 40` | Simula 400 partidas por dificultad |
 | `npm run build` | Arma el HTML offline |
+| `npm run build:site` | Arma el sitio en `dist/` con el JavaScript integrado en la página |
 | `npm run images` | Convierte los originales a WebP |
 | `npm run format` | Aplica Prettier |
 
@@ -116,4 +117,4 @@ Facu carga la patada en 1,4 s, o 1,12 s con la M4. Hace 5 de daño con un toque 
 
 ## Publicar
 
-El sitio es HODOR · La Barbacoa, con acceso público. Se publica el contenido de `src` cuando Odella lo aprueba, después de pasar las pruebas. Revisá los recuerdos del chat antes de compartirlo: incluyen mensajes reales.
+El sitio es HODOR · La Barbacoa, con acceso público. Ejecutá `npm run build:site` y publicá el contenido de `dist` cuando Odella lo aprueba, después de pasar las pruebas. Revisá los recuerdos del chat antes de compartirlo: incluyen mensajes reales.
