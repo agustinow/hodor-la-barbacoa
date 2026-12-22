@@ -1,11 +1,17 @@
 function speaker() {
-  return r.kind === 'home'
-    ? pals[run.z]
-    : r.kind === 'friend'
-      ? r.guest || 'Mautone'
-      : r.kind === 'shop'
-        ? 'Facu'
-        : null
+  const me = heroes[hero].name
+  if (r.kind === 'home') {
+    const host = pals[run.z]
+    if (host !== me) return host
+    return inHub() ? 'Burger Vilas' : 'Guille'
+  }
+  if (r.kind === 'friend') {
+    const host = r.guest || 'Mautone'
+    if (host !== me) return host
+    return hero === HERO.mautone ? 'Fede C' : 'Mautone'
+  }
+  if (r.kind === 'shop') return hero === HERO.facu ? 'Autoservicio' : 'Facu'
+  return null
 }
 
 function rollLine(name) {
@@ -24,14 +30,13 @@ function rollLine(name) {
 }
 
 function dialogue() {
-  if (hero === HERO.facu && r.kind === 'shop')
-    return ['Dejá la plata en la caja, fui a jugar.', 'La caja está abierta. Te tengo fe.']
   const pool = lines[speaker()] || lines.Odella
   return pool[r.line] || pool[0]
 }
 
-function act() {
+function act(hostOnly = false) {
   if (state !== 'play' || !r.clear) return
+  if (!hostOnly && hasDiceTable() && (r.paid || dist(p, diceTable) < 65)) return openDice()
   if (r.kind === 'boss') {
     if (memoOpen) {
       memoOpen = false
@@ -76,4 +81,49 @@ function act() {
     if (!run.z) mode('deal')
     else draft('gift')
   }
+}
+
+const diceTable = { x: 524, y: 246 }
+const dicePrice = 5
+const hasDiceTable = () => r.kind === 'friend' && r.d20 && !r.roll
+
+function openDice() {
+  if (state === 'play' && hasDiceTable()) mode('dice')
+}
+
+function rollD20() {
+  if (state !== 'dice' || !hasDiceTable() || p.money < dicePrice) return
+  p.money -= dicePrice
+  r.roll = 1 + Math.floor(Math.random() * 20)
+  anim.screen = 0
+  buttons = []
+  cursor = 0
+  tone(360, 0.3, 'triangle', 0.06, 960)
+  if (r.roll === 1) {
+    const loss = Math.min(2, p.money)
+    p.money -= loss
+    r.result = loss ? 'Pifia crítica · Perdiste ' + loss + ' extra' : 'Pifia crítica · Te quedaste sin monedas'
+  } else if (r.roll <= 7) r.result = 'Fallaste la tirada'
+  else if (r.roll <= 12 && p.hp < p.max) {
+    heal(1)
+    r.result = 'Descanso corto · +1 vida'
+  } else if (r.roll <= 16) {
+    const coins = r.roll <= 12 ? dicePrice : 8
+    p.money += coins
+    r.result = 'Recompensa · +' + coins + ' monedas'
+  } else {
+    const tier = r.roll === 20 ? 'Dorado' : 'Épico'
+    const id = pick(pool().filter(i => loot[i].tier === tier && loot[i].kind === 'Pasivo'))
+    if (id == null) {
+      const coins = tiers[tier].cost
+      p.money += coins
+      r.result = 'Colección completa · +' + coins + ' monedas'
+    } else {
+      give(id, true)
+      r.prize = id
+      r.result = tier + ' · ' + loot[id].name
+    }
+  }
+  // La animación revela una tirada ya liquidada. Recargar no da otra oportunidad.
+  checkpoint()
 }

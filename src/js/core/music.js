@@ -19,7 +19,7 @@ let restartSong = false
 function songIndex() {
   if (state === 'album') return listening
   if (
-    ['play', 'choice', 'pause', 'deal'].includes(state) ||
+    ['play', 'choice', 'pause', 'deal', 'dice'].includes(state) ||
     (['settings', 'help', 'bestiary'].includes(state) && back === 'pause')
   )
     return (run?.z ?? 0) + 1
@@ -108,7 +108,7 @@ function music() {
   const fight = state === 'play' && !r.clear
   const boss = fight && r.kind === 'boss'
   const paused = state === 'pause' || (['settings', 'help', 'bestiary'].includes(state) && back === 'pause')
-  const quiet = state === 'choice' || state === 'deal' || (state === 'play' && r.clear)
+  const quiet = state === 'choice' || state === 'deal' || state === 'dice' || (state === 'play' && r.clear)
   const gain = level * 0.084 * (paused ? 0.25 : quiet ? 0.73 : boss ? 1.12 : 1)
   const freq = paused ? 930 : quiet ? 4900 : 18000
   const mix = gain + '-' + freq

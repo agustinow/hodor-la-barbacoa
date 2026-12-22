@@ -25,6 +25,14 @@ function update(dt) {
   })
   if (!r.clear) return updateCombat(dt)
   moveShots(dt)
+  if (r.rewardDelay > 0) {
+    r.rewardDelay -= dt
+    if (r.rewardDelay <= 1e-9) {
+      delete r.rewardDelay
+      draft('trial')
+    }
+    return
+  }
   checkExits()
 }
 

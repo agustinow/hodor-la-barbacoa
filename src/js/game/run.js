@@ -60,7 +60,8 @@ function floor() {
       room.mirror = Math.random() < 0.5
     } else if (room.kind === 'boss') room.layout = 1
   const friend = rooms.find(q => q.kind === 'friend')
-  friend.guest = hero !== HERO.fedeC && run.z % 2 === 0 ? 'Fede C' : 'Mautone'
+  friend.guest = run.z % 2 === 0 ? 'Fede C' : 'Mautone'
+  friend.d20 = Math.random() < 0.2
   run.alt = !!zones[run.z].alt && Math.random() < 0.5
   run.rooms = rooms
   run.floorHit = false
@@ -209,7 +210,7 @@ function clearRoom() {
     r.paid = true
     run.trials = (run.trials || 0) + 1
     if (run.trials === 3) award(GOAL.guia)
-    draft('trial')
+    r.rewardDelay = 1
   } else if (Math.random() < (hard ? 0.1 : 0.2)) heal(1)
   if (state === 'play') checkpoint()
 }

@@ -11,7 +11,7 @@ for (const kind of ['home', 'friend', 'shop']) {
   const heights = []
   actor = (id, x, y, h) => heights.push(h)
   draw()
-  check(heights.length === 2 && heights[0] === heights[1], 'escala ' + kind)
+  check(heights.length === (r.d20 ? 3 : 2) && heights.every(h => h === heights[0]), 'escala ' + kind)
   check(p.x > 360 && pets.every(q => q.x > p.x), 'posición ' + kind)
 }
 actor = oldActor

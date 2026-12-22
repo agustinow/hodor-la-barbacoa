@@ -105,6 +105,6 @@
   for (let id of roster()) {
     beast = id
     draw()
-    check(buttons.length === 13, 'fichas')
+    check(buttons.length === 15, 'fichas')
   }
 }

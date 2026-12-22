@@ -41,6 +41,8 @@ start()
 choose(0)
 run.z = 1
 floor()
+check(speaker() === 'Guille', 'reemplazo de Fede S')
+hero = HERO.hodor
 check(heroes[4].name === 'Fede S' && speaker() === 'Fede S', 'nombre de Fede S')
 db.dialogues.Fede = { size: lines[speaker()].length, left: [2], last: 1 }
 check(rollLine(speaker()) === 2, 'historial anterior de Fede')

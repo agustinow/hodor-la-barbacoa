@@ -127,6 +127,18 @@ function reward() {
     )
     g.restore()
   })
+  if (shop) {
+    tag('Vida   ' + p.hp + ' / ' + p.max, 610, 22, cream, 'right')
+    if (r.service) {
+      const used = r.service === 'heal' ? 'Botiquín usado' : 'Oferta renovada'
+      head(used + '   ·   Elegí un objeto', 613, 52, 15, ice, 'right')
+    } else {
+      tag('Opcional   /   Un servicio por piso', 306, 22, gold)
+      const rich = p.money >= serviceCost
+      btn('Botiquín  +2 vida   ·   ' + serviceCost, 306, 37, 157, 29, () => shopService('heal'), rich && p.hp < p.max, ice)
+      btn('Reroll   ·   ' + serviceCost, 471, 37, 143, 29, () => shopService('roll'), rich, gold)
+    }
+  }
   if (canRoll) btn('R  /  Munchkin', 26, 311, 132, 30, reroll, true, ice)
   if (shop) btn('Salir', 480, 311, 134, 29, leaveOffer)
   else if (!starter) btn('Dejar', 501, 311, 113, 29, leaveOffer)

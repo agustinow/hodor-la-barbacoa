@@ -38,3 +38,16 @@ function bossArt(awake = false) {
   if (run.alt) return 5 + run.z
   return run.z === 4 && awake ? 9 : run.z
 }
+
+// Índices de las ilustraciones: 0–4 principales, 5–8 alternativos.
+const bossGuide = [
+  ['Alterna abanicos de fuego con anillos de doce balas.', 'Abrite para pasar entre las llamas. En la segunda fase suma dos por abanico.'],
+  ['Alterna una embestida con un anillo de catorce tiros.', 'Salí de su carril de costado. Con poca vida también dispara un abanico.'],
+  ['Dispara cinco tiros e invoca un Monitor y un Murciélago.', 'Bajá primero al Monitor para que no te cierre la salida.'],
+  ['Dispara anillos que giran en sentidos opuestos y a distinta velocidad.', 'Buscá el hueco del segundo anillo antes de cruzar el primero.'],
+  ['Combina embestidas, anillos y abanicos. Cambia de forma a mitad del combate.', 'Guardá el dash para el cruce entre el anillo y la ráfaga rápida.'],
+  ['Suelta un anillo en cada ataque y carga cada tres.', 'Contá los anillos y salí de la línea de carga al tercero.'],
+  ['Lanza dos tiros rápidos y un abanico lento en el centro.', 'Pasá entre los dos primeros y rodeá el abanico por un costado.'],
+  ['Gira una cruz de cuatro balas e invoca avispas.', 'Alterná entre diagonales y ejes. Dejá espacio para esquivar las avispas.'],
+  ['Abre dos ráfagas simétricas y embiste cada cuatro ataques.', 'Queda un pasillo en el centro. Salí de ahí antes de la embestida.'],
+]

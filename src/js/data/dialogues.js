@@ -1,5 +1,13 @@
 // Los índices se guardan en la partida. Agregar frases siempre al final.
 const lines = {
+  Autoservicio: [['Dejá la plata en la caja, fui a jugar.', 'La caja está abierta. Te tengo fe.']],
+  'Burger Vilas': [[
+    '¿Canjeás tus pasos por una doble?',
+    'Caminá hasta completar la barra de cardio',
+    'y canjeá el cupón por una Burger Vilas.',
+    'Activar cupón',
+    'Burger Vilas · Cupón activado',
+  ]],
   Odella: [
     [
       'Flor me preguntó cómo hago pa sacarte de casa.',

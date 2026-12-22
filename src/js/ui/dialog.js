@@ -23,8 +23,9 @@ function dealDialog() {
     mode('play')
     toast(english ? 'You owe me a burger!' : thanks)
   }
-  actor(heroSprite(HERO.odella), 167, 260, 154)
-  tag('Odella    /    Trato opcional', 241, 105)
+  if (hero === HERO.odella) icon(ITEM.burgerVilas, 167, 182, 95)
+  else actor(heroSprite(HERO.odella), 167, 260, 154)
+  tag(speaker() + '    /    Trato opcional', 241, 105)
   head('Cardio por contrato', 241, 132, 23)
   label('«' + offer, 241, 160, 13, cream, 'left', 279)
   label(terms + '»', 241, 177, 13, cream, 'left', 279)
@@ -99,4 +100,47 @@ function ending() {
   })
   btn('Otra partida', 35, 280, 164, 35, () => mode('heroes'), true)
   btn('Menú', 209, 280, 109, 35, enterTitle)
+}
+
+function diceDialog() {
+  tag('Sala de amigo    /    Una tirada', 116, 101, ice)
+  head('Dados del Colo', 116, 126, 24)
+  const rolling = r.roll && anim.screen < 0.88
+  if (!rolling) head(p.money + ' monedas', 522, 120, 15, gold, 'right')
+  const value = rolling ? 1 + (Math.floor(anim.screen * 30) * 7) % 20 : r.roll
+  glow(171, 188, 70, '#ffc35738')
+  if (!value) icon(ITEM.dados, 171, 187, 72)
+  else {
+    g.save()
+    g.translate(171, 187 - (rolling ? 5 * Math.abs(Math.sin(anim.screen * 16)) : 0))
+    if (rolling) g.rotate(0.22 * Math.sin(anim.screen * 23))
+    const pts = Array.from({ length: 6 }, (_, i) => [40 * Math.sin(i * T / 6), 40 * Math.cos(i * T / 6)])
+    poly(pts, '#392357', gold, 2)
+    for (let i = 0; i < 6; i++) line(...pts[i], ...pts[(i + 2) % 6], '#875582', 1)
+    head(String(value), 0, 1, 25, cream, 'center')
+    g.restore()
+  }
+  if (!r.roll || rolling) {
+    const rules = [
+      ['1', 'Pifia · Perdés hasta 2 monedas extra'],
+      ['2–7', 'Sin premio'],
+      ['8–12', '+1 vida o reembolso si estás al máximo'],
+      ['13–16', '+8 monedas'],
+      ['17–19', 'Pasivo épico'],
+      ['20', 'Crítico · Pasivo dorado'],
+    ]
+    rules.forEach(([n, desc], i) => {
+      head(n, 236, 149 + i * 15, 12, gold)
+      label(desc, 280, 149 + i * 15, 11, cream, 'left', 245)
+    })
+    if (rolling) return
+    const rich = p.money >= dicePrice
+    btn(rich ? 'Tirar   ·   ' + dicePrice + ' monedas' : 'Faltan monedas', 116, 240, 218, 30, rollD20, rich)
+    btn('Volver', 345, 240, 179, 30, () => mode('play'))
+  } else {
+    if (r.prize != null) icon(r.prize, 375, 163, 41)
+    head(r.result, 375, 195, 17, gold, 'center', 292)
+    if (r.prize != null) label(loot[r.prize].text, 375, 217, 11, cream, 'center', 290)
+    btn('Continuar', 230, 240, 180, 30, () => mode('play'), true)
+  }
 }

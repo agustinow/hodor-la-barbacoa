@@ -54,6 +54,7 @@ function libraryFilters() {
 
 function book() {
   pageHead('Archivo', 'La barbacoa', enterTitle)
+  btn('Bestiario', 409, 24, 112, 26, () => openBestiary('book'), true, ice)
   ;['Objetos', 'Logros', 'Mensajes'].forEach((s, i) =>
     btn(
       s,

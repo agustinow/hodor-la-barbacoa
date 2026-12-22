@@ -4,6 +4,7 @@ const screens = {
   play: arena,
   choice: reward,
   deal: () => overCover(dealDialog),
+  dice: () => overCover(diceDialog),
   confirm: () => overCover(confirmDialog),
   pause,
   book,

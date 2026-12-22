@@ -125,6 +125,7 @@ function counter() {
   if (has(ITEM.bataSimpson)) donutRing()
   if (linked('Chat')) for (const b of bad) if (dist(b, p) < 60) b.muted = true
   p.countered = true
+  p.inv = Math.max(p.inv, 0.6)
   p.dc *= has(ITEM.jager) ? 0.45 : 0.9
   p.pulse = 0.32
   p.riposte = 0.85 * (has(ITEM.unaMas) ? 2 : 1)

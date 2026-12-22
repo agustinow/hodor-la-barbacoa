@@ -154,8 +154,8 @@ function goBack() {
     } else if (eventType === 'shop') leaveOffer()
     return
   }
-  const parent = { pause: 'play', deal: 'play', help: back, settings: back, album: 'settings' }
-  mode({ ...parent, bestiary: 'help', confirm: 'heroes' }[state] || 'title')
+  const parent = { dice: 'play', pause: 'play', deal: 'play', help: back, settings: back, album: 'settings' }
+  mode({ ...parent, bestiary: bestiaryBack, confirm: 'heroes' }[state] || 'title')
 }
 window.onkeyup = e => (keys[e.key.toLowerCase()] = false)
 document.addEventListener?.('visibilitychange', () => {

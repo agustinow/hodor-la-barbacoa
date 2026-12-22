@@ -78,6 +78,7 @@ function battle() {
   if (state === 'dead') return false
   const where = [hero, r.layout, r.mirror, p.x, p.y, r.mobs.map(e => [e.k, e.x, e.y, e.hp]), p.bag]
   check(r.clear, 'bloqueo ' + JSON.stringify(where))
+  for (let i = 0; i < 101 && r.rewardDelay > 0; i++) update(0.01)
   if (state === 'choice') takeOffer()
   return true
 }

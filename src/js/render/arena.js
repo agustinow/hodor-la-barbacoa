@@ -1,6 +1,6 @@
 // Los carteles crecen al despejar la sala.
 function exits() {
-  if (!r.clear) return
+  if (state !== 'play' || !r.clear || r.rewardDelay > 0) return
   const size = outBack(anim.cleared / 0.42)
   if (inHub()) {
     let i = r.links.findIndex(k => k >= 0)
@@ -58,8 +58,9 @@ function visit() {
     return
   }
   if (!isCalm()) return
+  if (hasDiceTable()) drawDiceButton()
   if (r.paid) return
-  let name = hero === HERO.facu && r.kind === 'shop' ? 'Autoservicio' : speaker(),
+  let name = speaker(),
     msg = dialogue()[0]
   let y = inHub() ? 48 : 82
   plate(103, y, 434, 44, '#110e20f4', '#866446')
@@ -71,7 +72,7 @@ function visit() {
     y + 8,
     106,
     28,
-    act,
+    () => act(true),
     true,
   )
 }
@@ -150,6 +151,7 @@ function drawWorld() {
   // Paredes, rivales, gatos y personajes van de atrás hacia adelante según dónde apoyan.
   const scene = [
     [hostY, () => drawHost(hostY, height)],
+    ...(hasDiceTable() ? [[diceTable.y, drawDiceTable]] : []),
     ...walls.map(w => [wallBox(w).foot, () => drawWall(w)]),
     ...ghosts.map(q => [q.y + q.size * 0.4, () => drawGhost(q)]),
     ...(r.mobs || []).map(e => [e.y + 13, () => drawMob(e)]),
@@ -200,12 +202,13 @@ function drawHost(y, height) {
   const host = hostSprites[speaker()],
     home = inHub(),
     x = home ? 126 : 320
-  if (host == null || (home && hero === HERO.odella)) return
-  if (hero === HERO.facu && host === vendorFacu) {
+  if (home && hero === HERO.odella && !r.paid) icon(ITEM.burgerVilas, x, y - 25, 50)
+  if (speaker() === 'Autoservicio') {
     plate(294, 186, 52, 27, night, gold)
     head('CAJA', 320, 199, 13, gold, 'center')
     return
   }
+  if (host == null) return
   const right = p.x > x
   actor(host, x, y, height, right ? 1 : -1)
   if (r.kind !== 'friend' || r.paid) return
@@ -391,4 +394,18 @@ function waveBanner() {
   frameHUD(-102, -13, 204, 27, isBoss ? red : gold)
   head(text, 0, 1, 15, isBoss ? red : cream, 'center', 188)
   g.restore()
+}
+
+function drawDiceTable() {
+  const { x, y } = diceTable
+  glow(x, y - 18, 48, '#ffc35748')
+  if (hero !== HERO.colo) actor(heroSprite(HERO.colo), x - 29, y, actorHeight(), -1)
+  plate(x - 14, y - 19, 46, 21, '#402238', gold, 4)
+  icon(ITEM.dados, x + 9, y - 25 + Math.sin(t * 3) * 2, 32)
+}
+
+function drawDiceButton() {
+  const { x, y } = diceTable
+  const key = !touch && (r.paid || dist(p, diceTable) < 65) ? 'E  /  ' : ''
+  btn(key + 'D20  ·  ' + dicePrice + ' monedas', x - 69, y + 6, 134, 26, openDice, true, gold)
 }

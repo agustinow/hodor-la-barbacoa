@@ -4,7 +4,7 @@
     activeIds.length === 64 && goals.length === 20 && heroes.length === 10 && layouts.length === 16,
     'catálogos',
   )
-  check(Object.values(lines).flat().length === 75, 'diálogos')
+  check(Object.values(lines).flat().length === 77, 'diálogos')
   db = JSON.parse(readText('tests/fixtures/perfil-v1.json'))
   resume()
   check(!db.save && state === 'title' && db.memories === 3 && db.wins === 1, 'perfil sin partida obsoleta')
@@ -118,6 +118,7 @@
     if (swapId != null) choose(0)
     enter(run.rooms.findIndex(q => q.kind === 'trial'))
     clearRoom()
+    for (let j = 0; j < 100; j++) update(0.01)
     choose(0)
     if (swapId != null) choose(0)
   }

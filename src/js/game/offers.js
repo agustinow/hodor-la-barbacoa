@@ -17,9 +17,8 @@ function drawLoot(ids) {
   return pick(ids.filter(i => loot[i].tier === tier))
 }
 
-function offer(count = 3) {
-  const ids = pool(),
-    result = []
+function offer(count = 3, ids = pool()) {
+  const result = []
   while (ids.length && result.length < count) {
     const id = drawLoot(ids)
     result.push(id)
@@ -84,4 +83,29 @@ function leaveOffer() {
   delete run.offer
   mode('play')
   checkpoint()
+}
+
+// El servicio se paga aparte y no consume la compra del objeto.
+const serviceCost = 5
+function shopService(kind) {
+  if (state !== 'choice' || eventType !== 'shop' || r.paid || r.service) return
+  if (p.money < serviceCost) return toast('Te faltan monedas')
+  if (kind === 'heal') {
+    if (p.hp >= p.max) return toast('Ya tenés toda la vida')
+    heal(2)
+  } else if (kind === 'roll') {
+    const ids = pool().filter(id => !choices.includes(id))
+    if (ids.length < choices.length || !choices.length) return toast('No hay suficientes objetos nuevos')
+    choices = offer(choices.length, ids)
+    r.stock = choices
+    anim.cards = 0
+  } else return
+  swapId = null
+  cursor = 0
+  wait = 0.18
+  p.money -= serviceCost
+  r.service = kind
+  run.offer = { type: 'shop', ids: choices }
+  checkpoint()
+  tone(660)
 }
