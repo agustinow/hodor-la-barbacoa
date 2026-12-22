@@ -43,26 +43,21 @@ function mapTab() {
 function bonusTab() {
   const lost = k => k === p.lastLost,
     groups = Object.keys(bonuses).sort((a, b) => lost(b) - lost(a) || (p.links[b] || 0) - (p.links[a] || 0)),
-    pages = Math.ceil(groups.length / 4)
+    perPage = 6,
+    pages = Math.ceil(groups.length / perPage)
   if (inspect >= pages) inspect = 0
   head('Sinergias', 189, 110, 18)
   label('Tres piezas distintas', 295, 110, 11, dim)
   btn(inspect + 1 + ' / ' + pages + '   ›', 502, 98, 94, 25, () => (inspect = (inspect + 1) % pages))
-  const bag = equipment()
-  groups.slice(inspect * 4, inspect * 4 + 4).forEach((k, i) => {
-    const y = 137 + i * 49,
+  const start = inspect * perPage
+  groups.slice(start, start + perPage).forEach((k, i, rows) => {
+    const y = 136 + i * 33,
       active = linked(k),
-      count = active ? 'Activa' : (lost(k) ? 'Perdida · ' : '') + (p.links[k] || 0) + '/3',
-      pieces = catalog
-        .filter(
-          q => q.kind !== 'Consumible' && [q.owner, q.type].includes(k) && bag.includes(q.id) === active,
-        )
-        .map(q => q.name)
+      count = active ? 'Activa' : (lost(k) ? 'Perdida · ' : '') + (p.links[k] || 0) + '/3'
     head(k + '   /   ' + bonuses[k][0], 189, y, 13, active ? ice : gold, 'left', 302)
     head(count, 593, y, 12, active ? ice : lost(k) ? red : cream, 'right')
     label(bonuses[k][1], 189, y + 14, 10.8, cream, 'left', 403)
-    label((active ? 'Equipado · ' : 'Te faltan · ') + pieces.join('  /  '), 189, y + 27, 10, dim, 'left', 403)
-    if (i < 3) line(189, y + 36, 594, y + 36, edge, 0.6)
+    if (i + 1 < rows.length) line(189, y + 23, 594, y + 23, edge, 0.6)
   })
 }
 

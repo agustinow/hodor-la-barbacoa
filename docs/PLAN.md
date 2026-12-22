@@ -92,6 +92,10 @@ Los tiempos, el daño, el alcance y las reglas de interrupción sin valor previo
 
 # 2. HUD, Archivo e Inicio Rápido
 
+## Sinergias en pausa
+
+En Equipo → Sinergias se muestran el personaje o tema, el nombre del bono, su efecto y el progreso o estado. Las 18 sinergias se reparten en tres páginas. Los objetos se consultan en Equipo y en el Archivo con el filtro de afinidad.
+
 ## Lo que ya está publicado
 
 El HUD muestra corazones, vida numérica, escudo, saldo y sinergias. Mapa y pausa están a la derecha. Tiempo y equipo se consultan en pausa. En táctil, los controles se atenúan si tapan amenazas. El Archivo incluye filtros, logros, mensajes y un bestiario con 12 enemigos comunes y 9 jefes. La tienda ya diferencia el botiquín y el reroll con íconos.

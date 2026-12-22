@@ -57,8 +57,24 @@
   give(4)
   ok(p.lastLost === 'Facu', 'Sinergia perdida')
   stopGame()
-  tab = 2
-  draw()
+  give(ITEM.camara)
+  give(ITEM.denver)
+  give(ITEM.smashBurger)
+  tap(540, 110)
+  ok(tab === 2 && inspect === 0, 'Abrir Sinergias desde Equipo')
+  const text = []
+  const previous = g.fillText
+  g.fillText = s => text.push(s)
+  for (let i = 0; i < 3; i++) {
+    ok(inspect === i, 'Página de sinergias')
+    tap(540, 110)
+  }
+  g.fillText = previous
+  ok(inspect === 0, 'Volver a la primera página')
+  ok(text.includes('PERDIDA · 2/3') && text.includes('ACTIVA') && text.includes('1/3'), 'Estados de sinergia')
+  ok(!text.some(s => /^(Equipado|Te faltan) ·/.test(s)), 'Sin listas de objetos')
+  for (const [, effect] of Object.values(bonuses))
+    ok(text.filter(s => s === effect).length === 1, 'Efecto visible una vez · ' + effect)
   mode('settings')
   const prev = db.showTime
   tap(535, 104)
