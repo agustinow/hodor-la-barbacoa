@@ -52,3 +52,28 @@ function icon(i, x, y, s) {
   const [u, end, b, v] = iconRanges[i]
   drawFit(objects, u, v, end - u, b - v, x, y, s)
 }
+
+function medkitIcon(x, y) {
+  miniature(x, y, 24, 1, box => {
+    box(10, 3, 12, 9, '#655979')
+    rect(13, 6, 6, 4, ink)
+    box(2, 9, 28, 20, '#eb3854')
+    rect(14, 12, 4, 13, cream)
+    rect(10, 16, 12, 5, cream)
+  })
+}
+
+function rerollIcon(x, y, color) {
+  g.save()
+  g.translate(x, y)
+  g.strokeStyle = color
+  g.lineWidth = 2.5
+  for (let i = 0; i < 2; i++) {
+    g.beginPath()
+    g.arc(0, 0, 8, pi + 0.09, T - 0.65)
+    g.stroke()
+    poly([[2, -4], [9, -1], [9, -9]], color)
+    g.rotate(pi)
+  }
+  g.restore()
+}

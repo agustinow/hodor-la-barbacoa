@@ -135,8 +135,13 @@ function reward() {
     } else {
       tag('Opcional   /   Un servicio por piso', 306, 22, gold)
       const rich = p.money >= serviceCost
-      btn('Botiquín  +2 vida   ·   ' + serviceCost, 306, 37, 157, 29, () => shopService('heal'), rich && p.hp < p.max, ice)
-      btn('Reroll   ·   ' + serviceCost, 471, 37, 143, 29, () => shopService('roll'), rich, gold)
+      btn(
+        'Botiquín  +2 vida   ·   ' + serviceCost,
+        306, 37, 157, 29,
+        () => shopService('heal'),
+        rich && p.hp < p.max, ice, medkitIcon,
+      )
+      btn('Reroll   ·   ' + serviceCost, 471, 37, 143, 29, () => shopService('roll'), rich, gold, rerollIcon)
     }
   }
   if (canRoll) btn('R  /  Munchkin', 26, 311, 132, 30, reroll, true, ice)

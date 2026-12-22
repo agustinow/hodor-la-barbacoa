@@ -4,11 +4,17 @@ function hot(x, y, w, h, fn) {
   return state !== 'play' && cursor === i
 }
 
-function btn(s, x, y, w, h, fn, primary = false, c = sun) {
+function btn(s, x, y, w, h, fn, primary = false, c = sun, symbol = null) {
   let on = hot(x, y, w, h, fn),
     active = primary || on
   plate(x, y, w, h, on ? cream : primary ? c : '#211933f9', on ? cream : primary ? c : '#756082', 5)
-  head(s, x + w / 2, y + h / 2 - 0.3, 12.5, active ? night : cream, 'center', w - 12)
+  const color = active ? night : cream
+  if (symbol) {
+    symbol(x + 18, y + h / 2, color)
+    x += 26
+    w -= 26
+  }
+  head(s, x + w / 2, y + h / 2 - 0.3, 12.5, color, 'center', w - 12)
 }
 
 function pageHead(title, small, homeFn) {
