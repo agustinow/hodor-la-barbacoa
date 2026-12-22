@@ -1,0 +1,220 @@
+{
+  "wins": 1,
+  "deaths": 0,
+  "ach": {
+    "0": 1,
+    "4": 1
+  },
+  "seen": {
+    "3": 1
+  },
+  "memories": 3,
+  "sound": true,
+  "best": 0,
+  "save": {
+    "p": {
+      "hero": 1,
+      "hp": 5,
+      "max": 5,
+      "money": 0,
+      "bag": {
+        "3": 1
+      },
+      "cats": [
+        1
+      ],
+      "kills": 0,
+      "power": 100,
+      "steps": 0,
+      "deal": 0,
+      "shots": 0,
+      "crits": 0,
+      "revives": 0,
+      "x": 320,
+      "y": 227,
+      "inv": 1,
+      "cd": 0,
+      "dc": 0,
+      "kick": 0,
+      "sight": null,
+      "buffered": 0,
+      "riposte": 0,
+      "focused": 0,
+      "stride": 0,
+      "pulse": 0,
+      "manual": false,
+      "dash": 0,
+      "face": 1,
+      "rage": 0,
+      "shield": 0,
+      "special": 0,
+      "burst": 0,
+      "move": 0
+    },
+    "z": 2,
+    "hard": false,
+    "time": 0,
+    "score": 0,
+    "flags": [],
+    "floorHit": false,
+    "rooms": [
+      {
+        "x": 0,
+        "y": 0,
+        "kind": "home",
+        "clear": true,
+        "paid": false,
+        "seen": true,
+        "links": [
+          -1,
+          1,
+          -1,
+          -1
+        ],
+        "line": 0
+      },
+      {
+        "x": 0,
+        "y": 1,
+        "kind": "fight",
+        "clear": false,
+        "paid": false,
+        "seen": false,
+        "links": [
+          4,
+          2,
+          6,
+          0
+        ],
+        "layout": 7,
+        "mirror": false
+      },
+      {
+        "x": 0,
+        "y": 2,
+        "kind": "fight",
+        "clear": false,
+        "paid": false,
+        "seen": false,
+        "links": [
+          7,
+          3,
+          5,
+          1
+        ],
+        "layout": 0,
+        "mirror": true
+      },
+      {
+        "x": 0,
+        "y": 3,
+        "kind": "boss",
+        "clear": false,
+        "paid": false,
+        "seen": false,
+        "links": [
+          -1,
+          -1,
+          -1,
+          2
+        ],
+        "layout": 1
+      },
+      {
+        "x": 1,
+        "y": 1,
+        "kind": "shop",
+        "clear": true,
+        "paid": false,
+        "seen": true,
+        "links": [
+          -1,
+          7,
+          1,
+          -1
+        ],
+        "line": 2,
+        "stock": [
+          0,
+          11,
+          6
+        ]
+      },
+      {
+        "x": -1,
+        "y": 2,
+        "kind": "fight",
+        "clear": false,
+        "paid": false,
+        "seen": false,
+        "links": [
+          2,
+          -1,
+          -1,
+          6
+        ],
+        "layout": 4,
+        "mirror": false
+      },
+      {
+        "x": -1,
+        "y": 1,
+        "kind": "trial",
+        "clear": false,
+        "paid": false,
+        "seen": false,
+        "links": [
+          1,
+          5,
+          -1,
+          -1
+        ],
+        "layout": 3,
+        "mirror": true
+      },
+      {
+        "x": 1,
+        "y": 2,
+        "kind": "friend",
+        "clear": false,
+        "paid": false,
+        "seen": false,
+        "links": [
+          -1,
+          -1,
+          2,
+          4
+        ]
+      }
+    ],
+    "idx": 4
+  },
+  "dialogues": {
+    "Odella": {
+      "left": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "last": 0,
+      "size": 6
+    },
+    "Colo": {
+      "left": [],
+      "last": 0,
+      "size": 1
+    },
+    "Facu": {
+      "left": [
+        0,
+        1,
+        3,
+        4
+      ],
+      "last": 2,
+      "size": 5
+    }
+  }
+}

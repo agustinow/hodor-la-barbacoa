@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="es">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"
+  /><title>HODOR • La Barbacoa</title>
+  <meta name="theme-color" content="#080812">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="game.webmanifest">
+  <link rel="apple-touch-icon" href="inicio.png">
+  <style>
+    @font-face{font-family:Body;src:url(barlow.woff2)}@font-face{font-family:Head;src:url(barlow-condensed.woff2)}@font-face{font-family:Cover;src:url(teko.woff2)}
+    * {
+      touch-action: none;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    html,body {margin:0;overflow:hidden;background:#080812;overscroll-behavior:none}
+    body {
+      --sides:calc(env(safe-area-inset-left,0px) + env(safe-area-inset-right,0px));
+      --ends:calc(env(safe-area-inset-top,0px) + env(safe-area-inset-bottom,0px));
+      box-sizing:border-box;height:100vh;height:100dvh;
+      padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+      display:grid;place-items:center;
+    }
+    main {
+      position:relative;
+      width:min(calc(100vw - var(--sides)),calc((100vh - var(--ends))*16/9));
+      width:min(calc(100vw - var(--sides)),calc((100dvh - var(--ends))*16/9));
+    }
+    canvas {display:block;width:100%;height:auto;cursor:pointer;outline:none}
+    #wide {
+      position:absolute;right:3%;top:5%;height:clamp(38px,6vh,52px);
+      padding:0 14px;display:flex;align-items:center;justify-content:center;gap:9px;
+      background:#100d21ec;color:#fff2d6;border:1px solid #ffad48;
+      font:17px Head,sans-serif;text-transform:uppercase;border-radius:6px;cursor:pointer;
+    }
+    #wide:hover,#wide:focus-visible {background:#432b28;color:#ffcb77}
+    #wide svg {width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2.4}
+    main[data-screen="play"] #wide {
+      left:69%;width:5.25%;top:1.65%;height:9.2%;padding:0;border-color:#675278
+    }
+    main[data-screen="play"] #wide svg {width:58%;height:58%}
+    main[data-screen="play"] span,main[data-screen="other"] #wide,#rotate,#hint:empty {display:none}
+    #hint {
+      position:fixed;z-index:2;left:50%;transform:translateX(-50%);top:14%;
+      padding:12px 16px;box-sizing:border-box;width:min(92%,480px);background:#100d21fa;
+      font:16px Body,sans-serif;color:#fff2d6;border:1px solid #ffad48;border-radius:6px;text-align:center;
+    }
+    @media (orientation:portrait) {
+      #rotate {display:block;position:absolute;top:12%;color:#ffc080;font:18px Head}
+      main #wide,main[data-screen] #wide {
+        position:fixed;display:flex;top:auto;bottom:12%;left:50%;transform:translateX(-50%);
+        width:max-content;height:46px;right:auto;padding:0 16px;
+      }
+      main[data-screen="play"] #wide svg {width:20px;height:20px}
+      main[data-screen="play"] span {display:inline}
+    }
+  </style>
+  <div id="rotate">Girá el celular para jugar ↻</div>
+  <main>
+  <canvas
+    width="1600"
+    height="900"
+    tabindex="0"
+    aria-label="Hodor, La Barbacoa"
+  ></canvas>
+  <button id="wide" type="button" aria-label="Pantalla completa">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3H9 M15 3H21V9 M21 15V21H15 M9 21H3V15"/></svg>
+    <span>Pantalla completa</span>
+  </button>
+  </main>
+  <div id="hint" role="status"></div>
+  <script src="loot.js"></script>
+  <script src="world.js"></script>
+  <script src="luz.js"></script><script src="art.js"></script>
+  <script src="sprites.js"></script><script src="patio.js"></script><script src="cuadros.js"></script><script src="motion.js"></script>
+  <script src="salas.js"></script>
+  <script src="enemies.js"></script>
+  <script src="play.js"></script>
+  <script src="actions.js"></script><script src="combat.js"></script>
+  <script src="music.js"></script>
+  <script src="plano.js"></script><script src="casa.js"></script>
+  <script src="ui.js"></script>
+</html>

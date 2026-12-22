@@ -1,0 +1,13 @@
+{
+  "name":"HODOR · La Barbacoa",
+  "short_name":"HODOR",
+  "start_url":"./",
+  "display":"fullscreen",
+  "orientation":"landscape",
+  "background_color":"#080812",
+  "theme_color":"#080812",
+  "icons":[
+    {"src":"inicio.png","type":"image/png","sizes":"192x192"},
+    {"src":"icono.png","type":"image/png","sizes":"512x512"}
+  ]
+}

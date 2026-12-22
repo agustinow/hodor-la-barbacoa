@@ -1,0 +1,35 @@
+(()=>{
+ const ok=(v,msg)=>{if(!v)throw Error(msg)}
+ hero=9;start();choices=[71];choose(0);enter(1);wave();walls=[]
+ p.max=9;p.hp=8;p.shield=2;p.bag[72]=p.bag[60]=1;refreshLinks()
+ ok(linkPreview(56)[1].includes('Activa Pared'),'Vista previa 3/3')
+ give(56);ok(linkPreview(4)[1].includes('Perdés Pared'),'Aviso de pérdida')
+ const tap=(x,y)=>{draw();const i=over({x,y});ok(i>=0,'Falta botón '+x+','+y);wait=0;click(i)}
+ for(touch of [false,true]){
+   draw()
+   for(let i=0;i<buttons.length;i++)for(const b of buttons.slice(i+1)){
+     const a=buttons[i]
+     ok(a.x+a.w<b.x||b.x+b.w<a.x||a.y+a.h<b.y||b.y+b.h<a.y,'Botones superpuestos')
+   }
+   tap(521,23);ok(state==='pause'&&tab===1,'Mapa');mode('play')
+   tap(608,23);ok(state==='pause'&&tab===0,'Pausa');mode('play')
+ }
+ tap(437,326);ok(p.whey>0&&!has(60),'Consumir')
+ tap(493,326);ok(p.cool[56]>0,'Activable')
+ p.dc=0;tap(600,268);ok(p.dc>0,'Dash')
+ p.power=100;fire(0);tap(554,323);ok(!shots.some(b=>b.ball),'Llamar')
+ ok(hudDanger(p.x,p.y),'Transparencia')
+ give(4);ok(p.lastLost==='Facu','Sinergia perdida');stopGame();tab=2;draw()
+ mode('settings');const prev=db.showTime;tap(535,104);ok(db.showTime!==prev,'Reloj');tap(535,104)
+ mode('book');page=0;sheet=0
+ for(const key in facets)for(const value of new Set(activeIds.map(i=>loot[i][key]))){
+   filters={[key]:value};draw()
+   ok(filteredIds().includes(inspect)&&loot[inspect][key]===value,'Filtro '+key)
+ }
+ filters={kind:'Activable',owner:'Facu',tier:'Dorado',type:'Comida'}
+ ok(filteredIds().join()==='56','Cuatro filtros')
+ filters.owner='Odella';draw();ok(!filteredIds().length,'Sin coincidencias')
+ tap(576,130);ok(filteredIds().length===64,'Limpiar')
+ mode('play');r.mobs=[{k:6,hp:50,max:100},{k:6,hp:1,max:10}];hud()
+ console.log('OK · HUD, interacción, recargas, doble jefe, cambios de sinergia y filtros')
+})()
