@@ -187,7 +187,8 @@ function drawSprite(
     drawFigure(art, u, v, w, l, anchor, 100 * height, head)
     g.restore()
   }
-  if (gesture) puff(gesture, paint)
+  if (gesture?.camera) liftLens(gesture, paint)
+  else if (gesture) puff(gesture, paint)
   else paint()
   g.restore()
 }
@@ -237,6 +238,22 @@ function bodyPose(id, q, h, moving, controlled) {
 
 // Vista y cuadro según hacia dónde mira. Apuntar manda sobre caminar.
 // `ghost` es el color de la silueta cuando no se dibuja el personaje real.
+function receivingFoot() {
+  const facing = anim.stance > 0 ? anim.look : null,
+    a = facing ?? p.bearing ?? ((p.face < 0 ? 3 : 1) * pi) / 4,
+    amount = p.walk ? easePose(p.blend ?? 1) : facing != null ? 1 : 0,
+    motion = facuMotion(0, p.cycle, amount, false)
+  return ballPosition(motion, p.x, footY(), playerHeight(), p.face, amount, a, 0)
+}
+
+function ballPosition(motion, x, y, h, face, amount, a, fall) {
+  const reach = motion.reach ?? 0.31,
+    bx = x + h * (motion.x * 0.01 * face * (1 - amount) + amount * Math.cos(a) * reach),
+    floor = y + h * amount * Math.sin(a) * reach * 0.53,
+    altitude = (1 - motion.y * 0.01) * (1 - amount) + amount * (0.11 + (motion.hop || 0)) + fall
+  return { x: bx, y: floor - h * altitude, floor, altitude }
+}
+
 function stridePose(id, x, y, h, f, q, ghost, controlled) {
   const playing = controlled && state === 'play',
     facing = playing && anim.stance > 0 ? anim.look : null,
@@ -253,7 +270,8 @@ function stridePose(id, x, y, h, f, q, ghost, controlled) {
     motion = id === HERO.facu ? facuMotion(q?.idleAge || 0, cycle, amount, playing) : null,
     ball = motion && !ghost && !motion.away
   let sprite
-  if (motion && playing && p.kick > 0) {
+  if (playing && p.cast > 0) sprite = stepSprite(id, 0, 0)
+  else if (motion && playing && p.kick > 0) {
     // Hacia arriba y abajo usa el paso con la pierna levantada.
     const upright = { 0: 5, 4: 2 }[row]
     sprite = upright ? stepSprite(id, row, upright) : kickSprite(motion.swing)
@@ -263,20 +281,21 @@ function stridePose(id, x, y, h, f, q, ghost, controlled) {
   else sprite = { art: standingArt, bounds: restBounds[id] }
 
   function showBall() {
-    const a = facing ?? q?.bearing ?? (dir * pi) / 4,
-      reach = motion.reach ?? 0.31
-    const bx = x + h * (motion.x * 0.01 * face * (1 - amount) + amount * Math.cos(a) * reach)
-    const floor = y + h * amount * Math.sin(a) * reach * 0.53
+    const a = facing ?? q?.bearing ?? (dir * pi) / 4
     const drop = q?.drop
     const fall = drop ? Math.max(0, drop.height - 8 * drop.age ** 2) : 0
-    const altitude = (1 - motion.y * 0.01) * (1 - amount) + amount * (0.11 + (motion.hop || 0)) + fall
-    shadow(bx, floor, h * (0.1 - 0.058 * altitude))
-    football(bx, floor - h * altitude, h * 0.108, face * (moving ? q.roll || 0 : motion.spin))
+    const pos = ballPosition(motion, x, y, h, face, amount, a, fall)
+    shadow(pos.x, pos.floor, h * (0.1 - 0.058 * pos.altitude))
+    football(pos.x, pos.y, h * 0.108, face * (moving ? q.roll || 0 : motion.spin))
   }
   if (ghost) sprite = tinted(sprite, ghost)
   else shadow(x, y, h * 0.19)
   if (ball && dir > 4) showBall()
-  drawSprite(sprite, x, y, h, face, bodyPose(id, q, h, moving, controlled), smoke)
+  const camera =
+    playing && id === HERO.fedeC && !ghost && p.snapshot && row < 3
+      ? { camera: true, row, phase: p.snapshot.life / exposureTime }
+      : null
+  drawSprite(sprite, x, y, h, face, bodyPose(id, q, h, moving, controlled), camera || smoke)
   if (ball && dir <= 4) showBall()
 }
 
@@ -346,4 +365,29 @@ function loveHearts(x, y) {
     heart(0, 0, red)
     g.restore()
   }
+}
+
+// El cuerpo de la cámara y las manos ya están en la ilustración de Fede C.
+// Subir el conjunto hacia el visor y soltarlo con el cierre del obturador.
+function liftLens({ row, phase }, paint) {
+  const x = [3, 10, 14][row],
+    lift = 6 * easePose(phase / 0.65)
+  paint()
+  // El borde de la campera queda debajo del objetivo al levantarlo.
+  if (row < 2) rect(x - 6, 42 - lift, 11, lift + 1, '#573428')
+  else rect(x - 7, 42 - lift, 8, lift, '#926651')
+  g.save()
+  g.translate(0, -lift)
+  g.beginPath()
+  g.ellipse(x - 3, 35, row ? 12 : 13, 9.8, 0, 0, T)
+  g.clip()
+  paint()
+  g.restore()
+  g.save()
+  g.translate(x, 35 - lift)
+  g.globalAlpha = phase
+  glow(0, 0, 24, '#c9ffffdd')
+  rect(-5, -1, 10, 2, white)
+  rect(-1, -5, 2, 10, white)
+  g.restore()
 }

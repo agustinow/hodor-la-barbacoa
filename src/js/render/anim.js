@@ -85,7 +85,7 @@ function watchPlayer(dt) {
   } else if (p.hp > before.hp) anim.heal = 0.45
   if (p.money > before.money) anim.coin = 0.3
   if (p.shots > before.shots) anim.recoil = 0.12
-  if (before.power >= 100 && p.power < 50 && hero !== HERO.facu) {
+  if (before.power >= 100 && p.power < 50 && hero !== HERO.facu && !p.cast) {
     anim.power = 0.55
     pop(p.x, p.y, 70, ice, 0.5)
   }

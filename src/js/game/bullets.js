@@ -197,15 +197,19 @@ function hitWall(b, from) {
   return 'libre'
 }
 
+function resolveImpact(b, e) {
+  const counts = b.main && !(e.gate > 0),
+    d = rangedDamage(e, b) * (b.main ? mainBoost(b, e, counts) : 1)
+  hit(e, d)
+  if (counts) mainImpact(b, e, d, e.hp <= 0)
+}
+
 function strike(b) {
   if (b.high) return
   for (const e of r.mobs || []) {
     if (e.hp <= 0 || b.touched.has(e) || dist(b, e) >= b.size + e.size + aimAssist(b)) continue
     b.touched.add(e)
-    const counts = b.main && !(e.gate > 0),
-      d = rangedDamage(e, b) * (b.main ? mainBoost(b, e, counts) : 1)
-    hit(e, d)
-    if (counts) mainImpact(b, e, d, e.hp <= 0)
+    resolveImpact(b, e)
     if (b.ball) {
       if (!b.back && b.through-- <= 0 && !b.turnAt) b.turnAt = b.elapsed + (e.size + b.size) / b.speed
     } else if (b.through-- <= 0) {

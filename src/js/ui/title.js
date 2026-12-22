@@ -54,7 +54,7 @@ function title() {
       )
     head(s, on ? 55 : 42, y + 13, 15, on ? night : cream, 'left', 158)
     g.restore()
-    y += 31
+    y += normalProfile && db.save ? 28 : 31
   }
   if (db.save) opt('Continuar · Piso ' + (db.save.z + 1), resume)
   opt('Nueva partida', () => {
@@ -62,6 +62,7 @@ function title() {
     hard = false
     mode('heroes')
   })
+  if (normalProfile) opt('Inicio Rápido', openQuick)
   opt('Archivo', () => {
     page = 0
     filters = {}
@@ -79,4 +80,72 @@ function title() {
   })
   tag('Récord   ' + db.best + '     /     Victorias   ' + db.wins, 35, 339, dim)
   if (!storageOK) tag('Sin guardado local', 603, 339, red, 'right')
+}
+
+// Las opciones son temporales. Repetir una prueba conserva la selección,
+// pero nunca escribe sobre la partida real ni cambia el sorteo del piso siguiente.
+const quick = { id: 0, z: 0, alt: false }
+
+function openQuick() {
+  if (!normalProfile) return
+  mode('quick')
+  cursor = quick.id
+}
+
+function launchQuick(direct) {
+  if (!normalProfile || state !== 'quick' || !heroes[quick.id] || !zones[quick.z]) return
+  hero = quick.id
+  hard = false
+  beginRun(quick.z, quick.alt, direct)
+}
+
+function quickScreen() {
+  if (!normalProfile) return enterTitle()
+  const { id, z, alt } = quick
+  pageHead('Inicio Rápido', 'Debug    /    Perfil temporal')
+  tag('01    Personaje', 26, 93)
+  tag('02    Piso', 340, 93)
+  tag('03    Jefe', 481, 93)
+  function card(x, y, w, h, selected, fn) {
+    const focus = hot(x, y, w, h, fn)
+    plate(
+      x,
+      y,
+      w,
+      h,
+      selected ? '#493129' : focus ? '#352944' : '#171327ed',
+      focus ? cream : selected ? sun : edge,
+    )
+    if (selected) rect(x + 5, y, w - 5, 2, sun)
+    return selected ? sun : cream
+  }
+  heroes.forEach(({ name }, i) => {
+    const x = 26 + (i % 5) * 60,
+      y = i < 5 ? 106 : 192,
+      c = card(x, y, 55, 80, i === id, () => (quick.id = i))
+    actor(heroSprite(i), x + 27, y + 58, 51)
+    head(name, x + 27, y + 69, 11, c, 'center', 50)
+  })
+  zones.forEach(({ name }, i) => {
+    const y = 106 + 34 * i,
+      c = card(340, y, 126, 30, z === i, () => {
+        if (quick.z !== i) Object.assign(quick, { z: i, alt: false })
+      })
+    head(String(i + 1), 353, y + 15, 14, zones[i].glow, 'center')
+    head(name, 367, y + 15, 12, c, 'left', 93)
+  })
+  const zone = zones[z]
+  for (const other of zone.alt ? [false, true] : [false]) {
+    const y = other ? 192 : 106,
+      h = zone.alt ? 80 : 166,
+      c = card(481, y, 133, h, other === alt, () => (quick.alt = other))
+    creature(true, z + (other ? 5 : 0), 547, y + h / 2 - 8, zone.alt ? 49 : 96)
+    head((other ? zone.alt : zone.boss).name, 547, y + h - 11, 12, c, 'center', 121)
+  }
+  line(26, 286, 614, 286, edge, 0.7)
+  head(heroes[id].name, 26, 306, 17)
+  label(heroes[id].lives + ' vidas   /   ' + heroes[id].power, 26, 325, 11, dim)
+  btn('Desde la base', 340, 301, 126, 33, () => launchQuick(false))
+  btn('Ir al jefe', 481, 301, 133, 33, () => launchQuick(true), true)
+  btn('Volver', 532, 24, 81, 26, enterTitle)
 }

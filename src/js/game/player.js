@@ -21,7 +21,21 @@ function gainPower(n) {
 }
 
 function player(dt) {
+  const casting = p.cast > 0
   tickPlayer(dt)
+  if (casting) {
+    p.move = false
+    p.vx = p.vy = 0
+    p.cast = Math.max(0, p.cast - dt)
+    if (p.cast < 1e-9) {
+      p.cast = 0
+      p.inv = Math.max(p.inv, 5)
+      p.special = 5
+      powerPulse()
+      toast('Six seven · 5 s de invulnerabilidad')
+    }
+    return
+  }
   const ox = p.x,
     oy = p.y
   movePlayer(dt)
@@ -40,6 +54,8 @@ function tickPlayer(dt) {
     gainPower((100 * dt) / recallDelay)
     p.recall = recallDelay * (1 - p.power / 100)
   }
+  if (p.hand && (p.hand.life -= dt) <= 0) p.hand = null
+  if (p.snapshot && (p.snapshot.life -= dt) <= 0) p.snapshot = null
   p.shutter = Math.max(0, p.shutter - dt)
   p.special = Math.max(0, p.special - dt)
   for (const timer of ['cd', 'inv', 'dc', 'pulse', 'riposte']) p[timer] -= dt
@@ -101,7 +117,7 @@ function dashCD() {
 }
 
 function dash() {
-  if (state !== 'play' || memoOpen) return
+  if (state !== 'play' || memoOpen || p.cast > 0) return
   if (p.dc > 0) {
     if (p.dc < 0.125) p.buffered = 0.13
     return
@@ -141,6 +157,10 @@ function counter() {
 
 function hurt() {
   if (p.inv > 0 || p.dash > 0 || state !== 'play') return
+  if (p.cast > 0) {
+    p.cast = 0
+    toast('Six seven · Interrumpido')
+  }
   if (p.shield > 0) p.shield--
   else {
     p.hp--

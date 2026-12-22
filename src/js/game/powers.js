@@ -1,8 +1,11 @@
 // Un poder por personaje. Facu usa el suyo para llamar la pelota.
 const powers = {
   [HERO.hodor]() {
-    p.special = 3
-    toast('FLAMEO · 3 segundos de furia')
+    p.cast = 1
+    p.buffered = 0
+    p.sight = p.hand = null
+    tone(215, 0.23, 'triangle', 0.05, 350)
+    toast('Six seven · ¡Que no te peguen!')
   },
   [HERO.odella]() {
     for (const e of r.mobs) {
@@ -34,13 +37,9 @@ const powers = {
     toast('COMBO · Doce tiros que rebotan')
   },
   [HERO.fedeC]() {
-    p.shutter = 0.32
-    for (const e of r.mobs) {
-      e.exposed = 3.5
-      e.stun = Math.max(e.stun || 0, e.k === FOE.jefe ? 0.55 : 1.35)
-    }
-    tone(1400, 0.065, 'square', 0.025, 220)
-    toast('FLASH · +50% de daño a los marcados por 3,5 s')
+    p.special = 5
+    p.cd = Math.min(0, p.cd)
+    toast('RÁFAGA · Doble cadencia de fotos durante 5 s')
   },
   [HERO.andy]() {
     p.glue = 5
@@ -55,6 +54,7 @@ const powers = {
 
 function special() {
   if (state !== 'play' || memoOpen || p.power < 100) return
+  if (p.cast > 0 || (hero === HERO.hodor && (p.dash > 0 || p.special > 0))) return
   const power = powers[hero]
   if (power ? r.clear || r.pending : !recallBall()) return
   p.power = 0
@@ -68,6 +68,10 @@ function special() {
   }
   if (!power) return
   power()
+  if (!p.cast) powerPulse()
+}
+
+function powerPulse() {
   bad = []
   sparks(p.x, p.y, teal, 30)
   shake = 4

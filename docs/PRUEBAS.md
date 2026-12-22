@@ -87,3 +87,15 @@ Versión 26 · node validar.cjs cubre seis cuadros en cada una de las 80 combina
 Versión 27 · node validar.cjs integra airsoft-test.js y motion-test.js. Se verifican el pasivo 73, su afinidad, persistencia, nueve cadencias, los tiempos de Facu a 30/60/120 Hz, la puntería, el toque sin carga, los apoyos, frenado, pitada y contactos con la pelota. El piloto de prueba ahora mantiene y suelta para patear con Facu. Se revisaron cuadros del juego en Canvas. El relay del navegador no estuvo disponible.
 
 Versión 28 · motion-test.js controla que cada pose cubra los hombros, la cintura y los pies en un solo recorte. Se comprueban los anfitriones de la tienda, el Tribunal y la sala de amigos con sus respectivos diálogos. Verificación visual en Canvas. La vista previa del navegador no estuvo disponible.
+
+## Primera entrega del plan 0.11
+
+Base de comparación en GitHub `05190e9`. Antes de cambiar las armas, se ejecutó el bot con semilla 2077 para los diez personajes en Normal y Pesadilla. En 6.921 llamadas a `hit` coincidieron personaje, tipo de blanco, vida restante, energía, fase, vida del jugador y tiempo de partida con y sin la nueva armadura. El registro corresponde al cambio de armadura aislado.
+
+- `quick.js` recorre 90 combinaciones de personaje y jefe, comprueba la selección por piso, las dos entradas, el guardado temporal y la vuelta al perfil normal.
+- `armor.js` cubre tipos, crías, encuentros, daño de referencia y penetración parcial o superior a la armadura.
+- `camera.js` cubre el cono, paredes, afinidad, ráfaga, recuperación por salas, Overclock, balas en vuelo, ráfaga del jefe y transición de fase.
+- `hodor.js` cubre los cuatro ejes, el cambio de mano, las paredes, el gesto, el golpe con y sin escudo y los límites de invulnerabilidad.
+- `kick.js` prueba llamada en vuelo, con la pelota suelta y en el rebote. Incluye recepción en movimiento y obstáculos.
+
+Para revisar el paquete, ejecutar `npm test` y `npm run build:site`. Probar en la portada la entrada normal y la de debug. Desde Inicio Rápido, elegir Fede C, piso 2, Gusano de Palmera y «Ir al jefe». Verificar el nombre en la barra del jefe y el alcance del cono al sostener la flecha hacia arriba.

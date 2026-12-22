@@ -12,8 +12,19 @@ function chargeLength(e) {
   return Math.max(0, length)
 }
 
+const freezeTime = e => (e.k === FOE.jefe ? 1 : 3)
+
 function brain(e, dt) {
-  if (e.exposed > 0) e.exposed -= dt
+  if (e.hp <= 0) return
+  // Suspender también la transición de fase y su anillo pendiente.
+  if (e.frozen > 0) {
+    const paused = Math.min(dt, e.frozen)
+    e.flash -= paused
+    e.frozen -= paused
+    if (e.frozen < 1e-9) e.frozen = 0
+    dt -= paused
+    if (dt < 1e-9) return
+  }
   if (e.gate > 0) {
     e.gate -= dt
     if (e.gate <= 0) ring(e, 9 + run.z, angle(e, p) + 0.22, 78)
@@ -24,7 +35,6 @@ function brain(e, dt) {
     e.stun -= dt
     return
   }
-  if (e.hp <= 0) return
   const isBoss = e.k === FOE.jefe,
     ox = e.x,
     oy = e.y

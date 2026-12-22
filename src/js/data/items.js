@@ -59,7 +59,7 @@ const catalog = [
   [65, 'nexus', "Premium en NexusMods", "Duplicá un pasivo acumulable por piso.", "Épico", "Gaming", "Andy", "Pasivo"],
   [66, 'malViaje', "Mal Viaje", "Al recibir daño dejá un señuelo de humo por sala.", "Raro", "Estilo", "Andy", "Pasivo"],
   [67, 'play4', "Play 4 Vieja", "Tras 3 s de disparo continuo empujás rivales.", "Raro", "Gaming", "Andy", "Pasivo"],
-  [68, 'camara', "Cámara Full Frame", "Marcá en cono. +30% de daño por 5 s. Recarga en 3 salas.", "Épico", "Tecnología", "Fede C", "Activable"],
+  [68, 'camara', "Cámara Full Frame", "Flash en toda la sala. Congela 3 s a enemigos y 1 s a jefes. Recarga en 3 salas.", "Épico", "Tecnología", "Fede C", "Activable"],
   [69, 'denver', "Denver Steak", "+25% de daño a rivales con más de media vida.", "Raro", "Comida", "Fede C", "Pasivo"],
   [70, 'smashBurger', "Smash Burger", "Tus bajas con disparos causan daño alrededor.", "Raro", "Comida", "Fede C", "Pasivo"],
   [71, 'pechuga', "Pechuga de Pollo", "Tras una baja, tu próximo impacto pega +30%.", "Raro", "Comida", "Facu", "Pasivo"],

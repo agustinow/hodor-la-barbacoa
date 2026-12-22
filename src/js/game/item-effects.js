@@ -48,15 +48,15 @@ const itemUses = {
   [ITEM.whey]: { use: () => void (p.whey = 15) },
   [ITEM.camara]: {
     combat: true,
-    use(a) {
-      const inFrame = e => e.hp > 0 && !blocked(p, e) && Math.cos(angle(p, e) - a) >= Math.cos(pi / 6),
-        targets = r.mobs.filter(inFrame)
-      if (!targets.length) return cancelUse('Apuntá la cámara a un enemigo')
-      for (const e of targets) {
-        e.photo = 5
-        sparks(e.x, e.y, white)
+    use() {
+      p.shutter = 0.28
+      for (const e of r.mobs) {
+        if (e.hp <= 0) continue
+        e.frozen = freezeTime(e)
+        sparks(e.x, e.y, ice, 5)
       }
-      return items[ITEM.camara][0] + ' · ' + targets.length + ' en foco'
+      tone(1380, 0.065, 'square', 0.022, 220)
+      return 'Flash · Enemigos congelados 3 s · Jefes 1 s'
     },
   },
 }

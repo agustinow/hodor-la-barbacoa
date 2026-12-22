@@ -25,13 +25,11 @@ wave()
 const target = r.mobs[0],
   hp = target.hp
 special()
-check(target.stun > 0 && target.exposed === 3.5, 'marca')
+check(p.special === 5 && shotDelay() === 0.19, 'ráfaga')
 hit(target, 2)
-check(target.hp === hp - 3, 'daño de Flash')
-p.inv = 999
-for (let i = 0; i < 351; i++) brain(target, 0.01)
-hit(target, 2)
-check(target.hp === hp - 5, 'fin de marca')
+check(target.hp === hp - 2 && !target.stun, 'la ráfaga solo acelera las fotos')
+tickPlayer(5)
+check(shotDelay() === 0.38, 'fin de ráfaga')
 delete db.ach[GOAL.elVar]
 finish(true)
 check(!db.ach[GOAL.elVar], 'sin logro falso por victoria')

@@ -7,12 +7,17 @@ function unlock(i) {
   return goal == null || !!db.ach[goal]
 }
 function start() {
+  beginRun(0)
+}
+
+function beginRun(z, forcedAlt, direct = false) {
   let hp = heroes[hero].lives
   p = {
     hero,
     hp,
     max: hp,
     money: 0,
+    armorPen: 0,
     bag: {},
     cool: {},
     links: {},
@@ -28,13 +33,13 @@ function start() {
     crits: 0,
     revives: 0,
   }
-  run = { lootVersion: 2, p, z: 0, hard, time: 0, score: 0, floorHit: false }
-  floor()
+  run = { lootVersion: 2, p, z, hard, time: 0, score: 0, floorHit: false }
+  floor(forcedAlt, direct)
   mode('play')
-  draft('starter')
+  if (!direct) draft('starter')
 }
 
-function floor() {
+function floor(forcedAlt, direct = false) {
   let rooms = [],
     add = (x, y, kind) => rooms.push({ x, y, kind, clear: false, paid: false, seen: false })
   add(0, 0, 'home')
@@ -62,10 +67,10 @@ function floor() {
   const friend = rooms.find(q => q.kind === 'friend')
   friend.guest = run.z % 2 === 0 ? 'Fede C' : 'Mautone'
   friend.d20 = Math.random() < 0.2
-  run.alt = !!zones[run.z].alt && Math.random() < 0.5
+  run.alt = !!zones[run.z].alt && (forcedAlt ?? Math.random() < 0.5)
   run.rooms = rooms
   run.floorHit = false
-  enter(0)
+  enter(direct ? rooms.findIndex(q => q.kind === 'boss') : 0)
 }
 
 function checkpoint() {
@@ -83,6 +88,7 @@ function resume() {
   run.alt &&= !!zones[run.z].alt
 
   p = run.p
+  p.armorPen ??= 0
   hard = run.hard
   hero = p.hero
   mode('play')
@@ -105,12 +111,12 @@ function resume() {
 // prettier-ignore
 const roomState = {
   zero: [
-    'cd', 'dc', 'yarn', 'glue', 'shutter', 'vx', 'vy', 'kick', 'buffered',
+    'cast', 'cd', 'dc', 'yarn', 'glue', 'shutter', 'vx', 'vy', 'kick', 'buffered',
     'riposte', 'focused', 'stride', 'pulse', 'dash', 'cycle', 'blend', 'charge', 'wallCount',
     'quest', 'rgb', 'remote', 'dice', 'solo', 'streak', 'aimTime', 'fan', 'fanRest',
     'walkCharge', 'safeDash', 'seeds', 'hitCount', 'echo', 'special', 'burst', 'move',
   ],
-  none: ['aimed', 'lastArrow', 'sight', 'bearing', 'kickAim', 'sword', 'zone', 'smoke', 'puddle'],
+  none: ['hand', 'snapshot', 'aimed', 'lastArrow', 'sight', 'bearing', 'kickAim', 'sword', 'zone', 'smoke', 'puddle'],
   off: ['meal', 'boots', 'dm', 'powered', 'decoy', 'oguri', 'guard', 'rolled'],
 }
 

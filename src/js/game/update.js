@@ -41,10 +41,7 @@ function updateCombat(dt) {
   updateTraps(dt)
   if (state !== 'play' || memoOpen) return
   if (r.pending && (r.delay -= dt) <= 0) wave()
-  for (const e of r.mobs) {
-    if (e.photo > 0) e.photo -= dt
-    brain(e, dt)
-  }
+  for (const e of r.mobs) brain(e, dt)
   projectiles(dt)
   if (state !== 'play' || memoOpen) return
   r.mobs.filter(e => e.hp <= 0).forEach(farewell)

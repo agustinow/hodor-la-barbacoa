@@ -489,7 +489,7 @@
     () => {
       p.sight = 0
       useItem()
-      return r.mobs[0].photo === 5 && shoot() > 4.5
+      return r.mobs[0].frozen === 3 && p.cool[ITEM.camara] === 3
     },
     () => shoot() > 4.4,
     () => {

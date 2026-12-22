@@ -1,5 +1,7 @@
 # HODOR · La Barbacoa
 
+[Plan de desarrollo y avance](docs/PLAN.md)
+
 Roguelite de navegador en Canvas y JavaScript, sin dependencias. Hodor apela su ban en cinco pisos, con diez personajes, 64 objetos, 12 enemigos y nueve jefes.
 
 ## Jugar
@@ -89,7 +91,7 @@ En iPhone, si Safari no permite pantalla completa, usá Compartir → Agregar a 
 
 - Cada piso sortea uno de dos jefes, salvo el último, y cuatro diseños de sala. La tienda vende una mejora por piso, los amigos suman un gato y los desafíos dan un objeto por tres oleadas.
 - Se guarda al entrar y al completar cada sala. Si salís en medio de un combate, volvés al comienzo de esa sala. Una derrota termina la partida, pero conservás logros y recuerdos.
-- Cinco toques seguidos en HODOR, en la portada, abren el modo debug con todo desbloqueado. No guarda nada, y cinco toques más vuelven al perfil normal.
+- Cinco toques seguidos en HODOR, en la portada, abren el modo debug con todo desbloqueado. Entrá a **Inicio Rápido** para elegir personaje, piso y jefe. Podés empezar desde la base o ir directo al jefe sin objetos extra. El perfil es temporal. Cinco toques más en HODOR vuelven a tu partida.
 
 ### Objetos
 
@@ -102,19 +104,23 @@ En iPhone, si Safari no permite pantalla completa, usá Compartir → Agregar a 
 
 | Personaje | Vidas | Poder | Cómo se habilita |
 | --- | ---: | --- | --- |
-| Hodor | 6 | Tres segundos de furia | Desde el comienzo, con Julio César |
+| Hodor | 6 | Six seven · 1 s de gesto y 5 s invulnerable si lo completás | Desde el comienzo, con Julio César |
 | Odella | 5 | Daña y aturde a todos | Ganá con Hodor |
 | Mautone | 7 | Intocable por cuatro segundos | Ganá con Odella |
 | Fahrmut | 4 | Grito corto y descarga radial | Vencé al jefe de Mafia |
 | Fede S | 6 | Dos escudos y ataque de los gatos | Comprá en tres pisos |
 | Colo | 5 | Doce tiros que rebotan | Superá tres desafíos |
-| Fede C | 5 | Flash: aturde y suma 50 % de daño | Desde el comienzo |
+| Fede C | 5 | Ráfaga · el doble de fotos por 5 s | Desde el comienzo |
 | Andy | 6 | Pegamento: rivales más lentos por 5 s | Desde el comienzo |
 | Belén | 5 | Tres ovillos frenan balas por 6 s | Desde el comienzo |
-| Facu | 6 | Llama la pelota | Desde el comienzo |
+| Facu | 6 | Llama la pelota en vuelo o desde el piso | Desde el comienzo |
+
+Si a Hodor le pegan durante el gesto pierde la carga, aunque el escudo absorba el golpe.
+
+Fede C hace daño en cono con el ataque básico. Su especial acelera las fotos. Cualquier personaje puede equiparse la Cámara Full Frame y usar R para congelar a los enemigos de toda la sala 3 s y a los jefes 1 s. Recarga en 3 salas o en 2 con Overclock. Se puede volver a usar cada vez que se recarga.
 
 Facu carga la patada en 1,4 s, o 1,12 s con la M4. Hace 5 de daño con un toque y 28 a carga completa. Si erra, tiene que recoger la pelota o llamarla.
 
 ## Publicar
 
-El sitio es HODOR · La Barbacoa, con acceso público. Ejecutá `npm run build:site` y publicá el contenido de `dist` cuando Odella lo aprueba, después de pasar las pruebas. Revisá los recuerdos del chat antes de compartirlo: incluyen mensajes reales.
+El sitio es HODOR · La Barbacoa, con acceso público. Ejecutá `npm run build:site` y publicá el contenido de `dist` desde main después de pasar las pruebas. Revisá los recuerdos del chat antes de compartirlo: incluyen mensajes reales.

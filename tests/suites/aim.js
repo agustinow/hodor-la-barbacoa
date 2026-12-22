@@ -108,7 +108,7 @@ p.fernet = true
 fire(0)
 p.power = 100
 special()
-check(!ballInPlay() && p.power === 0 && p.fernet, 'llamar en sala despejada')
+check(shots[0].recall && p.power === 0 && p.fernet, 'llamar en sala despejada')
 
 // Terminar una oleada con la patada cargada no la pierde.
 setup(HERO.facu)
@@ -117,7 +117,7 @@ keys = { arrowright: true }
 for (let i = 0; i < 40; i++) update(0.01)
 check(r.pending && p.charge > 0.25, 'carga entre oleadas')
 
-// Los activables conservan el ángulo exacto.
+// El flash también llega en diagonal.
 setup()
 spawn(FOE.blindado, 390, 260)
 give(ITEM.camara)
@@ -125,7 +125,7 @@ held = true
 aim = { x: 390, y: 260 }
 player(0.01)
 useItem()
-check(r.mobs[0].photo === 5, 'cámara en diagonal')
+check(r.mobs[0].frozen === 3, 'cámara en diagonal')
 
 // Facu suelta en el ángulo exacto, incluso caminando.
 setup(HERO.facu)

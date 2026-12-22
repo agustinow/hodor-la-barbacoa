@@ -47,6 +47,11 @@
   p.power = 100
   fire(0)
   tap(554, 323)
+  ok(
+    shots.some(b => b.recall),
+    'Llamada táctil',
+  )
+  moveShots(0.6)
   ok(!shots.some(b => b.ball), 'Llamar')
   ok(hudDanger(p.x, p.y), 'Transparencia')
   give(4)

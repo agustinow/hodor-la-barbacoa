@@ -28,6 +28,7 @@ function chargeKick(dt) {
 }
 
 function moveKick(b, dt) {
+  if (b.recall) return flyHome(b, dt)
   if (b.loose) {
     if (dist(b, p) <= 26) {
       sparks(p.x, p.y, ice, 4)
@@ -80,16 +81,50 @@ function returnKick(b) {
 
 function recallBall() {
   const b = shots.find(q => q.ball)
-  if (!b) return false
+  if (!b || b.recall) return false
+  // Una pelota que quedó en el suelo ya cerró su disparo.
   if (!b.loose) endBullet(b)
-  shots = shots.filter(q => q !== b)
+  const distance = dist(b, p)
+  b.recall = {
+    x: b.x,
+    y: b.y,
+    start: b.loose ? 0 : b.high ? 25 : b.altitude,
+    duration: clamp(0.17 + distance / 960, 0.18, 0.55),
+    arc: clamp(distance * 0.14, 9, 34),
+    spin: b.x > p.x ? -1 : 1,
+    time: 0,
+  }
+  b.loose = b.high = false
+  b.back = true
   p.recall = recallDelay
   p.cd = 0
   p.kick = 0
   sparks(b.x, b.y, gold, 5)
-  sparks(p.x, p.y, ice, 6)
   tone(660, 0.1, 'triangle', 0.04, 950)
   return true
+}
+
+// La llamada cruza obstáculos sin colisión ni daño. El punto de recepción
+// sigue al pie incluso al girar o hacer dash durante el vuelo.
+function flyHome(b, dt) {
+  const q = b.recall
+  q.time += dt
+  if (q.time >= q.duration) {
+    sparks(b.x, b.y, ice, 5)
+    tone(240, 0.07, 'triangle', 0.04, 95)
+    return false
+  }
+  const u = q.time / q.duration,
+    k = u * (1.35 - 0.35 * u),
+    foot = receivingFoot(),
+    x = q.x + (foot.x - q.x) * k,
+    y = q.y + (foot.y - q.y) * k
+  b.roll += (q.spin * Math.hypot(x - b.x, y - b.y)) / b.size
+  b.x = x
+  b.y = y
+  b.altitude = (1 - u) * (q.start + 4 * q.arc * u)
+  shots.push(b)
+  return false
 }
 
 function launchBall(b, a, charge, power, wide) {

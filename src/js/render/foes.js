@@ -146,7 +146,7 @@ function drawEnemy(e) {
     id = isBoss ? bossArt(e.awake) : e.k,
     face = isBoss ? bossFace(e) : e.x <= p.x ? 1 : -1,
     pose = isBoss ? bossPose(e) : 0,
-    q = foePose(e),
+    q = e.frozen > 0 ? { x: 0, y: 0, rot: 0, sx: 1, sy: 1 } : foePose(e),
     x = e.x + q.x,
     y = e.y + q.y
   // La sombra queda en el piso y se achica cuando el cuerpo sube.
@@ -187,7 +187,7 @@ function drawEnemy(e) {
   g.restore()
   enemyTell(e)
   if (e.stun > 0 && !isBoss) dizzy(e.x, e.y - s * 0.5)
-  if (e.exposed > 0) focusFrame(e, y, s)
+  if (e.frozen > 0) frostFrame(e, y, s)
   if (e.volley > 0) volleyCrown(e)
   if (e.gate > 0 || e.stun > 0) ringAt(e.x, e.y, s * 0.55, ice, 2)
   if (!isBoss && e.hp < e.max) stat(e.x - 10, e.y - s * 0.62, 20, e.hp / e.max, red)
@@ -201,7 +201,15 @@ function dizzy(x, y) {
   }
 }
 
-function focusFrame(e, y, s) {
+function frostFrame(e, y, s) {
+  const top = y - s * 0.51
+  dot(e.x, top, 6, night)
+  for (let i = 0; i < 3; i++) {
+    const a = (i * pi) / 3,
+      dx = 4.5 * Math.cos(a),
+      dy = 4.5 * Math.sin(a)
+    line(e.x - dx, top - dy, e.x + dx, top + dy, ice, 1.5)
+  }
   const d = s * 0.51
   for (const a of [-1, 1])
     for (const b of [-1, 1]) {
@@ -218,7 +226,7 @@ function focusFrame(e, y, s) {
         1.6,
       )
     }
-  stat(e.x - 12, y + d + 3, 24, e.exposed / 3.5, ice)
+  stat(e.x - 12, y + d + 3, 24, e.frozen / freezeTime(e), ice)
 }
 
 function volleyCrown(e) {

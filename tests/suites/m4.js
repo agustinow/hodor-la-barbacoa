@@ -26,7 +26,7 @@
       init(i, m4)
       keys.arrowright = true
       player(0.01)
-      ok(shots.length > 0, 'Disparo')
+      ok(i === HERO.fedeC ? p.snapshot : shots.length > 0, 'Disparo')
       return p.cd
     }
     ok(Math.abs(interval(false) / interval(true) - 1.25) < 1e-8, 'Cadencia ' + i)

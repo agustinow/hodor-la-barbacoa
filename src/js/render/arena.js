@@ -113,6 +113,12 @@ function arena() {
   if (anim.slide > 0 && roomShot) drawSlide()
   else drawWorld()
   g.restore()
+  if (p.shutter > 0) {
+    g.save()
+    g.globalAlpha = 0.62 * (p.shutter / 0.28) ** 2
+    rect(0, 0, 640, 360, '#d9fbff')
+    g.restore()
+  }
   if (anim.hurt > 0) hurtVignette()
   if (r.pending && !r.clear) waveBanner()
   visit()
@@ -146,6 +152,7 @@ function drawWorld() {
   hazardFX()
   fieldThreats()
   drawGroundItems()
+  if (hero === HERO.fedeC) drawViewfinder()
   drawMobGround()
   drawPuffs()
   // Paredes, rivales, gatos y personajes van de atrás hacia adelante según dónde apoyan.
@@ -154,7 +161,7 @@ function drawWorld() {
     ...(hasDiceTable() ? [[diceTable.y, drawDiceTable]] : []),
     ...walls.map(w => [wallBox(w).foot, () => drawWall(w)]),
     ...ghosts.map(q => [q.y + q.size * 0.4, () => drawGhost(q)]),
-    ...(r.mobs || []).map(e => [e.y + 13, () => drawMob(e)]),
+    ...(r.mobs || []).map(e => [e.y + 13, () => drawEnemy(e)]),
     ...pets.map(q => [petDepth(q), () => drawPet(q)]),
     [
       foot,
@@ -248,15 +255,13 @@ function drawMobGround() {
   }
 }
 
-function drawMob(e) {
-  drawEnemy(e)
-  if (e.photo > 0) ringAt(e.x, e.y, e.size + 5, ice, 2, e.photo / 5)
-}
-
 function drawPlayerBack(foot, height) {
   if (state === 'dead') return
   if (p.inv > 0 && !r.clear) ringAt(p.x, p.y, 13, ice, 1.3)
-  if (p.special > 0) glow(p.x, p.y, 30, '#ff6e23be')
+  if (p.special > 0) {
+    glow(p.x, p.y, 30, hero === HERO.hodor ? '#ffba2f96' : '#75eeff88')
+    ringAt(p.x, p.y, 18, gold, 2, p.special / 5)
+  }
   if (hero !== HERO.facu && p.dash > 0)
     for (let j = 1; j <= 3; j++) {
       g.save()
@@ -272,12 +277,11 @@ function drawPlayerBack(foot, height) {
     g.restore()
   }
   if (p.riposte > 0) ringAt(p.x, p.y, 15, gold, 1.6, p.riposte / (has(ITEM.unaMas) ? 1.7 : 0.85))
-  if (hero !== HERO.facu && anim.recoil > 0 && p.sight != null) muzzle(shotPath(), anim.recoil / 0.12)
+  if (hero !== HERO.facu && hero !== HERO.fedeC && hero !== HERO.hodor && anim.recoil > 0 && p.sight != null)
+    muzzle(shotPath(), anim.recoil / 0.12)
 }
 
-function muzzle(a, k) {
-  const x = p.x + Math.cos(a) * 14,
-    y = p.y + Math.sin(a) * 14
+function muzzle(a, k, x = p.x + Math.cos(a) * 14, y = p.y + Math.sin(a) * 14) {
   glow(x, y, 16 * k, ice + 'b0')
   g.save()
   g.translate(x, y)
@@ -314,17 +318,10 @@ function drawPlayerFront(foot, height) {
     ringAt(x, y, 6, p.focused === 2 ? gold : ice, 1.4)
     dot(x, y, 1.5, cream)
   }
-  if (p.shutter > 0) {
-    const x = p.x + 8 * p.face,
-      y = foot - height * 0.59
-    g.save()
-    g.globalAlpha = p.shutter / 0.32
-    glow(x, y, 55, '#bdfdffeb')
-    ringAt(x, y, 10 + (0.32 - p.shutter) * 92, ice, 1.6)
-    for (let j = 0; j < 8; j++)
-      line(x, y, x + 21 * Math.cos((j * pi) / 4), y + 21 * Math.sin((j * pi) / 4), cream, 1.6)
-    g.restore()
-  }
+  if (p.cast > 0) drawSixSeven(foot, height)
+  else if (p.hand) drawFinger(foot, height, p.hand)
+  if (hero === HERO.fedeC && p.snapshot && Math.sin(p.snapshot.a) < -0.7)
+    glow(p.x, foot - height, (14 * p.snapshot.life) / exposureTime, '#c2fbffdd')
   if (p.yarn > 0) {
     ringAt(p.x, p.y, 31, '#7beddd55', 1)
     ringAt(p.x, p.y, 33, ice, 1, p.yarn / 6)
@@ -408,4 +405,132 @@ function drawDiceButton() {
   const { x, y } = diceTable
   const key = !touch && (r.paid || dist(p, diceTable) < 65) ? 'E  /  ' : ''
   btn(key + 'D20  ·  ' + dicePrice + ' monedas', x - 69, y + 6, 134, 26, openDice, true, gold)
+}
+
+function drawViewfinder() {
+  const frame =
+    p.snapshot || (p.sight == null ? null : photoFrame(shotPath(), linked('Fede C') && p.aimTime >= 1))
+  if (!frame) return
+  const strength = (frame.life || 0) / exposureTime,
+    points = [[frame.x, frame.y]]
+  for (let i = 0; i <= 64; i++) {
+    const a = frame.a + (i / 32 - 1) * frame.half,
+      len = frameReach(frame, a)
+    points.push([frame.x + Math.cos(a) * len, frame.y + Math.sin(a) * len])
+  }
+  g.save()
+  g.globalAlpha = 0.07 + 0.29 * strength
+  poly(points, ice)
+  g.globalAlpha = 0.43 + 0.5 * strength
+  poly(points, null, p.special > 0 ? gold : ice, 1 + strength)
+  g.restore()
+}
+
+// Mangas del buzo. Hombro y codo acompañan la mano, sin separar el torso del paso.
+function hoodieArm(sx, sy, ex, ey, hx, hy) {
+  g.save()
+  g.lineCap = 'round'
+  for (const [w, c, shift] of [
+    [4.9, '#120f1c', 0],
+    [4.1, '#26233a', 0],
+    [3.3, '#32314b', -0.24],
+    [1.8, '#41425e', -0.65],
+  ]) {
+    line(sx, sy + shift, ex, ey + shift, c, w)
+    line(ex, ey + shift, hx, hy + shift, c, w)
+  }
+  line(sx, sy - 1.3, ex, ey - 1.5, '#686880', 0.4)
+  line(ex, ey - 1.5, hx, hy - 1.5, '#626782', 0.45)
+  const a = Math.atan2(hy - ey, hx - ex)
+  g.translate(hx, hy)
+  g.rotate(a)
+  for (let j = 0; j < 3; j++)
+    line(-j * 0.54, -1.7, 0.54 - j * 0.54, 1.7, j === 1 ? '#494767' : '#1a182a', 0.64)
+  g.restore()
+}
+
+// Las manos usan la misma paleta y escala de píxel que la cara del sprite.
+const fingerPixels = [
+  '  ##           ',
+  ' #aa#          ',
+  ' #ba#          ',
+  ' #ba########## ',
+  ' #cbaaaaaaaaab#',
+  ' #bbbbbccccccc#',
+  ' #babc######## ',
+  ' #cbbcb#       ',
+  ' #ccacc#       ',
+  '  #cbc#        ',
+  '   ###         ',
+]
+const palmPixels = [
+  '    ##     ## ',
+  '   #ab#  ##ab#',
+  '   #bab##abbc#',
+  '  ##baaaaacc# ',
+  ' #bbbabbccc#  ',
+  ' #cbbbbcc##   ',
+  '  #cbcc##     ',
+  '   ####       ',
+]
+function handPixels(pixels) {
+  const palette = { '#': '#231320', a: '#ffd29c', b: '#e59a6a', c: '#9a4d3d' }
+  g.scale(0.44, 0.44)
+  for (let y = 0; y < pixels.length; y++)
+    for (let x = 0; x < pixels[y].length; x++) {
+      const c = palette[pixels[y][x]]
+      if (c) rect(x - 3, y - 5, 1.08, 1.08, c)
+    }
+}
+
+function maskPocket(x, y) {
+  dot(x, y, 1.94, '#29283e')
+  line(x - 0.9, y + 1.65, x + 0.88, y - 1.5, '#161629', 0.65)
+}
+
+function drawSixSeven(foot, h) {
+  const age = 1 - p.cast,
+    beat = Math.sin(age * T * 2),
+    lift = easePose(age / 0.12) * easePose(p.cast / 0.13)
+  g.save()
+  g.translate(p.x, foot)
+  g.scale(h / 43, h / 43)
+  for (const side of [-1, 1]) {
+    maskPocket(4.35 * side, -24)
+    const x = side * (5 + 7 * lift),
+      y = -24 - lift * (7 + side * beat * 5)
+    hoodieArm(side * 4.5, -30, side * (6.4 + 1.8 * lift), -23 - lift * side * beat * 2, x, y)
+    g.save()
+    g.translate(x, y)
+    g.scale(side, 1)
+    handPixels(palmPixels)
+    g.restore()
+    head(side === -1 ? '6' : '7', x, y - 9, 10, side * beat > 0 ? gold : cream, 'center')
+  }
+  g.restore()
+  stat(p.x - 18, foot + 4, 36, age, gold)
+}
+
+function drawFinger(foot, h, hand) {
+  const { a, side, life } = hand,
+    dx = Math.cos(a),
+    dy = Math.sin(a),
+    extension = easePose(life / 0.09),
+    recoil = Math.sin(pi * clamp((0.19 - life) / 0.105, 0, 1)),
+    scale = h / 43,
+    shoulder = Math.abs(dx) > 0.5 ? (side * dx > 0 ? -3 : 4) : -side * Math.sign(dy) * 5,
+    x = (hand.x / scale - dx * (6 + 2 * recoil)) * extension + shoulder * (1 - extension),
+    y = ((hand.y - 14) / scale - dy * 6 - recoil) * extension - 23 * (1 - extension)
+  g.save()
+  g.translate(p.x, foot)
+  g.scale(scale, scale)
+  if (dy > 0.7) maskPocket(Math.sign(shoulder) * 4.35, -24)
+  if (Math.abs(dx) > 0.7) maskPocket(dx * 1.2, -24)
+  hoodieArm(shoulder, -30, shoulder * 0.68 + x * 0.36, y * 0.45 - 12.5, x, y)
+  g.translate(x, y)
+  g.rotate(a - recoil * Math.sign(dx) * 0.18)
+  if (dx < 0) g.scale(1, -1)
+  handPixels(fingerPixels)
+  g.restore()
+  if (life > 0.12) muzzle(a, (life - 0.12) / 0.07, p.x + hand.x, p.y + hand.y)
 }

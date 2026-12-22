@@ -15,6 +15,7 @@ function spawn(k, x, y) {
     y,
     k,
     size: isBoss ? 24 : k === FOE.blindado ? 14 : 10,
+    armor: isBoss ? floorBoss().armor : rivals[k].armor,
     hp,
     max: hp,
     seed: Math.random() * 6,
@@ -51,11 +52,17 @@ function wave() {
   tone(125, 0.35, 'triangle', 0.12, 48)
 }
 
+// El daño de referencia ya incluye la armadura base del blanco. Compensarla
+// antes de reducir por la restante mantiene el balance exacto sin penetración.
+function armorDamage(damage, armor, pen) {
+  if (!(pen > 0 && armor > 0)) return damage
+  return (damage * (100 + armor)) / (100 + Math.max(0, armor - pen))
+}
+
 function hit(e, d, dashKill = false) {
   if (e.hp <= 0 || e.gate > 0) return
-  if (e.photo > 0) d *= 1.3
   if (hero !== HERO.facu) p.power = Math.min(100, p.power + d * (e.k === FOE.jefe ? 0.095 : 0.16))
-  e.hp -= e.exposed > 0 ? d * 1.5 : d
+  e.hp -= armorDamage(d, e.armor, p.armorPen)
   if (e.k === FOE.jefe && !e.awake && e.hp <= e.max / 2) enrage(e)
   e.flash = 0.085
   sparks(e.x, e.y, gold, 3)

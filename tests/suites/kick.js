@@ -52,7 +52,9 @@
   ok(p.power === 100, 'No gastar sin pelota')
   fire(0)
   special()
-  ok(!shots.some(b => b.ball) && p.power === 0, 'Llamar en vuelo')
+  ok(shots[0].recall && p.power === 0, 'Llamar en vuelo')
+  step(60)
+  ok(!ballInPlay(), 'Recibir en vuelo')
   fire(pi / 4)
   step(220)
   const loose = shots.find(b => b.loose)
@@ -62,7 +64,16 @@
   for (let i = 0; i < 401; i++) player(0.01)
   ok(shots.length === 1 && p.power === 100, 'No hay disparo automático')
   special()
-  ok(!shots.length, 'Recuperar pelota suelta')
+  step(9)
+  ok(shots[0] === loose && loose.altitude > 0 && loose.roll !== 0, 'Misma pelota y vuelo con giro')
+  ok(!recallBall(), 'No repetir la llamada')
+  fire(0)
+  ok(shots.length === 1, 'No duplicar durante el regreso')
+  const oldX = p.x
+  p.x += 45
+  step(60)
+  ok(!shots.length && dist(loose, receivingFoot()) < 5, 'Recibir en movimiento')
+  p.x = oldX
   keys.arrowdown = true
   keys.arrowright = true
   player(0.01)
@@ -132,4 +143,35 @@
   updateColo(13, true)
   updateColo(0, false)
   ok(!coloIdle.left, 'Interrumpir')
+}
+
+// Pedir la pelota que ya rebotó no duplica el daño, ni siquiera tras una pared.
+for (const hz of [30, 60, 120]) {
+  hero = HERO.facu
+  start()
+  choices = [ITEM.camara]
+  choose(0)
+  enter(1)
+  walls = []
+  r.pending = false
+  Object.assign(p, { x: 160, y: 190 })
+  fire(0, 1)
+  const b = shots[0]
+  moveShots(0.3)
+  returnKick(b)
+  special()
+  walls = [{ x: 225, y: 100, w: 27, h: 160 }]
+  spawn(FOE.diablito, 295, 190)
+  const foe = r.mobs[0]
+  keys.s = true
+  let steps = 0
+  while (ballInPlay() && steps++ < hz) {
+    const y = p.y
+    player(1 / hz)
+    travel(p, 0, p.y - y, playerHeight(), 1 / hz)
+    moveShots(1 / hz)
+  }
+  check(!ballInPlay() && dist(b, receivingFoot()) < 6 && p.y > 210, 'recepción ' + hz)
+  check(foe.hp === foe.max && b.volley.remaining === 0, 'llamada sin impacto extra')
+  releaseInput()
 }
