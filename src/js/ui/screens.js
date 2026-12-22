@@ -18,6 +18,7 @@ const screens = {
 }
 
 function mode(s) {
+  if (s === 'title' || s === 'heroes' || s === 'quick') endPractice()
   if (s === 'heroes' && (state !== 'confirm' || !casa)) openHouse()
   updateColo(0, false)
   swapId = null

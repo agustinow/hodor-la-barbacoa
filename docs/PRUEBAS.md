@@ -98,4 +98,4 @@ Base de comparación en GitHub `05190e9`. Antes de cambiar las armas, se ejecut�
 - `hodor.js` cubre los cuatro ejes, el cambio de mano, las paredes, el gesto, el golpe con y sin escudo y los límites de invulnerabilidad.
 - `kick.js` prueba llamada en vuelo, con la pelota suelta y en el rebote. Incluye recepción en movimiento y obstáculos.
 
-Para revisar el paquete, ejecutar `npm test` y `npm run build:site`. Probar en la portada la entrada normal y la de debug. Desde Inicio Rápido, elegir Fede C, piso 2, Gusano de Palmera y «Ir al jefe». Verificar el nombre en la barra del jefe y el alcance del cono al sostener la flecha hacia arriba.
+Para revisar el paquete, ejecutar `npm test` y `npm run build:site`. Comprobar que Inicio Rápido aparece en la portada con y sin partida guardada, tanto en modo normal como en debug. Salir de la práctica y comprobar que Continuar retoma la partida original. Desde Inicio Rápido, elegir Fede C, piso 2, Gusano de Palmera y «Ir al jefe». Verificar el nombre en la barra del jefe y el alcance del cono al sostener la flecha hacia arriba.

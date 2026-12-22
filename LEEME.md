@@ -91,7 +91,8 @@ En iPhone, si Safari no permite pantalla completa, usá Compartir → Agregar a 
 
 - Cada piso sortea uno de dos jefes, salvo el último, y cuatro diseños de sala. La tienda vende una mejora por piso, los amigos suman un gato y los desafíos dan un objeto por tres oleadas.
 - Se guarda al entrar y al completar cada sala. Si salís en medio de un combate, volvés al comienzo de esa sala. Una derrota termina la partida, pero conservás logros y recuerdos.
-- Cinco toques seguidos en HODOR, en la portada, abren el modo debug con todo desbloqueado. Entrá a **Inicio Rápido** para elegir personaje, piso y jefe. Podés empezar desde la base o ir directo al jefe sin objetos extra. El perfil es temporal. Cinco toques más en HODOR vuelven a tu partida.
+- **Inicio Rápido** está siempre en la portada. Elegí personaje, piso y jefe para practicar desde la base o ir directo al jefe sin objetos extra. La práctica no se guarda y mantiene intacta tu partida de «Continuar».
+- Cinco toques seguidos en HODOR activan el modo debug con todo desbloqueado. Cinco toques más vuelven al perfil normal.
 
 ### Objetos
 

@@ -54,7 +54,7 @@ function title() {
       )
     head(s, on ? 55 : 42, y + 13, 15, on ? night : cream, 'left', 158)
     g.restore()
-    y += normalProfile && db.save ? 28 : 31
+    y += db.save ? 28 : 31
   }
   if (db.save) opt('Continuar · Piso ' + (db.save.z + 1), resume)
   opt('Nueva partida', () => {
@@ -62,7 +62,7 @@ function title() {
     hard = false
     mode('heroes')
   })
-  if (normalProfile) opt('Inicio Rápido', openQuick)
+  opt('Inicio Rápido', openQuick)
   opt('Archivo', () => {
     page = 0
     filters = {}
@@ -87,22 +87,21 @@ function title() {
 const quick = { id: 0, z: 0, alt: false }
 
 function openQuick() {
-  if (!normalProfile) return
   mode('quick')
   cursor = quick.id
 }
 
 function launchQuick(direct) {
-  if (!normalProfile || state !== 'quick' || !heroes[quick.id] || !zones[quick.z]) return
+  if (state !== 'quick' || !heroes[quick.id] || !zones[quick.z]) return
+  beginPractice()
   hero = quick.id
   hard = false
   beginRun(quick.z, quick.alt, direct)
 }
 
 function quickScreen() {
-  if (!normalProfile) return enterTitle()
   const { id, z, alt } = quick
-  pageHead('Inicio Rápido', 'Debug    /    Perfil temporal')
+  pageHead('Inicio Rápido', normalProfile ? 'Debug    /    Perfil temporal' : 'Práctica    /    Sin guardado')
   tag('01    Personaje', 26, 93)
   tag('02    Piso', 340, 93)
   tag('03    Jefe', 481, 93)

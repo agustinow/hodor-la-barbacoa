@@ -6,7 +6,7 @@ La versión 0.10 describía la v26. Esta revisión parte de la [versión 33 publ
 
 ## Primera entrega sobre la v33
 
-- [x] **Inicio Rápido.** Cinco toques en HODOR. Elegir personaje, piso y un jefe válido. «Desde la base» ofrece el objeto inicial. «Ir al jefe» entra con el equipo de origen y la energía llena. Ambos usan dificultad normal y el perfil temporal de debug.
+- [x] **Inicio Rápido.** Siempre visible en la portada. Elegir personaje, piso y un jefe válido. «Desde la base» ofrece el objeto inicial. «Ir al jefe» entra con el equipo de origen y la energía llena. Ambos usan dificultad normal y un perfil temporal.
 - [x] **Armadura.** Valores individuales en los 12 tipos comunes y los nueve encuentros. Penetración inicial cero. Las crías y las invocaciones heredan la definición de su tipo.
 - [x] **Hodor.** Alterna las manos. Six seven exige 1 s quieto, sin atacar ni hacer dash. Un impacto, aunque lo absorba el escudo de vida, cancela el gesto y consume la carga. Al completarlo limpia las balas y concede 5 s de invulnerabilidad.
 - [x] **Fede C.** El cono base cubre 60° hasta 218 unidades. Hace 6,4 de daño base cada 0,38 s, manteniendo un daño por segundo similar contra un blanco. La ráfaga duplica la cadencia por 5 s. La afinidad ensancha el encuadre. Las paredes cortan la foto.
@@ -28,7 +28,7 @@ Los tiempos, el daño, el alcance y las reglas de interrupción sin valor previo
 
 | Entrega | Trabajo | Criterio para avanzar |
 | --- | --- | --- |
-| 1 · Inicio Rápido | Elegir personaje, piso y jefe en debug. Guardar mediciones de la v33. | Repetir el mismo encuentro con distintos héroes sin modificar el perfil. |
+| 1 · Inicio Rápido | Elegir personaje, piso y jefe desde la portada. Guardar mediciones de la v33. | Repetir el mismo encuentro con distintos héroes sin modificar el perfil. |
 | 2 · Armadura | Asignar armadura a enemigos y jefes. Mantener la penetración en cero. | Mismos impactos, vida, energía y fases que en la v33, antes de cambiar armas. |
 | 3 · Ataques y poderes | Probar primero Hodor, Fede C y Facu. Extender a los diez con animación y controles. | Ver el origen y alcance real de cada ataque. Probar teclado, mouse y táctil. |
 | 4 · Objetos y tienda | Integrar la cámara y las cinco altas. Medir caídas de monedas y precios. | Comparar ingresos por piso y compras. Revisar efectos secundarios y guardado. |
@@ -102,7 +102,7 @@ El HUD muestra corazones, vida numérica, escudo, saldo y sinergias. Mapa y paus
 
 ## Inicio Rápido · pedido
 
-Activar el modo debug con cinco toques seguidos en el título. Solo mientras esté activo, mostrar **Inicio Rápido** en el menú principal. Al salir de debug, el botón desaparece.
+Mostrar **Inicio Rápido** en el menú principal, con o sin partida guardada y también en debug. Los cinco toques en el título quedan reservados para activar o desactivar debug.
 
 | Paso | Acción | Comprobación |
 |---|---|---|
@@ -113,7 +113,7 @@ Activar el modo debug con cinco toques seguidos en el título. Solo mientras est
 
 **Propuesta de acceso.** Ofrecer «Ir al jefe» para probar patrones o «Desde la base» para recorrer el piso. Elegir ambiente podría sumarse al probar variantes. El pedido mínimo son los tres selectores.
 
-**Aislamiento.** Usar la copia temporal de perfil de debug. Probar una partida normal guardada, activar debug, derrotar al jefe, volver y desactivarlo. El guardado, los logros, los desbloqueos, el historial y los récords reales deben seguir intactos. Repetir tras cerrar la pestaña.
+**Aislamiento.** En modo normal, iniciar la práctica con una copia temporal sin activar debug. Restaurar el perfil al volver al menú o a la casa. En debug se conserva su copia temporal propia. El guardado, los logros, los desbloqueos, el historial y los récords reales deben seguir intactos. Repetir tras cerrar la pestaña.
 
 ## Señales de combate
 
@@ -232,7 +232,7 @@ El Blindado usa 20 de armadura. El redondeo solo aparece en la tabla. La compens
 
 **Referencia verificada.** La [hostería del Fortín de Santa Rosa](https://www.fortindesantarosa.com.uy/es/hotel.html) describe la construcción de 1933, las galerías, el bosque frente al mar y los barrancos. Usar la U como motivo visual y conservar salidas legibles. El lugar está en Canelones, Uruguay.
 
-**Propuesta de sorteo.** Probar 50/50 en los pisos 1–4. Guardar ambiente y jefe de forma independiente. Hoy la variable run.alt decide el jefe. Reutilizarla para el fondo impediría probar todas las combinaciones. Revisar mapas, textos de piso, guardado, fondos y selector de debug.
+**Propuesta de sorteo.** Probar 50/50 en los pisos 1–4. Guardar ambiente y jefe de forma independiente. Hoy la variable run.alt decide el jefe. Reutilizarla para el fondo impediría probar todas las combinaciones. Revisar mapas, textos de piso, guardado, fondos y selector de Inicio Rápido.
 
 ## Las Caras · sala lateral del piso 2
 

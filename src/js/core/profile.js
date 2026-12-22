@@ -42,8 +42,26 @@ function debugTap() {
   tone(normalProfile ? 800 : 330)
 }
 
+// Debug ya usa una copia. Desde la portada normal, aislar solo la partida
+// rápida, sin activar los desbloqueos de debug ni reemplazar «Continuar».
+let beforePractice = null
+function beginPractice() {
+  if (normalProfile || beforePractice) return
+  beforePractice = db
+  db = JSON.parse(JSON.stringify({ ...db, save: null }))
+}
+
+function endPractice() {
+  if (!beforePractice) return
+  db = beforePractice
+  beforePractice = null
+  hero = 0
+  hard = false
+  ttl = 0
+}
+
 function save() {
-  if (normalProfile) return
+  if (normalProfile || beforePractice) return
   try {
     localStorage.setItem('barbacoa.v1', JSON.stringify(db))
   } catch {

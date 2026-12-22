@@ -1,3 +1,10 @@
+enterTitle()
+draw()
+check(!db.save && buttons.some(b => b.fn === openQuick), 'visible desde la primera visita')
+tap(100, 220)
+check(state === 'quick' && !normalProfile, 'abrir sin activar debug')
+goBack()
+check(state === 'title' && !db.save && !beforePractice, 'cancelar sin comenzar')
 start()
 choose(0)
 checkpoint()
@@ -5,9 +12,6 @@ const stored = JSON.stringify(db)
 let writes = 0
 localStorage.setItem = () => writes++
 enterTitle()
-openQuick()
-draw()
-check(state === 'title' && !buttons.some(b => b.fn === openQuick), 'acceso exclusivo de debug')
 const toggle = () => {
   for (let n = 0; n < 5; n++) debugTap()
 }
@@ -18,11 +22,8 @@ function tap(x, y) {
   check(index >= 0, 'control ausente')
   click(index)
 }
-toggle()
-draw()
-wait = 0
-click(buttons.findIndex(b => b.fn === openQuick))
-check(state === 'quick', 'botón de debug')
+tap(100, 238)
+check(state === 'quick' && !normalProfile && JSON.stringify(db) === stored, 'con partida guardada')
 tap(296, 223)
 tap(395, 153)
 tap(560, 236)
@@ -30,6 +31,13 @@ tap(396, 258)
 check(!quick.alt && quick.z === 4 && quick.id === HERO.facu, 'limpiar jefe incompatible')
 tap(562, 316)
 check(state === 'play' && bossArt() === 4 && hero === HERO.facu, 'jefe final')
+check(!normalProfile && beforePractice && !unlock(HERO.mautone), 'sin desbloqueos de debug')
+stopGame()
+openPauseTab(4)
+check(state === 'title' && JSON.stringify(db) === stored && !writes, 'salir desde pausa')
+resume()
+check(p.hero === 0 && run.z === 0 && r.kind === 'home', 'continuar partida original')
+enterTitle()
 for (const [id, who] of heroes.entries()) {
   for (const [z, zone] of zones.entries()) {
     for (const alt of zone.alt ? [false, true] : [false]) {
@@ -54,10 +62,25 @@ check(state === 'choice' && r.kind === 'home', 'base con objeto inicial')
 choose(0)
 enter(run.rooms.findIndex(q => q.kind === 'boss'))
 check(floorBoss() === zones[1].alt, 'desde la base no cambia el encuentro')
+finish(true)
+goBack()
+check(state === 'title' && !writes && JSON.stringify(db) === stored, 'victoria sin alterar el perfil')
+
+openQuick()
+quick.id = HERO.mautone
+launchQuick(true)
+finish(false)
+mode('heroes')
+check(hero === 0 && !unlock(HERO.mautone) && JSON.stringify(db) === stored, 'otra partida desde la derrota')
 enterTitle()
 toggle()
 draw()
-check(
-  !buttons.some(b => b.fn === openQuick) && !writes && JSON.stringify(db) === stored,
-  'perfil real intacto',
-)
+wait = 0
+click(buttons.findIndex(b => b.fn === openQuick))
+check(state === 'quick' && normalProfile, 'acceso en debug')
+launchQuick(true)
+check(!beforePractice && unlock(HERO.mautone), 'debug conserva su propio perfil')
+enterTitle()
+toggle()
+draw()
+check(buttons.some(b => b.fn === openQuick) && !writes && JSON.stringify(db) === stored, 'perfil real intacto')
