@@ -63,7 +63,7 @@ const catalog = [
   [69, 'denver', "Denver Steak", "+25% de daño a rivales con más de media vida.", "Raro", "Comida", "Fede C", "Pasivo"],
   [70, 'smashBurger', "Smash Burger", "Tus bajas con disparos causan daño alrededor.", "Raro", "Comida", "Fede C", "Pasivo"],
   [71, 'pechuga', "Pechuga de Pollo", "Tras una baja, tu próximo impacto pega +30%.", "Raro", "Comida", "Facu", "Pasivo"],
-  [72, 'botines', "Botines de potrero", "Tras esquivar, tu próximo impacto pega +25%.", "Raro", "Indumentaria", "Facu", "Pasivo"],
+  [72, 'botines', "Botas de F5", "Tras esquivar, tu próximo impacto pega +25%.", "Raro", "Indumentaria", "Facu", "Pasivo"],
   [73, 'm4', "M4 de Airsoft", "+25% de cadencia. Facu carga la patada un 25% más rápido.", "Raro", "Tecnología", "Mautone", "Pasivo"]
 ].map(([id, key, name, text, tier, type, owner, kind]) => ({ id, key, name, text, tier, type, owner, kind }))
 const ITEM = Object.fromEntries(catalog.map(q => [q.key, q.id]))
