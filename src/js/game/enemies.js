@@ -1,0 +1,103 @@
+function roster() {
+  const types = [FOE.diablito, FOE.monitor, FOE.blindado, FOE.avispa, FOE.gemelo, FOE.ariete]
+  if (run.z >= 1) types.push(FOE.murcielago, FOE.pendulo)
+  if (run.z >= 2) types.push(FOE.interferencia, FOE.francotirador)
+  if (run.z >= 3) types.push(FOE.vigia, FOE.helice)
+  return types
+}
+
+function spawn(k, x, y) {
+  const isBoss = k === FOE.jefe,
+    z = run.z,
+    hp = (isBoss ? 190 + z * 85 + z * z * 29 : rivals[k].hp * (1.09 + z * 0.39)) * (hard ? 1.24 : 1)
+  r.mobs.push({
+    x,
+    y,
+    k,
+    size: isBoss ? 24 : k === FOE.blindado ? 14 : 10,
+    hp,
+    max: hp,
+    seed: Math.random() * 6,
+    fire: 0.45 + Math.random() * 0.48,
+    phase: 0,
+    flash: 0,
+    dash: 0,
+    tell: 0,
+    age: 0,
+  })
+}
+
+function wave() {
+  r.pending = false
+  r.wave++
+  p.chain = 0
+  p.finishBonus = false
+  p.waveHit = false
+  if (r.kind === 'boss') spawn(FOE.jefe, 320, p.y < 160 ? 255 : 121)
+  else {
+    const allowed = roster(),
+      count = 3 + Math.floor(run.z * 0.75) + (run.z === 1) + (r.kind === 'trial') + hard
+    for (let j = 0; j < count; j++) {
+      const at = {}
+      do {
+        at.x = 65 + Math.random() * 510
+        at.y = 92 + Math.random() * 204
+      } while (solid(at.x, at.y, 17) || dist(p, at) < 132)
+      const [type] = allowed.splice(Math.floor(Math.random() * allowed.length), 1)
+      spawn(type, at.x, at.y)
+      sparks(at.x, at.y, red)
+    }
+  }
+  tone(125, 0.35, 'triangle', 0.12, 48)
+}
+
+function hit(e, d, dashKill = false) {
+  if (e.hp <= 0 || e.gate > 0) return
+  if (e.photo > 0) d *= 1.3
+  if (hero !== HERO.facu) p.power = Math.min(100, p.power + d * (e.k === FOE.jefe ? 0.095 : 0.16))
+  e.hp -= e.exposed > 0 ? d * 1.5 : d
+  if (e.k === FOE.jefe && !e.awake && e.hp <= e.max / 2) enrage(e)
+  e.flash = 0.085
+  sparks(e.x, e.y, gold, 3)
+  if (e.hp <= 0) {
+    sparks(e.x, e.y, red, 16)
+    if (e.k === FOE.murcielago && !e.pup && !dashKill) splitBat(e)
+    run.score += e.k === FOE.jefe ? 500 : e.pup ? 5 : 25
+    p.kills++
+    if (has(ITEM.pechuga)) p.meal = true
+    if (linked('Gaming') && ++p.gameKills % 10 === 0) p.money++
+    tone(90, 0.09, 'triangle', 0.06, 280)
+  }
+}
+
+function splitBat(e) {
+  for (const side of [-1, 1]) {
+    spawn(FOE.murcielago, e.x, e.y)
+    const q = r.mobs[r.mobs.length - 1]
+    q.size = 7
+    q.hp = q.max = e.max * 0.24
+    q.pup = true
+    q.a = angle(q, p) + (side * pi) / 2
+  }
+}
+
+function shieldLink(e) {
+  if (e.k !== FOE.interferencia || e.stun > 0 || e.hp <= 0) return null
+  let target = null
+  for (const q of r.mobs) {
+    if (q.k === FOE.interferencia || q.k === FOE.jefe || q.hp <= 0 || dist(e, q) > 158 || blocked(e, q))
+      continue
+    if (!target || q.hp > target.hp) target = q
+  }
+  return target
+}
+
+function rangedDamage(e, b) {
+  let scale = 1
+  if (e.k === FOE.blindado) {
+    if (e.stun > 0) scale = 1.75
+    else if ((e.tell > 0 || e.dash > 0) && b.vx * Math.cos(e.a) + b.vy * Math.sin(e.a) < 0) scale = 0.3
+  }
+  if (r.mobs.some(q => q.k === FOE.interferencia && shieldLink(q) === e)) scale *= 0.48
+  return b.d * scale
+}

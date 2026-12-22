@@ -1,0 +1,79 @@
+let last = 0
+
+// Si el equipo no llega a dibujar a tiempo, baja la resolución. Si eso no ayuda
+// (por ejemplo, un celular limitado a 30 cuadros), vuelve a la anterior y no insiste.
+const pace = { sum: 0, n: 0, before: 0, settled: false }
+function watchPace(ms) {
+  if (pace.settled || state !== 'play' || ms > 200) return
+  pace.sum += ms
+  if (++pace.n < 90) return
+  const average = pace.sum / pace.n
+  pace.sum = pace.n = 0
+  if (pace.before && average > pace.before * 0.92) {
+    quality /= 0.8
+    pace.settled = true
+  } else if (average > 21 && quality > 0.5) {
+    pace.before = average
+    quality *= 0.8
+  } else {
+    pace.before = 0
+    return
+  }
+  fitCanvas()
+}
+
+function frame(now) {
+  watchPace(now - last)
+  let dt = Math.min(0.06, (now - last) / 1000)
+  last = now
+  t += dt
+  ttl -= dt
+  wait -= dt
+  music()
+  animate(dt)
+  if (anim.freeze > 0) {
+    anim.freeze -= dt
+    dt = 0
+  }
+  while (dt > 0.00001) {
+    let d = Math.min(0.012, dt)
+    if (state === 'heroes') updateHome(d)
+    else update(d)
+    dt -= d
+  }
+  draw()
+  requestAnimationFrame(frame)
+}
+
+// Dibuja cada imagen una vez, a un tamaño parecido al del juego y dentro del cuadro. Si no,
+// el navegador la decodifica recién al aparecer y se nota un tirón. El primer cuadro las tapa.
+function warmUp() {
+  for (const a of textures) {
+    const k = 0.16 / a.scale
+    g.drawImage(a, 0, 0, a.naturalWidth * k * a.scale, a.naturalHeight * k * a.scale)
+  }
+}
+
+function load() {
+  rect(0, 0, 640, 360, night)
+  head('HODOR', 320, 160, 36, gold, 'center')
+  tag('Prendiendo la parrilla', 320, 203, cream, 'center')
+  stat(222, 227, 196, textures.filter(a => a.naturalWidth).length / textures.length, ice)
+  if (textures.every(a => a.complete && a.naturalWidth)) {
+    // Decodificar ahora evita un tirón la primera vez que aparece cada dibujo.
+    const decoded = textures.map(a => a.decode?.().catch(() => {}))
+    Promise.all([document.fonts.ready, ...decoded]).then(() => {
+      warmUp()
+      late.forEach(load => load())
+      requestAnimationFrame(frame)
+    })
+  } else if (textures.some(a => a.complete && !a.naturalWidth)) {
+    label('No se cargó el arte. Volvé a abrir el juego.', 320, 260, 12, red, 'center')
+  } else requestAnimationFrame(load)
+}
+
+if (window.ResizeObserver) new ResizeObserver(fitCanvas).observe(cv)
+touch = matchMedia('(pointer:coarse)').matches
+document.fonts.load('12px Cover')
+document.fonts.load('12px Body')
+load()

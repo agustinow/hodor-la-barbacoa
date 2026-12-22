@@ -1,170 +1,119 @@
 # HODOR · La Barbacoa
 
-Abrí src/index.html en un navegador de escritorio o ejecutá python build.py desde esta carpeta para producir Hodor-Contraataque.html. El juego funciona sin servidor, instalación ni conexión. Cada archivo puede tener su propia partida según el navegador. Usá la misma ubicación y el mismo perfil para continuar.
+Roguelite de navegador en Canvas y JavaScript, sin dependencias. Hodor apela su ban en cinco pisos, con diez personajes, 64 objetos, 12 enemigos y nueve jefes.
 
-El arte de la barbacoa, Hodor y los gatos se carga en src/luz.js. En el celular, arrastrá sobre el lado izquierdo para moverte y usá el derecho para apuntar. Tocá Responder o el cartel Salir en el portón. También podés tocar las puertas una vez despejada cada sala.
+## Jugar
 
-## Fase 1 · Ítems
+- **Desde las fuentes:** `npm run serve` y abrí http://localhost:8000. También podés abrir `src/index.html` directamente, pero algunos navegadores bloquean la música.
+- **Sin servidor:** `npm run build` genera `Hodor-Contraataque.html`, un único archivo de unos 29 MB que funciona sin conexión.
 
-El catálogo en src/loot.js tiene 64 objetos. Elegí entre tres opciones. Hay 48 pasivos, 9 activables, 6 consumibles manuales y Espermatrago. Usá R para activar y X para consumir, o tocá los íconos bajo las vidas. El número en la ranura indica cuántos combates quedan para recargar. Munchkin actúa en la oferta con R o su botón una vez por piso. Confirmá dos veces para sustituir un objeto en una ranura ocupada. Podés dejar una recompensa posterior a la inicial.
+El guardado queda en el navegador, en `barbacoa.v1`. Depende del perfil y de la dirección desde la que abrís el juego.
 
-En pausa, entrá en Equipo y tocá Sinergias. Tres piezas distintas de la misma afinidad o tema habilitado activan un bono. Los consumibles manuales y las copias extra no suman. Si perdés la tercera pieza, perdés el efecto hasta recuperar el conjunto. Los cuatro combos clásicos funcionan además de estas sinergias.
+## Desarrollo
 
-Los pesos de Común, Raro, Épico y Dorado son 52, 30, 14 y 4. La tienda cobra 3, 5, 7 y 10 monedas respectivamente. Emulador de PS6 descuenta 2, con un mínimo de 1.
+Hace falta Node 22.8 o posterior, fijado en `mise.toml`, y Python 3 para armar el HTML.
 
-Este formato descarta la partida en curso de versiones anteriores. Conserva logros, recuerdos, descubrimientos y opciones con el mismo origen y perfil de navegador. Cada partida se guarda al resolver una oferta, al entrar en una sala y al completarla. Si interrumpís el combate, se retoma desde el comienzo de esa sala con su inventario inicial.
+| Comando | Qué hace |
+| --- | --- |
+| `npm test` | Corre todas las pruebas |
+| `node tests/run.cjs aim` | Corre solo las suites que coinciden con el filtro |
+| `npm run balance 40` | Simula 400 partidas por dificultad |
+| `npm run build` | Arma el HTML offline |
+| `npm run images` | Convierte los originales a WebP |
+| `npm run format` | Aplica Prettier |
 
-## Cómo jugar
+```
+src/
+  index.html      orden de carga de los scripts
+  style.css
+  assets/         imágenes, música y tipografías
+  js/core/        estado compartido, canvas, colores, guardado, sonido
+  js/data/        personajes, objetos, logros, enemigos, pisos, diálogos, recortes
+  js/game/        reglas: sala, movimiento, puntería, disparo, enemigos, objetos, casa
+  js/render/      dibujo del mundo, actores, íconos, avisos y HUD
+  js/ui/          pantallas, menús y entrada
+  js/main.js      bucle principal
+tests/            suites, jugador automático y perfil de ejemplo
+tools/            HTML offline, balance, fondo de la casa y banda sonora
+art/originales/   PNG en tamaño completo, de donde salen los WebP del juego
+art/originales/generadas, baja   dibujos sin recortar y fondos antes de ampliarlos
+```
 
-WASD mueve al personaje. Los tiros buscan al enemigo más cercano. Para apuntar vos, mantené el botón del mouse o las flechas. Espacio esquiva y Q activa el poder con la barra llena. E interactúa en salas tranquilas y C acaricia al gato. P pausa y muestra el inventario. F alterna pantalla completa. M activa o silencia el sonido. En menús podés usar clic o flechas y Enter.
+Los scripts son clásicos y comparten variables globales, porque los módulos ES no cargan al abrir el archivo desde el disco. Por eso importa el orden en `index.html`.
 
-Cruzá los carteles de los bordes. Las tiendas venden una mejora por piso. Las salas de amigos suman compañeros y los desafíos dan objetos por tres oleadas. Tras vencer al jefe, entrá al círculo de luz. En Archivo podés consultar los logros, objetos y fragmentos del chat.
+Las listas de `js/data` definen los identificadores del guardado. Agregá siempre al final y no reordenes. En el código se usan por nombre, por ejemplo `has(ITEM.dados)`, `HERO.facu`, `FOE.jefe` o `award(GOAL.elVar)`.
 
-El progreso se guarda al entrar y al resolver salas cuando el navegador permite almacenamiento local. Una derrota termina la partida. Conservás los logros y el archivo de recuerdos. Solo se admite una partida en curso.
+- **Imágenes:** editá el PNG en `art/originales`, después `npm install --no-save sharp` y `npm run images`. Las que se dibujan chicas se achican según el número de `src/js/render/textures.js`.
+- **Fondo de la casa:** `npm install --no-save @napi-rs/canvas` y `node tools/house.cjs`. Regenera el PNG original y sus obstáculos. Después convertilo con el paso anterior.
+- **Fondos:** los de `art/originales/baja` se ampliaron con Real-ESRGAN (modelo `realesrgan-x4plus`) y se guardaron a 2560 × 1440. El de la casa se dibuja directo a esa calidad.
+- **Resolución:** el lienzo usa los píxeles reales de la pantalla, hasta 3024 de ancho. Si el equipo no llega, baja solo (`watchPace` en `main.js`).
+- **Animaciones:** `src/js/render/anim.js` observa la partida y guarda el estado visual. No cambia reglas ni se guarda. Los movimientos de cada enemigo están en `foes.js`.
+- **Música:** `python3 tools/music/producir.py`, con NumPy, SciPy y FFmpeg. Acepta números de tema del 0 al 5. La composición está en `partitura.py`.
 
-## Para editar
+## Controles
 
-- src/world.js contiene personajes, combos, progresión, audio sintetizado y guardado local.
-- src/art.js dibuja el pixel art y los escenarios.
-- src/play.js implementa combate, enemigos, oleadas y habilidades.
-- src/ui.js controla los menús. src/actions.js incluye los diálogos y recuerdos. src/combat.js dibuja el combate y el mapa.
-- prueba.js es una simulación para evaluar desde validar.cjs con Node.js. Puede modificar el guardado. Las partidas aleatorias pueden terminar en derrota.
-
-El juego carga ilustraciones locales y sintetiza el sonido. El texto incluye una selección de mensajes reales entre amigos y diálogos ficticios. Revisá los recuerdos antes de publicar el proyecto.
-
-Los cuatro cuadros de cada personaje están en src/duo.png. Los recortes y el orden de animación se definen en src/art.js. Ejecutá node validar.cjs para simular partidas y comprobar ambos ciclos.
-Facu, Chihiro e Hijo usan src/banda.png. Tocá al gato que quieras acariciar en una sala despejada o usá C para alternar entre compañeros.
-Solo Hodor empieza con Julio César. Los demás arrancan sin gatos. En la sala de amigos de cada piso podés sumar un compañero hasta reunir a los tres.
-
-## Combate y pruebas
-
-Con puntería manual, cada tercer disparo hace un 75 % más de daño y atraviesa dos objetivos adicionales. Durante el dash podés girar. Cruzá una bala o un enemigo para devolver tres tiros si hay un blanco visible, recuperar energía y acelerar la cadencia durante 0,85 s. Las coberturas de src/salas.js frenan los disparos. Los pisos nuevos eligen cuatro diseños distintos para combates y desafíos.
-
-Tocá cinco veces seguidas HODOR en la portada para entrar en modo debug. Repetí el gesto para recuperar el perfil original. En debug se habilitan personajes, Pesadilla, objetos, recuerdos y logros, sin escribir el progreso en el disco. Al recargar, volvés al perfil normal.
-
-Las frases de src/actions.js rotan por personaje. Cada sala conserva la frase activa al continuar una partida. Para ejecutar las pruebas aisladas usá node validar.cjs.
-
-## Expansión de La Barbacoa
-
-Seguís jugando cinco pisos. Cada piso elige uno de dos jefes y cuatro diseños distintos para las salas de combate y desafío. El Archivo tiene tres páginas de objetos y dos de logros. Los mensajes se recuperan con cualquiera de los jefes de su piso. Los 22 objetos originales vigentes siguen dando el logro Coleccionista.
-
-| Personaje | Cómo se habilita | Poder |
+| Acción | Teclado y mouse | Celular |
 | --- | --- | --- |
-| Fahrmut | Vencé al jefe de Mafia | Grito de corto alcance y descarga radial |
-| Fede S | Comprá en tres pisos en una partida | Dos escudos y recarga de los gatos |
-| Colo | Superá tres desafíos en una partida | Doce proyectiles que rebotan |
+| Moverse | WASD | Arrastrar a la izquierda |
+| Disparar | Flechas o mantener clic | Arrastrar a la derecha |
+| Esquivar | Espacio | Dash |
+| Poder | Q | Poder |
+| Objeto activable, consumible | R, X | Íconos junto a Poder |
+| Interactuar, acariciar | E, C | Tocar |
+| Pausa, mapa | P, Tab | Botones de arriba |
+| Pantalla completa, silencio | F, M | Botón junto al mapa |
 
-Seleccioná un objeto en Equipo durante la pausa para ver qué te falta para completar una sinergia.
+En iPhone, si Safari no permite pantalla completa, usá Compartir → Agregar a inicio y abrí el juego desde el ícono. La app instalada puede tener un guardado aparte.
 
-- **Doble abrigo** combina las dos batas. La de Los Simpson dispara ocho donas en círculo con cada contra. Si también tenés la de Bob Esponja, el primer balazo absorbido de cada sala dispara otra ronda sin gastar el dash.
-- **Prueba de sonido** combina Guitarra eléctrica, RTX 3080 y Auriculares. Cada tercer tiro lanza dos ondas que rebotan.
-- **Zarpazo** combina Garra charrúa y Lata de atún. Al atacar, los gatos eliminan proyectiles cercanos.
-- **Doble página** combina Manga de Guille y Well spoken. Cada tercer disparo manual lanza tinta en todas direcciones.
+## Reglas
 
-Los índices anteriores se mantienen. El tipo 6 sigue reservado para los jefes. Los enemigos nuevos usan los índices 7 a 12. En el perfil local barbacoa.v1, run.alt conserva el jefe sorteado y db.bosses registra las victorias por variante desde esta expansión. Como antes, al continuar se reinicia el combate de la sala en curso.
+### Disparo
 
-El arte adicional se dibuja en src/sprites.js y las ilustraciones anteriores quedan en sus archivos PNG. Los tres héroes nuevos aprovechan sus retratos de amigos con movimiento vertical al caminar. Para verificar cambios, ejecutá node validar.cjs y después python build.py desde la carpeta del proyecto. El perfil de ejemplo perfil-v1.json es sintético. Las pruebas de Node lo usan en memoria.
+- Solo disparás cuando apuntás. Se puede en cualquier sala, haya rivales o no. Los gatos atacan por su cuenta.
+- El disparo básico sale por uno de cuatro ejes. Quieto, sale recto. Caminando, se inclina un poco hacia donde vas. Caminar en paralelo al eje no lo desvía.
+- Con el mouse o el joystick se usa el eje más cercano. Con dos flechas perpendiculares manda la última que apretaste.
+- Cada tercer tiro hace 75 % más de daño y atraviesa dos rivales más.
+- Facu queda fuera de la regla. Con flechas patea en ocho direcciones y con mouse o joystick en el ángulo exacto.
+- La cámara y la espada espiral usan el ángulo exacto, o van hacia el rival más cercano si no estás apuntando.
 
-## Pantalla completa
+### Combate
 
-Tocá Pantalla completa en la portada, usá el ícono junto al mapa durante la partida o pulsá F. También está disponible en Pausa y Ajustes. Volvé a tocar para salir. El juego intenta orientar el celular en horizontal cuando el navegador lo permite. Conserva la proporción del escenario para mantener visibles todos los controles.
+- El dash se recarga en 1,05 s y podés girar durante el movimiento. Atravesar una bala o un rival es una contra: devuelve tres tiros, da energía y acelera la cadencia.
+- Las paredes frenan los disparos. Los rombos son balas rápidas y los círculos, lentas.
+- Las flechas en el piso marcan una carga. Si el rival choca, queda aturdido. Las franjas y los círculos se cierran antes del impacto.
+- Al perder la mitad de la vida, el jefe cambia de fase y puede anunciar una descarga radial con una corona de luces.
+- Al subir de piso recuperás una vida.
 
-Si Safari en iPhone no permite activar la pantalla completa, abrí el sitio publicado en Safari, elegí Compartir → Agregar a inicio y abrí el juego desde el ícono. Activá Abrir como app web si aparece esa opción. El navegador y la app instalada pueden usar guardados separados.
+### Partida
 
-## Banda sonora
+- Cada piso sortea uno de dos jefes, salvo el último, y cuatro diseños de sala. La tienda vende una mejora por piso, los amigos suman un gato y los desafíos dan un objeto por tres oleadas.
+- Se guarda al entrar y al completar cada sala. Si salís en medio de un combate, volvés al comienzo de esa sala. Una derrota termina la partida, pero conservás logros y recuerdos.
+- Cinco toques seguidos en HODOR, en la portada, abren el modo debug con todo desbloqueado. No guarda nada, y cinco toques más vuelven al perfil normal.
 
-En Ajustes → Banda sonora podés elegir y reiniciar los seis temas, y ajustar el volumen de la música sin cambiar los efectos. La tecla M sigue silenciando todo. El sonido se habilita con el primer toque, clic o tecla. En la pausa la mezcla se atenúa y al enfrentar a un jefe se adelanta al estribillo.
+### Objetos
 
-| Lugar | Tema | Compás | BPM |
-| --- | --- | --- | --- |
-| Menú | Última conexión | 4/4 | 76 |
-| La barbacoa | Ceniza en el patio | 4/4 | 106 |
-| Ciudad de la Costa | Salitre en los cables | 6/8 | 92 |
-| Recursos Humanos | Experiencia excluyente | 7/8 | 119 |
-| Mafia | Micrófono abierto | 4/4 | 134 |
-| El tribunal | Apelación final | 4/4 | 146 |
+- Hay 48 pasivos, 9 activables, 6 consumibles y Espermatrago. Los pesos de Común, Raro, Épico y Dorado son 52, 30, 14 y 4. Cuestan 3, 5, 7 y 10 monedas.
+- Tres piezas distintas de la misma afinidad o tema activan una sinergia. Los consumibles y las copias no cuentan. Los cuatro combos funcionan aparte: Prueba de sonido, Zarpazo, Doble página y Doble abrigo.
+- Espermatrago se consume al recogerlo. Tiene 50 % de dar dos pasivos y 50 % de sacarte una copia al azar.
+- Munchkin cambia una oferta por piso, con R o su botón.
 
-Los MP3 ya están incluidos. Para jugar sin servidor abrí Hodor-Contraataque.html generado por python build.py. Al abrir directamente src/index.html con file://, algunos navegadores bloquean la lectura de archivos de audio. Para trabajar sobre las fuentes, serví src por HTTP.
+### Personajes
 
-La composición está en partitura.py y los instrumentos, arreglo y mezcla en producir.py. Para regenerar todo usá python producir.py con NumPy, SciPy y FFmpeg instalados. Para rehacer temas concretos, pasá sus números del 0 al 5 como argumentos. Ejecutá node probar-musica.cjs para comprobar las transiciones con un contexto de audio simulado, node validar.cjs para el resto del juego y python build.py para actualizar el HTML offline.
+| Personaje | Vidas | Poder | Cómo se habilita |
+| --- | ---: | --- | --- |
+| Hodor | 6 | Tres segundos de furia | Desde el comienzo, con Julio César |
+| Odella | 5 | Daña y aturde a todos | Ganá con Hodor |
+| Mautone | 7 | Intocable por cuatro segundos | Ganá con Odella |
+| Fahrmut | 4 | Grito corto y descarga radial | Vencé al jefe de Mafia |
+| Fede S | 6 | Dos escudos y ataque de los gatos | Comprá en tres pisos |
+| Colo | 5 | Doce tiros que rebotan | Superá tres desafíos |
+| Fede C | 5 | Flash: aturde y suma 50 % de daño | Desde el comienzo |
+| Andy | 6 | Pegamento: rivales más lentos por 5 s | Desde el comienzo |
+| Belén | 5 | Tres ovillos frenan balas por 6 s | Desde el comienzo |
+| Facu | 6 | Llama la pelota | Desde el comienzo |
 
-## Combate y señales de peligro
+Facu carga la patada en 1,4 s, o 1,12 s con la M4. Hace 5 de daño con un toque y 28 a carga completa. Si erra, tiene que recoger la pelota o llamarla.
 
-- Las balas rápidas tienen forma de rombo y las más lentas son redondas. La estela indica la dirección y no hace daño.
-- Las flechas en el suelo indican el trayecto de una carga hasta el obstáculo o el borde. Si el enemigo choca, queda aturdido un instante.
-- Las franjas rayadas se cierran hacia el centro antes del impacto. En una cruz, salí de las dos franjas. El círculo sobre el piso indica cuánto falta para que se active el ataque.
-- Cuando el jefe pierde la mitad de su vida, puede aparecer una corona de luces que anticipa una descarga radial. Cada punto marca una dirección.
-- Algunos tiradores alternan entre tu posición y una predicción de hacia dónde te movés. Cambiar de dirección y buscar cobertura ayuda.
-- Al subir de piso recuperás una vida. El dash se recarga en 1,05 segundos sin mejoras. Tecla Enter da un escudo en las contras impares hasta dos.
+## Publicar
 
-Usá node balance.cjs para simular diez tandas reproducibles de siete partidas por dificultad. El argumento opcional cambia el número de tandas. El jugador automático esquiva cada vez que detecta una amenaza cercana y usa el poder en cuanto está listo.
-
-## Fede C
-
-Podés elegirlo desde el comienzo. Lleva cinco vidas y una cámara. Con Q o Poder, el Flash aturde a los enemigos presentes y les aplica una marca de enfoque por 3,5 segundos. Los marcados reciben un 50 % más de daño. Los jefes se recuperan antes del aturdimiento.
-
-Cuando jugás con otro personaje, Fede C recibe a la banda en la sala de amigos de los pisos 1, 3 y 5. Si elegís a Fede C, te recibe Mautone. Las salas de partidas anteriores conservan su anfitrión. Fede S, el del Discord, sigue siendo un personaje aparte. La ilustración está en src/fedec.png. El identificador jugable es 6 y el sprite es 8 para conservar los índices de Guille y Facu.
-
-## Bestiario
-
-En Cómo jugar → Bestiario podés consultar el ataque y la respuesta recomendada para cada rival. Desde la pausa entrá por Ayuda. La primera oleada de cada sala combina enemigos distintos y cada oleada siguiente vuelve a sortear su grupo. Los seis tipos iniciales se amplían en los pisos 2, 3 y 4. Las invocaciones y crías pueden repetir especie.
-
-src/enemies.js contiene los perfiles, ataques, zonas de fuego, minas, disparos especiales y protecciones. Los cambios de fase, movimiento e impactos se integran en src/play.js. En src/combat.js se dibujan los avisos. Las pruebas de probar-enemigos.js se ejecutan desde node validar.cjs.
-
-## Objetos de Mafia
-
-Jäger con Monster reduce a la mitad la espera habitual tras una contra. La barrita de proteína sube la vida máxima en uno y cura uno. La bata de Bob Esponja absorbe el primer proyectil que te haría daño en cada sala. La RTX 5070 Ti agrega dos misiles guiados cada seis tiros. La 3080 sigue disponible para Prueba de sonido. Los logros obtenidos se conservan.
-
-Las Chancletas aumentan un 15 % la velocidad al caminar, con un tope conjunto de +30 % con los Championes rojos. La velocidad base pasa de 159 a 140 unidades por segundo. Las Chancletas no cambian el dash ni se acumulan consigo mismas.
-
-## La casa · versión de prueba
-
-Nueva partida abre la casa. Movete con WASD, flechas, arrastrando o tocando el piso. Tocá un personaje o usá E cerca de él. Si está desbloqueado, podés aceptar el cambio. Tocá un gato para acariciarlo o usá C cerca suyo. Buscar (Tab) permite caminar automáticamente a cada uno. Usá N para cambiar la dificultad si desbloqueaste Pesadilla. Enter inicia la partida y Escape vuelve al menú. Continuar mantiene la partida anterior.
-
-La casa idealizada se controla desde src/casa.js. El fondo y los obstáculos están incluidos en src/casa.png y src/plano.js. Para regenerarlos tras cambiar decorar.cjs, ejecutá npm install --no-save @napi-rs/canvas y node decorar.cjs. Para el HTML basta con python build.py.
-
-## Espermatrago
-
-Se consume al recogerlo. Hay un 50 % de ganar dos pasivos distintos y un 50 % de perder una copia de equipo al azar. Sin equipo, esa pérdida queda en cero. Deja una única marca por partida para Fede S y Bebida. El resultado y la marca quedan guardados junto con la elección.
-
-## Andy y Belén
-
-Desde Buscar en la casa podés ir al encuentro de Andy en la barbacoa y Belén entre la cocina y el living. Ambos están disponibles de entrada. Con Otra frase o R podés recorrer los diálogos. Usá E o el botón para cambiar de personaje.
-
-Andy arranca con 6 vidas. Pegamento industrial ralentiza los movimientos y ataques de los enemigos un 60 % durante 5 segundos (35 % en jefes). Belén empieza con 5 vidas. Crochet hace girar tres ovillos a su alrededor durante 6 segundos. Cada ovillo intercepta los tiros que toca. Los disparos que cruzan los huecos siguen siendo peligrosos.
-
-## Publicación de HODOR
-
-Por indicación de Odella, publicar en producción los cambios implementados que ya pasaron las pruebas. Usar el sitio existente HODOR · La Barbacoa en /workspace/sites/hodor, conservar el acceso público y comprobar el resultado del despliegue. Las propuestas de diseño permanecen en el plan hasta autorizar su implementación. Esta instrucción de publicación reemplaza la indicación anterior de PROMPT.md para este juego.
-
-## Patio · versión 22
-
-Buscá a Facu en el patio o con Buscar. Mantené clic, flechas o el lado derecho y soltá para patear. Un toque hace 5 de daño base. A los 1,4 s hace 28. Con la M4 de Airsoft tarda 1,12 s. Al chocar vuelve con la mitad de daño. Si errás recogela o llamala con Q o Llamar (4 s de recarga). En la tienda, usá la caja. Para Pared y devolución juntá Maple, Pechuga y Botines. La Creatina es pasiva y suma 18 % de daño principal. Dejá quieto a Colo cuatro segundos en casa o en una sala despejada para escuchar sus curiosidades.
-
-## HUD · versión 23
-
-Activá el reloj en Ajustes. El puntaje está en pausa. En celular, las ranuras de objetos aparecen junto a Poder y Dash. En PC se usan R y X. En Equipo → Sinergias se ven las piezas equipadas de cada conjunto activo, las que faltan en los demás y la última sinergia perdida. Archivo permite combinar rareza, tema, uso y afinidad.
-
-## Fase 4 · regla confirmada para implementar más adelante
-
-El ataque básico elige uno de cuatro ejes cardinales. Quieto, el tiro sale recto. En movimiento, la trayectoria inicial se inclina ligeramente hacia la dirección de desplazamiento. Al caminar al oeste y disparar al norte, el proyectil sube con un pequeño desvío a la izquierda. Al detenerse, los tiros nuevos vuelven a salir rectos. El movimiento paralelo al eje no añade desvío lateral. Mantener esa diferencia en teclado, mouse y controles táctiles.
-
-Facu queda fuera de la regla cardinal y del desvío por movimiento. Las flechas permiten ocho direcciones al combinar dos perpendiculares. Con el mouse, la pelota sigue el ángulo exacto hacia el cursor al soltar. Se conserva la dirección libre del joystick táctil. La orientación del sprite nunca redondea la patada.
-
-## Sprites y animaciones · versión 26
-
-La caminata de los diez personajes usa seis cuadros por dirección. Cinco vistas dibujadas y tres reflejadas cubren ocho direcciones. La distancia recorrida marca el paso. Colo y Fahrmut usan las nuevas referencias también en reposo. Los demás conservan las poses originales al detenerse. Los archivos andar0.png a andar10.png se recortan con cuadros.js desde motion.js. El último contiene los tres gatos.
-
-El catálogo conserva los IDs. Burger Vilas sigue siendo el 26, Smash Burger es el 70. Los 16 íconos nuevos están en src/equipo.png con recortes definidos por kitTiles. La puntería de fase 4 sigue pendiente.
-
-## Versión 27 · Movimiento y patadas
-
-La M4 de Airsoft (73) es un pasivo raro de Tecnología asociado a Mautone. Aumenta la cadencia un 25 %. En Facu ese multiplicador acelera exclusivamente la carga.
-
-La marcha de los diez usa las cinco vistas de referencia y tres reflejos con apoyo y flexión continuos. Los gatos conservan seis cuadros. Mautone fuma después de dos segundos en reposo en casa o en una sala despejada. El gesto se repite cada doce segundos. Facu levanta la pelota con el empeine y la conduce al desplazarse.
-
-## Versión 28 · Cuerpos completos y anfitriones
-
-La carpeta src contiene los archivos del juego publicados en la versión 28, revisión 87310b04babe0fd20a342a53cd2c5c49bbfb43fd. Para servirlos localmente usá python3 -m http.server 8000 --directory src y abrí http://localhost:8000. Para crear un único HTML sin servidor, usá python3 build.py. Para las pruebas ejecutá node validar.cjs desde la raíz del proyecto.
-
-Esta versión reemplaza el montaje de piernas y torso de la versión 27. Los sprites de marcha están en andar0.png a andar9.png, las poses de reposo en reposo.png y los jueguitos de Facu en facu.png. El índice de las poses está en cuadros.js y motion.js. El anfitrión de la sala se obtiene del nombre del diálogo. Facu en la tienda y Guille en el Tribunal conservan sus propios dibujos.
+El sitio es HODOR · La Barbacoa, con acceso público. Se publica el contenido de `src` cuando Odella lo aprueba, después de pasar las pruebas. Revisá los recuerdos del chat antes de compartirlo: incluyen mensajes reales.

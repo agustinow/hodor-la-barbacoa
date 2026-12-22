@@ -1,0 +1,243 @@
+function inHub() {
+  return run?.z === 0 && r?.kind === 'home'
+}
+
+function unlock(i) {
+  const { goal } = heroes[i]
+  return goal == null || !!db.ach[goal]
+}
+function start() {
+  let hp = heroes[hero].lives
+  p = {
+    hero,
+    hp,
+    max: hp,
+    money: 0,
+    bag: {},
+    cool: {},
+    links: {},
+    gameKills: 0,
+    enterCount: 0,
+    whey: 0,
+    cats: startingCats(hero),
+    kills: 0,
+    power: 100,
+    steps: 0,
+    deal: 0,
+    shots: 0,
+    crits: 0,
+    revives: 0,
+  }
+  run = { lootVersion: 2, p, z: 0, hard, time: 0, score: 0, floorHit: false }
+  floor()
+  mode('play')
+  draft('starter')
+}
+
+function floor() {
+  let rooms = [],
+    add = (x, y, kind) => rooms.push({ x, y, kind, clear: false, paid: false, seen: false })
+  add(0, 0, 'home')
+  add(1, 0, 'fight')
+  add(2, 0, 'fight')
+  add(3, 0, 'boss')
+  let s = pick([-1, 1])
+  add(1, s, 'shop')
+  add(2, -s, 'trial')
+  add(1, -s, 'fight')
+  add(2, s, 'friend')
+  if (Math.random() < 0.5) [rooms[4].kind, rooms[7].kind] = [rooms[7].kind, rooms[4].kind]
+  if (Math.random() < 0.5) [rooms[5].kind, rooms[6].kind] = [rooms[6].kind, rooms[5].kind]
+  if (Math.random() < 0.5) rooms.forEach(a => (a.x = -a.x))
+  if (Math.random() < 0.5) rooms.forEach(a => ([a.x, a.y] = [a.y, a.x]))
+  rooms.forEach(
+    a => (a.links = dirs.map(([x, y]) => rooms.findIndex(q => q.x === a.x + x && q.y === a.y + y))),
+  )
+  const available = layouts.map((_, i) => i)
+  for (const room of rooms)
+    if (['fight', 'trial'].includes(room.kind)) {
+      room.layout = available.splice(Math.floor(Math.random() * available.length), 1)[0]
+      room.mirror = Math.random() < 0.5
+    } else if (room.kind === 'boss') room.layout = 1
+  const friend = rooms.find(q => q.kind === 'friend')
+  friend.guest = hero !== HERO.fedeC && run.z % 2 === 0 ? 'Fede C' : 'Mautone'
+  run.alt = !!zones[run.z].alt && Math.random() < 0.5
+  run.rooms = rooms
+  run.floorHit = false
+  enter(0)
+}
+
+function checkpoint() {
+  db.save = JSON.parse(JSON.stringify(run))
+  save()
+}
+
+function resume() {
+  if (db.save?.lootVersion !== 2) {
+    db.save = null
+    return mode('title')
+  }
+  run = JSON.parse(JSON.stringify(db.save))
+  // El último piso tuvo un segundo jefe hasta la v28.
+  run.alt &&= !!zones[run.z].alt
+
+  p = run.p
+  hard = run.hard
+  hero = p.hero
+  mode('play')
+  enter(run.idx, -1, true)
+  // En v19 la creatina podía estar en la mochila o en uso.
+  if ('creatine' in p) {
+    if (p.creatine > 0) p.bag[ITEM.creatina] = 1
+    delete p.creatine
+    refreshLinks()
+    checkpoint()
+  }
+  if (run.offer) {
+    choices = run.offer.ids
+    eventType = run.offer.type
+    mode('choice')
+  }
+}
+
+// Estado del personaje que no pasa de una sala a otra.
+// prettier-ignore
+const roomState = {
+  zero: [
+    'cd', 'dc', 'yarn', 'glue', 'shutter', 'vx', 'vy', 'kick', 'buffered',
+    'riposte', 'focused', 'stride', 'pulse', 'dash', 'cycle', 'blend', 'charge', 'wallCount',
+    'quest', 'rgb', 'remote', 'dice', 'solo', 'streak', 'aimTime', 'fan', 'fanRest',
+    'walkCharge', 'safeDash', 'seeds', 'hitCount', 'echo', 'special', 'burst', 'move',
+  ],
+  none: ['aimed', 'lastArrow', 'sight', 'bearing', 'kickAim', 'sword', 'zone', 'smoke', 'puddle'],
+  off: ['meal', 'boots', 'dm', 'powered', 'decoy', 'oguri', 'guard', 'rolled'],
+}
+
+function resetPlayer(x, y, face) {
+  for (const k of roomState.zero) p[k] = 0
+  for (const k of roomState.none) p[k] = null
+  for (const k of roomState.off) p[k] = false
+  p.recall ||= 0
+  p.inv = 1
+  p.shield = r.kind === 'boss' ? has(ITEM.entradaCine) : 0
+  Object.assign(p, { x, y, face })
+}
+
+function resetRoom() {
+  const isBoss = r.kind === 'boss'
+  Object.assign(r, {
+    mobs: [],
+    traps: [],
+    hazard: null,
+    strikes: 0,
+    wave: 0,
+    hit: false,
+    pending: true,
+    timer: isBoss ? 2.75 : 3.15,
+    delay: isBoss ? 1.55 : 0.8,
+  })
+  toast(
+    isBoss
+      ? bossName()
+      : r.kind === 'trial'
+        ? 'DESAFÍO  ·  Tres oleadas'
+        : 'Eliminá a todos para abrir las puertas',
+  )
+}
+
+const isCalm = () => ['home', 'friend', 'shop'].includes(r.kind)
+
+function enter(i, dir = -1, loading = false) {
+  if (dir >= 0) captureRoom(dir)
+  updateColo(0, false)
+  memoOpen = false
+  ttl = 0
+  run.idx = i
+  r = run.rooms[i]
+  layoutRoom()
+  r.seen = true
+  const who = speaker()
+  if (who && !r.paid && !lines[who][r.line]) {
+    r.line = rollLine(who)
+    if (loading) checkpoint()
+  }
+  shots = []
+  bad = []
+  fx = []
+  shake = 0
+  const visiting = !!who && !inHub()
+  let [x, y] = dir < 0 ? [320, 227] : gates[(dir + 2) % 4].map((v, j) => v + dirs[dir][j] * 39)
+  if (inHub()) [x, y] = [310, 265]
+  else if (visiting && dir < 0) [x, y] = [393, 197]
+  const right = visiting && x > 320
+  resetPlayer(x, y, right ? -1 : 1)
+  pets = p.cats.map((id, k) => ({
+    x: visiting ? x + (right ? 1 : -1) * (30 + 24 * k) : x - 22 + k * 22,
+    y: y + 12,
+    id,
+    cd: 0.4,
+  }))
+  if (isCalm()) r.clear = true
+  if (!r.clear) resetRoom()
+  // La base inicial se guarda recién después de elegir el primer objeto.
+  const untouched = i === 0 && !run.z && !Object.keys(p.bag).length
+  if (loading) toast('Partida retomada · inicio de sala')
+  else if (!untouched) checkpoint()
+}
+
+function clearRoom() {
+  finishItems()
+  p.yarn = p.glue = 0
+  r.clear = true
+  r.traps = []
+  bad = []
+  shots = []
+  run.score += 100
+  p.money += 3 + has(ITEM.emulador) * 2
+  award(GOAL.bienvenido)
+  tone(440, 0.35, 'triangle', 0.08, 880)
+  if (r.kind === 'boss') {
+    if (run.z === 3) award(GOAL.teEscucho)
+    db.bosses = (db.bosses || 0) | (1 << (run.z + (run.alt ? 5 : 0)))
+    if ((db.bosses & 511) === 511) award(GOAL.dobleTurno)
+    if (!r.hit) award(GOAL.sinTocar)
+    if (!run.floorHit) award(GOAL.noHit)
+    db.memories |= 1 << run.z
+    r.paid = true
+    toast('¡Jefe derrotado! · Cruzá el portal')
+  } else if (r.kind === 'trial') {
+    r.paid = true
+    run.trials = (run.trials || 0) + 1
+    if (run.trials === 3) award(GOAL.guia)
+    draft('trial')
+  } else if (Math.random() < (hard ? 0.1 : 0.2)) heal(1)
+  if (state === 'play') checkpoint()
+}
+
+function nextFloor() {
+  if (run.z === 4) return finish(true)
+  run.z++
+  p.ball = false
+  heal(1)
+  floor()
+  toast(zones[run.z].name + ' · +1 vida')
+}
+
+function finish(win) {
+  mode(win ? 'win' : 'dead')
+  db.save = null
+  db.best = Math.max(db.best, run.score)
+  if (win) {
+    db.wins++
+    award(GOAL.sinAntecedentes)
+    if (heroes[hero].winGoal != null) award(heroes[hero].winGoal)
+    if (p.cats.length === 3) award(GOAL.emperador)
+    if (hard) award(GOAL.perma)
+  } else db.deaths++
+  save()
+  tone(win ? 220 : 170, 1, 'triangle', 0.11, win ? 880 : 35)
+}
+
+function clock() {
+  return Math.floor(run.time / 60) + ':' + String(Math.floor(run.time) % 60).padStart(2, '0')
+}

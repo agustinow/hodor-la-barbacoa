@@ -7,7 +7,7 @@
   "background_color":"#080812",
   "theme_color":"#080812",
   "icons":[
-    {"src":"inicio.png","type":"image/png","sizes":"192x192"},
-    {"src":"icono.png","type":"image/png","sizes":"512x512"}
+    {"src":"assets/img/inicio.png","type":"image/png","sizes":"192x192"},
+    {"src":"assets/img/icono.png","type":"image/png","sizes":"512x512"}
   ]
 }

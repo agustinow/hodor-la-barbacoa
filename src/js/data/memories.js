@@ -1,0 +1,41 @@
+const memories = [
+  [
+    '19 OCT · 12:20',
+    'Odella    No se, lo ideal sería jugar jueguitos',
+    'Odella    Tipo estar un par de dias',
+    'Odella    Jugando',
+    'Hodor     No has tocado la pc',
+    'Odella    Y comiendo carne',
+  ],
+  [
+    '21 NOV · 13:25',
+    'Hodor     Solo tengo que caminar un poco',
+    'Odella    Me tome un 22',
+    'Odella    222',
+    'Odella    Así que si',
+    'Odella    Si salís ahora lo pickupeas',
+  ],
+  [
+    '18 SEP · 00:41',
+    'Odella    Claramente la decisión wise es esperar dos años a que salga la ps6',
+    'Hodor     La decisión wise es emular',
+    'Odella    Yes',
+    'Hodor     0 budget speed run',
+  ],
+  [
+    '01 ENE · 00:06',
+    'Odella    Eh feliz año Holdomor',
+    'Hodor     feliz dark souls',
+    'Hodor     jumpscare',
+    'Hodor     odellus',
+    'Hodor     dice el far',
+    'Hodor     si estas para dota luego',
+  ],
+  [
+    '18 SEP · 17:53',
+    'Odella    Hodor vamo arriba negro deja de flamear',
+    'Odella    No cuesta nada',
+    'Odella    Nocpero te banearon todo?',
+    'Hodor     Me banearon las cuentas asociadas a ese mail',
+  ],
+]
