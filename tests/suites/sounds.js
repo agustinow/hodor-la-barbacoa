@@ -185,20 +185,25 @@ const attackOf = (id, setup = {}) => {
   tones = 0
   return heardAfter(() => fire(0)).filter(name => name !== 'dice')
 }
-for (const id of heroes.keys()) check(!attackOf(id).length && tones === 1, 'tono hasta que carguen')
+// Enzo a veces adorna la nota con otra.
+const oneTone = id => !attackOf(id).length && (id === HERO.enzo ? tones > 0 : tones === 1)
+for (const id of heroes.keys()) check(oneTone(id), 'tono hasta que carguen')
 recording = {}
-const own = [...heroes.keys()].map(id => {
-  const names = attackOf(id)
-  check(names.length === 1 && names[0] in takes && !tones, 'una sola grabación: ' + heroes[id].name)
-  return names[0]
-})
-check(new Set(own).size === heroes.length, 'sonidos distintos')
+// Enzo toca notas de guitarra en lugar de una toma.
+const own = [...heroes.keys()]
+  .filter(id => id !== HERO.enzo)
+  .map(id => {
+    const names = attackOf(id)
+    check(names.length === 1 && names[0] in takes && !tones, 'una sola grabación: ' + heroes[id].name)
+    return names[0]
+  })
+check(new Set(own).size === heroes.length - 1, 'sonidos distintos')
 check(attackOf(HERO.mautone, { special: 5 })[0] === 'rifle', 'munición real')
 check(attackOf(HERO.andy, { focused: 2 })[0] === 'lash', 'remate de Andy')
 check(attackOf(HERO.fahrmut, { focused: 2 })[0] === 'hey', 'tercer grito')
 check(attackOf(HERO.fede, { lens: 1 })[0] === 'photo', 'foto con carga')
 db.classicAudio = true
-for (const id of heroes.keys()) check(!attackOf(id).length && tones === 1, 'tono de la clásica')
+for (const id of heroes.keys()) check(oneTone(id), 'tono de la clásica')
 db.classicAudio = false
 tone = realTone
 

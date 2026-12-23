@@ -5,6 +5,7 @@ const weaponDelay = {
   [HERO.andy]: 0.32,
   [HERO.belen]: 0.32,
   [HERO.fede]: 0.38,
+  [HERO.enzo]: 0.26,
 }
 
 // Acercar la salida al sprite sin saltar una pared ni un blanco a quemarropa.
@@ -48,6 +49,11 @@ const goldenAce = 9
 function armAttack(b, a, wide) {
   b.weapon = heroes[hero].key
   b.age = 0
+  if (hero === HERO.enzo) {
+    b.scale = p.scale
+    if (b.c !== gold) b.c = scales[p.scale].color
+    return releaseAt(b, releasePoint(hero, a))
+  }
   if (hero === HERO.fahrmut || hero === HERO.andy) {
     const shout = hero === HERO.fahrmut
     b.swing = {

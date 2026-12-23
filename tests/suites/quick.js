@@ -24,7 +24,7 @@ function tap(x, y) {
 }
 tap(100, 238)
 check(state === 'quick' && !normalProfile && JSON.stringify(db) === stored, 'con partida guardada')
-tap(296, 223)
+tap(199, 223)
 tap(395, 153)
 tap(560, 236)
 tap(396, 258)

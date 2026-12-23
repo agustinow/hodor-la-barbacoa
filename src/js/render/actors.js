@@ -42,8 +42,8 @@ function stepSprite(id, row, j) {
     art: walkArt[id],
     bounds,
     head: walkingHead[id],
-    // De frente y de espalda, la segunda mitad del ciclo es la primera reflejada.
-    mirror: id !== 10 && (row === 0 || row === 4) && j >= 3,
+    // De frente y de espalda, la segunda mitad del ciclo es la primera reflejada. La guitarra no se da vuelta.
+    mirror: id < HERO.enzo && (row === 0 || row === 4) && j >= 3,
     // Conserva parte de la altura real del cuadro. Si no, la figura crece y se achica al caminar.
     height: 0.4 + (0.6 * bounds[3]) / tallest[id][row],
   }
@@ -299,6 +299,7 @@ function stridePose(id, x, y, h, f, q, ghost, controlled) {
     const j = moving ? stepIndex(backwards ? 1 - cycle : cycle) : standFrame[row]
     sprite = id === HERO.mautone && playing && anim.stance > 0 ? rifleSprite(row, j) : stepSprite(id, row, j)
   } else if (motion) sprite = kickSprite(motion.swing)
+  else if (id === HERO.enzo) sprite = { art: walkArt[id], bounds: enzoRest, head: walkingHead[id] }
   else sprite = { art: standingArt, bounds: restBounds[id] }
 
   function showBall() {
@@ -371,7 +372,7 @@ function catPose(q, h, love) {
   g.scale(1 + 0.14 * pounce, 1 - 0.08 * pounce + (q.walk ? 0 : 0.018 * breath))
   if (q.walk) {
     shadow(0, 0, h * 0.48)
-    drawSprite(stepSprite(10, q.id, stepIndex(q.cycle)), 0, 0, h * 0.8, f)
+    drawSprite(stepSprite(catWalk, q.id, stepIndex(q.cycle)), 0, 0, h * 0.8, f)
   } else kitty(0, 0, q.id, h, f, love ? 2 : 0)
   g.restore()
 }

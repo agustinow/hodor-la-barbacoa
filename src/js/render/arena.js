@@ -359,6 +359,7 @@ function drawPlayerFront(foot, height) {
       dot(p.x + Math.cos(p.kickAim) * i * step, p.y + Math.sin(p.kickAim) * i * step, 1.3, color)
   }
   if (hero === HERO.andy) drawJoysticks(foot, height)
+  if (hero === HERO.enzo) drawChordCharge(foot, height)
   drawShield(foot, height)
   if (!r.clear) dot(p.x, p.y, 2, cream)
   for (let i = 0; i < has(ITEM.escudoHyliano); i++) {

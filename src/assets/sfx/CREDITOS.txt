@@ -23,4 +23,8 @@ OpenGameArt
   Belén y Hodor    RPG Sound Pack, artisticdude    https://opengameart.org/content/rpg-sound-pack
   Fede             Camera, themightyglider         https://opengameart.org/content/camera
 
-Los cortes se arman con tools/sfx/ataques.py.
+FreePats, zenvoid
+  Enzo             FSBS Electric Guitar Clean      https://freepats.zenvoid.org/ElectricGuitar/clean-electric-guitar.html
+                   Upright Piano KW                https://freepats.zenvoid.org/Piano/acoustic-grand-piano.html
+
+Los cortes se arman con tools/sfx/ataques.py y tools/sfx/guitarra.py.

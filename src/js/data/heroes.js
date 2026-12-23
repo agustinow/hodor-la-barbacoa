@@ -12,10 +12,13 @@ const heroes = [
   { key: 'andy', name: 'Andy', lives: 8, power: 'Turbo', cost: 1.15, damage: 5.8, blurb: '8 vidas · Joysticks del caos · Doble cadencia' },
   { key: 'belen', name: 'Belén', lives: 5, power: 'Crochet', cost: 0.65, damage: 5.5, blurb: '5 vidas · Ovillos de lana · Crochet' },
   { key: 'facu', name: 'Facu', lives: 6, power: 'Llamar pelota', cost: 1, damage: 8, blurb: '6 vidas · Llamar pelota' },
+  { key: 'enzo', name: 'Enzo', lives: 5, power: 'Cambiar de escala', cost: 1, damage: 4.7, blurb: '5 vidas · Notas y acordes de guitarra · Cuatro escalas' },
 ]
 const HERO = Object.fromEntries(heroes.map((q, i) => [q.key, i]))
 const cats = ['Julio César', 'Chihiro', 'Hijo']
 const startingCats = id => (id === HERO.hodor ? [0] : [])
+// Qué dice la casa sobre el poder.
+const powerNote = who => (who.key === 'enzo' ? 'Q cambia de escala' : 'Carga ' + chargePace(who))
 // Los sprites 6 y 7 son los anfitriones Guille y Facu.
 const guestGuille = 6
 const vendorFacu = 7

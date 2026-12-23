@@ -128,6 +128,10 @@ function vitalHUD() {
       [166, 34, 'ESP', 1 - p.dc / dashCD(), sun],
     ]) {
       head(k, x - 3, 34, 9, c, 'right')
+      if (k === 'Q' && hero === HERO.enzo) {
+        scaleHUD(x, 31, w)
+        continue
+      }
       rect(x, 31, w, 5, '#382d4c')
       rect(x, 31, w * clamp(v, 0, 1), 5, c)
       rect(x, 31, w * clamp(v, 0, 1), 1, '#ffffff77')
@@ -239,9 +243,10 @@ function itemHUD() {
 }
 
 function actionHUD(x, y, ability) {
-  const v = ability ? p.power / 100 : 1 - clamp(p.dc / dashCD(), 0, 1),
-    c = ability ? ice : sun
-  const caption = ability ? (hero === HERO.facu ? 'Llamar' : 'Poder') : 'Dash'
+  const scale = ability && hero === HERO.enzo ? scales[p.scale] : null,
+    v = scale ? 1 : ability ? p.power / 100 : 1 - clamp(p.dc / dashCD(), 0, 1),
+    c = scale ? scale.color : ability ? ice : sun
+  const caption = scale ? scale.name : ability ? (hero === HERO.facu ? 'Llamar' : 'Poder') : 'Dash'
   const timer = ability
     ? hero === HERO.facu
       ? Math.ceil(p.recall) + 's'
@@ -252,7 +257,7 @@ function actionHUD(x, y, ability) {
   dot(x, y, 27, '#100a21db')
   ringAt(x, y, 24, '#544561', 3)
   ringAt(x, y, 24, c, 3, v)
-  if (ability && v >= 1) {
+  if (ability && v >= 1 && !scale) {
     // Un anillo sale del botón cuando el poder está listo.
     const u = (t * 0.9) % 1
     g.save()
@@ -260,7 +265,8 @@ function actionHUD(x, y, ability) {
     ringAt(x, y, 24 + 9 * u, c, 2)
     g.restore()
   }
-  if (ability)
+  if (scale) noteSprite(p.scale, false, x, y - 9, 21)
+  else if (ability)
     poly(
       [
         [x + 2, y - 19],
@@ -321,6 +327,10 @@ function hint() {
     if (shots.some(b => b.loose)) return 'Recogé la pelota o ' + (touch ? 'tocá Llamar' : 'apretá Q')
     return touch ? 'Mantené a la derecha y soltá para patear' : 'Mantené clic o flechas y soltá para patear'
   }
+  if (hero === HERO.enzo && !r.clear)
+    return touch
+      ? 'Tocá para una nota. Mantené y soltá para un acorde'
+      : 'Toque   Nota       Mantener y soltar   Acorde       Q   Escala'
   if (touch) return r.clear ? 'Tocá una salida' : 'Izquierda para moverte, derecha para disparar'
   return r.clear
     ? 'E   Interactuar       C   Acariciar       Tab   Mapa'
@@ -364,8 +374,9 @@ function hud() {
   } else if (db.tips !== false) label(hint(), touch ? 261 : 320, 345, 11, cream, 'center', touch ? 284 : 333)
   if (!touch && showsPower()) {
     const recalling = hero === HERO.facu && p.recall > 0,
-      power = recalling ? 'Llamar ' + Math.ceil(p.recall) + 's' : heroes[hero].power
-    head('Q   ' + power, 628, 345, 12, p.power >= 100 ? ice : dim, 'right', 123)
+      scale = hero === HERO.enzo && scales[p.scale],
+      power = recalling ? 'Llamar ' + Math.ceil(p.recall) + 's' : scale ? scale.name : heroes[hero].power
+    head('Q   ' + power, 628, 345, 12, scale ? scale.color : p.power >= 100 ? ice : dim, 'right', 123)
   }
   if (!touch) return
   if (!r.clear) actionHUD(600, 268, false)

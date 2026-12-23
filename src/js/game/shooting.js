@@ -23,10 +23,15 @@ function shoot(dt) {
   if (has(ITEM.play4) && a != null && !r.clear && !r.pending) p.fan += dt
   if (p.burst > 0 && (p.burst -= dt) <= 0) playerShot(p, p.ba, 385, p.echoDamage, teal)
   if (p.round) return throwBarrage(dt)
+  if (hero === HERO.enzo) return strum(a, dt)
   if (a == null && hero === HERO.fede) chargeLens(dt)
   if (a == null || p.pendingAim != null || p.cd > 1e-9 || (kicking && ballInPlay())) return
-  a += p.drift
-  fire(a, kicking ? p.charge : 0)
+  release(a + p.drift, dt, kicking ? p.charge : 0)
+}
+
+function release(a, dt, charge = 0, chord = null) {
+  const kicking = hero === HERO.facu
+  fire(a, charge, chord)
   p.charge = 0
   // Conservar la fracción de cuadro sobrante en las ráfagas de la M4.
   const carry =
@@ -46,6 +51,7 @@ function shotDelay() {
     base = weaponDelay[hero] ?? 0.216,
     rate =
       (1 + 0.2 * has(ITEM.rtx3080)) *
+      (has(ITEM.cejilla) ? 1.1 : 1) *
       (p.solo > 0 ? 1.25 : 1) *
       (hero === HERO.facu ? 1 : airsoftRate() * coffeeRate())
   return (tempo * base) / rate
@@ -72,14 +78,14 @@ function shotDamage() {
   )
 }
 
-function fire(a, charge = 0) {
+function fire(a, charge = 0, chord = null) {
   const kicking = hero === HERO.facu
   if (kicking && ballInPlay()) return
   p.shots++
   p.focused = (p.focused + 1) % 3
   p.kick = 0.065
   const precision = p.focused === 0,
-    crit = rollCrit(),
+    crit = rollCrit() || !!p.shunpo,
     boom = has(ITEM.camisaFloreada) && p.shots % 5 === 0,
     wide = linked('Fede') && p.aimTime >= 1,
     base = shotDamage(),
@@ -96,6 +102,7 @@ function fire(a, charge = 0) {
     volley = { hit: false, a, crits: new Set(), remaining: 1 },
     origin = { x: p.x, y: p.y }
   if (wide) p.aimTime = 0
+  p.shunpo = false
   const main = {
     main: true,
     tool: has(ITEM.herramienta) ? p.tool : null,
@@ -106,14 +113,16 @@ function fire(a, charge = 0) {
     volley,
     d: damage,
   }
+  const extras = {
+    breaking: linked('Hodor'),
+    bounce: has(ITEM.boletera),
+    through: has(ITEM.wellSpoken) + has(ITEM.palillos) + (precision ? 2 : 0) + (p.safeDash > 0 ? 1 : 0),
+  }
   if (hero === HERO.fede) takePhoto(main, wide)
+  else if (chord) strumChord(main, a, chord, speed, damage, size, extras)
   else {
     const b = playerShot(p, a, speed, damage, color, size, 1.55)
-    Object.assign(b, main, {
-      breaking: linked('Hodor'),
-      bounce: has(ITEM.boletera),
-      through: has(ITEM.wellSpoken) + has(ITEM.palillos) + (precision ? 2 : 0) + (p.safeDash > 0 ? 1 : 0),
-    })
+    Object.assign(b, main, extras)
     if (hero === HERO.hodor) {
       const hand = fingerTip(a, p.shots % 2 ? -1 : 1)
       p.hand = { ...hand, a, life: 0.19 }
@@ -127,7 +136,7 @@ function fire(a, charge = 0) {
   p.safeDash = 0
   p.echoDamage = damage * 0.5
   bonusShots(a, precision)
-  weaponSound(precision, power)
+  weaponSound(precision, power, chord)
   if (charge === 1) {
     shake = Math.max(shake, 2)
     sparks(p.x + 10 * Math.cos(a), p.y + 10 * Math.sin(a), gold, 8)
@@ -149,7 +158,8 @@ const weaponSounds = {
 
 // El tiro de precisión suena más agudo y fuerte, y la patada según su carga. Si las grabaciones
 // todavía no cargaron, quedan los tonos de la clásica.
-function weaponSound(precision, power) {
+function weaponSound(precision, power, chord) {
+  if (hero === HERO.enzo) return guitarSound(precision, chord)
   if (!modernAudio() || !recording) return classicShot(precision, power)
   if (hero === HERO.facu) return sfx('kick', p, 1.12 - 0.24 * power, 0.7 + 0.5 * power)
   if (hero === HERO.andy && precision) return sfx('lash', p)
@@ -176,6 +186,13 @@ function classicShot(precision, power) {
 const sideOf = (o, a, side) => ({ x: o.x - side * 10 * Math.sin(a), y: o.y + side * 10 * Math.cos(a) })
 
 function bonusShots(a, precision) {
+  if (has(ITEM.piano) && p.shots % 4 === 0) {
+    const b = playerShot(p, a, 430, p.echoDamage, cream, 3, 1.4)
+    Object.assign(b, { weapon: 'enzo', scale: p.scale || 0, age: 0 })
+    // Con los demás personajes el piano toca solo.
+    const n = hero === HERO.enzo ? lastNote : nextNote(scales[1])
+    pluck(tonic() + n + (n > 9 ? 0 : 12), p, { delay: 0.09, loud: 1.1, length: 0.6, notes: pianoNotes })
+  }
   if (has(ITEM.play4)) {
     if (!p.vented && p.fan >= 3) {
       pushAway(100, false)

@@ -17,6 +17,7 @@ const freezeTime = e => (e.k === FOE.jefe ? 1 : 3)
 function brain(e, dt) {
   if (e.hp <= 0) return
   if (e.glue > 0) e.glue = Math.max(0, e.glue - dt)
+  if (e.marked > 0) e.marked = Math.max(0, e.marked - dt)
   // Suspender también la transición de fase y su anillo pendiente.
   if (e.frozen > 0) {
     const paused = Math.min(dt, e.frozen)

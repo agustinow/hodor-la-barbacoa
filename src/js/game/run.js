@@ -33,7 +33,8 @@ function beginRun(z, forcedAlt, direct = false, variant = null, gear = []) {
     whey: 0,
     cats: startingCats(hero),
     kills: 0,
-    power: 100,
+    power: hero === HERO.enzo ? 0 : 100,
+    scale: 0,
     steps: 0,
     deal: 0,
     shots: 0,
@@ -157,10 +158,10 @@ const roomState = {
     'cast', 'cd', 'dc', 'yarn', 'shutter', 'vx', 'vy', 'kick', 'buffered',
     'riposte', 'focused', 'stride', 'pulse', 'dash', 'cycle', 'blend', 'charge', 'wallCount', 'drift', 'lens', 'keyAge', 'rest',
     'quest', 'remote', 'dice', 'solo', 'streak', 'aimTime', 'fan', 'fanRest',
-    'walkCharge', 'safeDash', 'seeds', 'hitCount', 'echo', 'special', 'burst', 'move',
+    'walkCharge', 'safeDash', 'seeds', 'hitCount', 'echo', 'special', 'burst', 'move', 'chord', 'scaleShown', 'shoutWait',
   ],
-  none: ['waitingAt', 'lamp', 'round', 'throwPose', 'rollResult', 'hand', 'snapshot', 'aimed', 'sight', 'bearing', 'kickAim', 'diagonal', 'pendingAim', 'sword', 'zone', 'smoke', 'puddle'],
-  off: ['meal', 'boots', 'dm', 'powered', 'decoy', 'oguri', 'guard', 'rolled'],
+  none: ['waitingAt', 'lamp', 'round', 'throwPose', 'rollResult', 'hand', 'snapshot', 'aimed', 'sight', 'bearing', 'kickAim', 'diagonal', 'pendingAim', 'sword', 'zone', 'smoke', 'puddle', 'strumAim', 'tapped', 'cadence'],
+  off: ['meal', 'boots', 'dm', 'powered', 'decoy', 'oguri', 'guard', 'rolled', 'holding', 'picked', 'shunpo'],
 }
 
 function resetPlayer(x, y, face) {

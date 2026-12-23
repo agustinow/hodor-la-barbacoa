@@ -18,7 +18,7 @@ const pressGrace = 0.07
 const isDiagonal = a => Math.abs(Math.sin(2 * a)) > 0.5
 function steadyKeys(a, dt) {
   p.keyAge = a == null ? 0 : p.keyAge + dt
-  if (hero === HERO.facu) {
+  if (hero === HERO.facu || hero === HERO.enzo) {
     if (a != null && isDiagonal(a)) p.diagonal = { a, left: releaseGrace }
     else if (a == null || !p.diagonal || Math.cos(a - p.diagonal.a) < 0.7 || (p.diagonal.left -= dt) <= 0)
       p.diagonal = null

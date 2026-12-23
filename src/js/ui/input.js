@@ -101,7 +101,8 @@ cv.onpointerup = cv.onpointercancel = e => {
   }
   if (e.type === 'pointercancel' && state === 'play' && (held || sticks.right?.id === e.pointerId)) {
     p.kickAim = null
-    p.charge = 0
+    p.charge = p.chord = 0
+    p.holding = false
   }
   held = false
   for (let k in sticks) if (sticks[k].id === e.pointerId) delete sticks[k]

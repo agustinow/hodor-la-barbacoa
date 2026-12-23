@@ -247,6 +247,7 @@ function resolveImpact(b, e) {
   if (b.roll) dieImpact(b, e)
   if (counts) {
     mainImpact(b, e, d, e.hp <= 0)
+    if (b.chord) chordImpact(b, e)
     if (b.roll === 20 && !b.detonated) {
       b.detonated = true
       itemArea(e, 52, b.base, gold, e)

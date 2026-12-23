@@ -45,6 +45,9 @@ function drawWeaponShot(b) {
       g.rotate(a + turn)
       drawPart(cardArt, (b.card % 5) * 120, Math.floor(b.card / 5) * 160, 120, 160, -5.6, -7.5, 11.2, 15)
       break
+    case 'enzo':
+      drawNote(b)
+      break
     case 'belen':
       g.rotate(a)
       for (let i = 1; i <= 13; i++) rect(-i - 3, 1.8 * Math.sin(i * 0.53 - turn), 1.3, 1.3, '#65e9dc')

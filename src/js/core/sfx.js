@@ -181,15 +181,48 @@ const modernAudio = () => !db.classicAudio
 
 // Los ataques son grabaciones reales, todas en un archivo. Los cortes están en data/takes.js.
 let recording
+// Las cuerdas de Enzo, una nota real cada tercera menor.
+let strings
 async function loadTakes() {
   if (recording !== undefined) return
-  recording = null
+  recording = strings = null
+  const load = async file => audio.decodeAudioData(await (await fetch(file)).arrayBuffer())
   try {
-    const response = await fetch('assets/sfx/ataques.wav')
-    recording = await audio.decodeAudioData(await response.arrayBuffer())
+    recording = await load('assets/sfx/ataques.wav')
+    strings = await load('assets/sfx/guitarra.wav')
   } catch (err) {
     console.warn('Sonidos de ataque', err)
   }
+}
+
+let ringing = []
+// Toca la nota real más cercana, apenas corrida de velocidad para llegar a la altura pedida.
+function pluck(midi, at, { delay = 0, loud = 1, length = 0.5, notes = guitarNotes } = {}) {
+  if (!audio || !modernAudio() || !strings || audio.state === 'suspended')
+    return tone(440 * 2 ** ((midi - 69) / 12), Math.min(0.3, length), 'triangle', 0.015 * loud)
+  if (!db.sound || sfxVoices >= 18) return
+  const [base, start, long] = notes.reduce((u, v) => (Math.abs(v[0] - midi) < Math.abs(u[0] - midi) ? v : u)),
+    source = audio.createBufferSource(),
+    from = audio.currentTime + delay
+  source.buffer = strings
+  source.playbackRate.value = 2 ** ((midi - base) / 12)
+  // Cada púa pega distinto: a veces más opaca, a veces más brillante.
+  const tint = audio.createBiquadFilter()
+  tint.type = 'lowpass'
+  tint.frequency.value = 1500 + 450 * chance(6)
+  const gain = route(source.connect(tint), at, guitarVolume * loud, audio.destination, source)
+  gain.gain.setTargetAtTime(0, from + length, 0.1)
+  source.start(from, start, long)
+  ringing.push(gain)
+}
+
+// La mano apaga lo que venía sonando antes de la nota siguiente.
+function muteStrings() {
+  for (const { gain } of ringing) {
+    gain.cancelScheduledValues(audio.currentTime)
+    gain.setTargetAtTime(0, audio.currentTime, 0.035)
+  }
+  ringing = []
 }
 
 // Una toma distinta de la anterior, sin pasar por el compresor para no aplastar el golpe.
@@ -206,10 +239,10 @@ function playTake(name, at, rate, loud) {
 }
 const lastTake = {}
 
-function route(source, at, volume, out) {
+function route(sound, at, volume, out, source = sound) {
   const gain = audio.createGain()
   gain.gain.value = volume
-  let tail = source.connect(gain)
+  let tail = sound.connect(gain)
   if (at && audio.createStereoPanner) {
     const pan = audio.createStereoPanner()
     pan.pan.value = clamp((at.x - 320) / 400, -0.75, 0.75)
@@ -218,6 +251,7 @@ function route(source, at, volume, out) {
   tail.connect(out)
   sfxVoices++
   source.onended = () => sfxVoices--
+  return gain
 }
 const cooked = {}
 const lastPlayed = {}

@@ -46,6 +46,7 @@ const powers = {
 }
 
 function special() {
+  if (hero === HERO.enzo) return nextScale()
   if (state !== 'play' || memoOpen || p.power < 100) return
   if (p.cast > 0 || p.round || p.special > 0 || (hero === HERO.hodor && p.dash > 0)) return
   if (hero === HERO.sheppard && p.hp >= p.max) return toast('Vida completa')
@@ -56,13 +57,16 @@ function special() {
   if (r.clear) return
   p.powered = true
   if (linked('Fahrmut')) pushAway(85, true)
-  if (has(ITEM.fernet) && p.fernet) {
-    p.fernet = false
-    p.puddle = { x: p.x, y: p.y, life: 4 }
-  }
+  fernetPuddle()
   if (!power) return
   power()
   if (!p.cast) powerPulse()
+}
+
+function fernetPuddle() {
+  if (!has(ITEM.fernet) || !p.fernet) return
+  p.fernet = false
+  p.puddle = { x: p.x, y: p.y, life: 4 }
 }
 
 function powerPulse() {

@@ -45,7 +45,7 @@ function mapTab() {
 function bonusTab() {
   const lost = k => k === p.lastLost,
     groups = Object.keys(bonuses).sort((a, b) => lost(b) - lost(a) || (p.links[b] || 0) - (p.links[a] || 0)),
-    perPage = 6,
+    perPage = 7,
     pages = Math.ceil(groups.length / perPage)
   if (inspect >= pages) inspect = 0
   head('Sinergias', 189, 110, 18)
@@ -53,13 +53,13 @@ function bonusTab() {
   btn(inspect + 1 + ' / ' + pages + '   ›', 502, 98, 94, 25, () => (inspect = (inspect + 1) % pages))
   const start = inspect * perPage
   groups.slice(start, start + perPage).forEach((k, i, rows) => {
-    const y = 136 + i * 33,
+    const y = 134 + i * 28.5,
       active = linked(k),
       count = active ? 'Activa' : (lost(k) ? 'Perdida · ' : '') + (p.links[k] || 0) + '/3'
     head(k + '   /   ' + bonuses[k][0], 189, y, 13, active ? ice : gold, 'left', 302)
     head(count, 593, y, 12, active ? ice : lost(k) ? red : cream, 'right')
-    label(bonuses[k][1], 189, y + 14, 10.8, cream, 'left', 403)
-    if (i + 1 < rows.length) line(189, y + 23, 594, y + 23, edge, 0.6)
+    label(bonusText(k), 189, y + 13, 10.5, cream, 'left', 403)
+    if (i + 1 < rows.length) line(189, y + 21, 594, y + 21, edge, 0.6)
   })
 }
 
@@ -98,7 +98,7 @@ function gearDetail(id) {
   head(q.name, 190, 282, 15, c, 'left', 195)
   label(q.tier + ' · ' + q.type + ' · ' + use, 597, 282, 10, c, 'right', 201)
   label(
-    id === ITEM.herramienta ? toolModes[p.tool].detail : q.text,
+    id === ITEM.herramienta ? toolModes[p.tool].detail : textFor(id),
     190,
     300,
     11,

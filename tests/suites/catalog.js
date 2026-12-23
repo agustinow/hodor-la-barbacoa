@@ -1,7 +1,7 @@
 // Perfil v1, rutas, jefes, enemigos, poderes, efecto de cada objeto y combos.
 {
   check(
-    activeIds.length === 73 && goals.length === 20 && heroes.length === 10 && layouts.length === 16,
+    activeIds.length === 76 && goals.length === 20 && heroes.length === 11 && layouts.length === 16,
     'catálogos',
   )
   check(Object.values(lines).flat().length === 77, 'diálogos')
@@ -565,6 +565,16 @@
       for (const gap of [17, 19]) bullet(bad, { x: at.x, y: at.y + gap }, 0, 1, 1, red)
       projectiles(0)
       return bad.length === 1
+    },
+    () => Math.abs(shotDelay() - 0.216 / 1.1) < 1e-9,
+    () => {
+      for (let j = 0; j < 4; j++) fire(0)
+      return shots.length === 5 && !shots.at(-1).main
+    },
+    () => {
+      p.dc = 1
+      hit(r.mobs[0], 9999)
+      return p.dc === 0
     },
   )
   const random = Math.random

@@ -5,6 +5,8 @@ function icon(i, x, y, s) {
   }
   const photo = photoItems.indexOf(i)
   if (photo >= 0) return drawFit(photoArt, (photo % 3) * 512, photo > 2 ? 512 : 0, 512, 512, x, y, s)
+  const musical = [ITEM.cejilla, ITEM.piano, ITEM.daga].indexOf(i)
+  if (musical >= 0) return drawFit(enzoItems, musical * 320, 0, 320, 320, x, y, s)
   const special = specialIcons.indexOf(i)
   if (special >= 0)
     return drawFit(specials, (special % 5) * 320, Math.floor(special / 5) * 320, 320, 320, x, y, s)

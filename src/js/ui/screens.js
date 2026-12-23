@@ -32,7 +32,9 @@ function mode(s) {
   releaseInput()
   if (p) {
     p.charge = 0
-    p.kickAim = p.diagonal = p.pendingAim = null
+    p.kickAim = p.diagonal = p.pendingAim = p.tapped = null
+    p.chord = 0
+    p.holding = false
   }
 }
 

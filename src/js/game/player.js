@@ -61,6 +61,7 @@ function tickPlayer(dt) {
   if (p.rollResult && (p.rollResult.life -= dt) <= 0) p.rollResult = null
   p.special = p.special - dt < 1e-9 ? 0 : p.special - dt
   for (const timer of ['cd', 'inv', 'dc', 'pulse', 'riposte']) p[timer] -= dt
+  for (const timer of ['scaleShown', 'shoutWait']) if (p[timer] > 0) p[timer] -= dt
   if (p.buffered > 0) {
     p.buffered -= dt
     if (p.dc <= 0) dash()
@@ -130,6 +131,7 @@ function dash() {
   p.dy = Math.sin(a)
   p.buffered = 0
   if (has(ITEM.botines) && !r.clear) p.boots = true
+  if (linked('Enzo') && !r.clear) p.shunpo = true
   p.dash = 0.135 * (has(ITEM.nafta) ? 1.25 : 1)
   p.dc = dashCD()
   p.countered = false

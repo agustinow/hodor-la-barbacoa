@@ -107,7 +107,7 @@ function quickGearDetail(id) {
   icon(id, 506, 171, 53)
   head(q.name, 506, 210, 18, cream, 'center', 196)
   label([q.type, q.owner].filter(name => name !== '—').join('  ·  '), 506, 228, 11, c, 'center', 195)
-  itemText(id, 506, 247, 193)
+  itemText(id, 506, 247, 193, quick.id)
   const hint =
     prev != null
       ? 'Reemplaza a ' + loot[prev].name

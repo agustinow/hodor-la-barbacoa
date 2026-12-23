@@ -111,7 +111,7 @@ function book() {
       icon(inspect, 495, 213, 60)
       head(q.name, 495, 255, 19, cream, 'center', 211)
       label(q.type + (q.owner === '—' ? '' : ' · ' + q.owner), 495, 274, 11, c, 'center', 211)
-      itemText(inspect, 495, 297, 209)
+      itemText(inspect, 495, 297, 209, null)
     } else {
       head('?', 495, 212, 56, edge, 'center')
       head('Sin descubrir', 495, 260, 20, gold, 'center')

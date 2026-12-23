@@ -66,3 +66,13 @@ for (const id of [HERO.andy, HERO.belen]) {
   fire(0)
   check(shots.length > 0 && Number.isFinite(shots[0].d), 'daño base')
 }
+
+// Nadie queda parado sobre un mueble y ningún mueble tapa el paso de los gatos.
+openHouse()
+for (const q of casa.people) check(freeHome(q.x, q.y), 'mueble sobre ' + q.name)
+for (const q of casa.kittens)
+  for (let x = Math.min(q.a, q.b); x <= Math.max(q.a, q.b); x += 4)
+    check(
+      !furnishings.some(([a, b, w, h]) => x > a && x < a + w && q.y > b && q.y < b + h),
+      'paso de ' + q.name,
+    )

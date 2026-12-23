@@ -48,6 +48,7 @@ const doorArt = texture('assets/img/puertas.webp')
 const sideDoorArt = texture('assets/img/puertas-lado.webp')
 const newItemsArt = texture('assets/img/objetos38.webp')
 const photoArt = texture('assets/img/objetos42.webp')
+const enzoItems = texture('assets/img/objetos43.webp')
 const crew = texture('assets/img/gatos.webp', 1 / 2)
 const banda = texture('assets/img/banda.webp')
 // Cinco vistas ilustradas. Las diagonales izquierdas usan la pareja derecha.
@@ -63,7 +64,10 @@ const walkArt = [
   'assets/img/andar8.webp',
   'assets/img/andar9.webp',
 ].map(src => texture(src))
-walkArt.push(texture('assets/img/andar10.webp'))
+walkArt.push(texture('assets/img/andar11.webp'))
+// Los gatos van después del último personaje.
+const catWalk = walkArt.push(texture('assets/img/andar10.webp')) - 1
+const noteArt = texture('assets/img/notas.webp')
 const bottleArt = texture('assets/img/botellas.webp')
 const cardArt = texture('assets/img/cartas.webp')
 const rifleArt = texture('assets/img/m4.webp')

@@ -26,7 +26,7 @@ function refreshLinks() {
   for (const key in bonuses) {
     if (linked(key) && !(old[key] >= 3)) {
       award(GOAL.deRebote)
-      toast(bonuses[key].join(' · '))
+      toast(bonuses[key][0] + ' · ' + bonusText(key))
     }
     if (linked(key) && p.lastLost === key) delete p.lastLost
     if (!linked(key) && old[key] >= 3) {

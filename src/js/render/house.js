@@ -1,3 +1,15 @@
+// Brasas, pantallas y lámparas que titilan sobre el fondo: posición, tamaño, color y velocidad.
+const homeLights = [
+  [112, 332, 26, '#ff7a2a70', 7],
+  [97, 336, 13, '#ffc04a80', 11],
+  [430, 197, 20, '#3affd060', 5],
+  [527, 166, 34, '#4aa8ff48', 3],
+  [654, 765, 30, '#b06aff58', 2],
+  [609, 386, 20, '#ffd27a66', 1.3],
+  [443, 990, 18, '#ffd27a66', 1.1],
+  [601, 945, 18, '#ffd27a66', 1.2],
+  [712, 945, 18, '#ffd27a66', 1.4],
+]
 function drawHome() {
   const h = casa,
     a = h.body
@@ -7,8 +19,9 @@ function drawHome() {
   g.scale(1.2, 1.2)
   g.translate(-h.cx, -h.cy)
   g.drawImage(houseArt, 0, 0, 800, 1120)
-  for (let j = 0; j < 8; j++)
-    glow(412 - j * 4, 218 + j * 14, 13 + Math.sin(t * 2 + j) * 4, j < 4 ? '#40ffaf50' : '#a775ff70')
+  homeLights.forEach(([x, y, size, color, speed], i) =>
+    glow(x, y, size * (1 + 0.1 * Math.sin(t * speed + i * 2) + 0.05 * Math.sin(t * speed * 2.7)), color),
+  )
   for (let j = 0; j < h.route.length; j += 3) rect(h.route[j].x - 1, h.route[j].y - 1, 3, 3, ice)
   const near = nearby()
   for (const q of [...h.people, ...h.kittens].sort((u, v) => u.y - v.y)) {
@@ -54,9 +67,9 @@ function drawHome() {
     residents().forEach((q, i) =>
       btn(
         (q.cat ? 'Acariciar a ' : 'Hablar con ') + q.name,
-        56 + (i % 3) * 180,
-        76 + Math.floor(i / 3) * 54,
-        168,
+        31 + (i % 4) * 147,
+        76 + Math.floor(i / 4) * 54,
+        137,
         42,
         () => walkHome(q.x, q.y, q),
       ),
@@ -75,7 +88,7 @@ function drawHome() {
     head(q.name, 144, 228, 21, gold)
     label(q.line, 144, 253, 13, cream, 'left', 434)
     label(
-      heroes[i].blurb + (ok ? '   ·   Carga ' + chargePace(heroes[i]) : '   ·   ' + heroes[i].requires),
+      heroes[i].blurb + (ok ? '   ·   ' + powerNote(heroes[i]) : '   ·   ' + heroes[i].requires),
       144,
       277,
       12,

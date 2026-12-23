@@ -51,7 +51,9 @@
     const sets = {
       Facu: [56, 71, 72],
       Hodor: [16, 33, 37],
-      Odella: [5, 22, 23],
+      Odella: [22, 23, 48],
+      Enzo: [5, 84, 85],
+      Sheppard: [54, 57, 61],
       Fahrmut: [59, 62, 63],
       Mautone: [0, 25, 32],
       Colo: [20, 38, 64],
@@ -110,7 +112,7 @@
     choose(0)
     resume()
     ok(!has(4) && has(38) && p.money === 5 && r.paid && run.buys === 1, 'reemplazo cobrado una vez')
-    fresh(5, 22, 55, 1)
+    fresh(23, 22, 55, 1)
     ok(linked('Odella') && slot('Consumible') === 1 && !pool().includes(55), 'creatina pasiva de Odella')
     room()
     Math.random = () => 0.9
@@ -128,7 +130,7 @@
     ok(shots[0].d === 3.6, 'se retira el bono')
     Math.random = random
     for (const timer of [0, 1, 2]) {
-      fresh(22, 5)
+      fresh(22, 23)
       checkpoint()
       db.save.p.creatine = timer
       db.save.p.bag[timer ? 1 : 55] = 1
@@ -195,7 +197,7 @@
       shots.some(b => b.through > 0),
       'esquiva',
     )
-    fresh(5, 22, 23)
+    fresh(48, 22, 23)
     room()
     p.walkCharge = 200
     impact()

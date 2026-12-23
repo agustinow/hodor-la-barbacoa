@@ -75,7 +75,8 @@ const armorPenetration = e => p.armorPen + (has(ITEM.chumbera) ? 0.75 * e.armor 
 
 function hit(e, d, dashKill = false) {
   if (e.hp <= 0 || e.gate > 0) return
-  if (hero !== HERO.facu)
+  if (e.marked > 0) d *= markBoost
+  if (hero !== HERO.facu && hero !== HERO.enzo)
     p.power = Math.min(100, p.power + (d * (e.k === FOE.jefe ? 0.095 : 0.16)) / heroes[hero].cost)
   e.hp -= armorDamage(d, e.armor, armorPenetration(e))
   if (e.k === FOE.jefe && !e.awake && e.hp <= e.max / 2) enrage(e)
@@ -83,11 +84,13 @@ function hit(e, d, dashKill = false) {
   sparks(e.x, e.y, gold, 3)
   if (e.hp <= 0) {
     sparks(e.x, e.y, red, 16)
+    spreadCurse(e)
     if (e.k === FOE.murcielago && !e.pup && !dashKill) splitBat(e)
     run.score += e.k === FOE.jefe ? 500 : e.pup ? 5 : 25
     p.kills++
     if (e.original) dropCoins(e)
     if (has(ITEM.pechuga)) p.meal = true
+    if (has(ITEM.daga)) p.dc = 0
     if (linked('Gaming') && ++p.gameKills % 10 === 0) p.money++
     tone(90, 0.09, 'triangle', 0.06, 280)
   }

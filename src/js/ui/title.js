@@ -119,11 +119,11 @@ function quickScreen() {
     return selected ? sun : cream
   }
   heroes.forEach(({ name }, i) => {
-    const x = 26 + (i % 5) * 60,
-      y = i < 5 ? 106 : 192,
-      c = card(x, y, 55, 80, i === id, () => (quick.id = i))
-    actor(heroSprite(i), x + 27, y + 58, 51)
-    head(name, x + 27, y + 69, 11, c, 'center', 50)
+    const x = 26 + (i % 6) * 50,
+      y = i < 6 ? 106 : 192,
+      c = card(x, y, 46, 80, i === id, () => (quick.id = i))
+    actor(heroSprite(i), x + 23, y + 58, 49)
+    head(name, x + 23, y + 69, 10, c, 'center', 42)
   })
   zones.forEach(({ name }, i) => {
     const y = 106 + 34 * i,

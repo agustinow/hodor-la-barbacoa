@@ -6,7 +6,7 @@ const catalog = [
   [2, 'rtx3080', "RTX 3080", "+20% de cadencia de disparo.", "Épico", "Tecnología", "—", "Pasivo"],
   [3, 'corteVikingo', "Corte vikingo", "+20% de daño base.", "Raro", "Estilo", "—", "Pasivo"],
   [4, 'metaQuest', "Meta Quest 3", "Segundo carril al 55% durante 6 s. Recarga en 3 salas.", "Épico", "Tecnología", "Odella", "Activable"],
-  [5, 'guitarra', "Guitarra eléctrica", "Los impactos saltan a otro enemigo cercano por 3 de daño.", "Legendario", "Musical", "Odella", "Pasivo"],
+  [5, 'guitarra', "Guitarra eléctrica", "Los impactos saltan a otro enemigo cercano por 3 de daño.", "Legendario", "Musical", "Enzo", "Pasivo"],
   [6, 'boletera', "Boletera", "Un rebote extra por disparo.", "Común", "Transporte", "—", "Pasivo"],
   [7, 'wellSpoken', "Well spoken", "Atravesá un rival adicional.", "Raro", "Chat", "—", "Pasivo"],
   [8, 'camisaFloreada', "Camisa floreada", "Cada 5.ª ráfaga explota al impactar.", "Raro", "Indumentaria", "—", "Pasivo"],
@@ -63,9 +63,9 @@ const catalog = [
   [70, 'smashBurger', "Smash Burger", "Tus bajas con disparos causan daño alrededor.", "Raro", "Comida", "Fede", "Pasivo"],
   [71, 'pechuga', "Pechuga de Pollo", "Tras una baja, tu próximo impacto pega +30%.", "Raro", "Comida", "Facu", "Pasivo"],
   [72, 'botines', "Botas de F5", "Tras esquivar, tu próximo impacto pega +25%.", "Raro", "Indumentaria", "Facu", "Pasivo"],
-  [73, 'm4', "M4 de Airsoft", "+25% de cadencia. Facu carga la patada un 25% más rápido.", "Raro", "Tecnología", "Mautone", "Pasivo"],
+  [73, 'm4', "M4 de Airsoft", "+25% de cadencia.", "Raro", "Tecnología", "Mautone", "Pasivo"],
   [74, 'linterna', "Linterna de Mautone", "Luz constante que ralentiza enemigos y balas.", "Épico", "Tecnología", "Mautone", "Pasivo"],
-  [75, 'cafe', "Café", "+10% al caminar y +15% de cadencia o carga.", "Común", "Bebida", "—", "Pasivo"],
+  [75, 'cafe', "Café", "+10% al caminar y +15% de cadencia.", "Común", "Bebida", "—", "Pasivo"],
   [76, 'gotita', "La Gotita", "Tus ataques frenan al blanco por 1,5 s.", "Raro", "Estilo", "—", "Pasivo"],
   [77, 'partner', "Partner de Twitch", "Tienda a mitad de precio. Redondea hacia arriba.", "Épico", "Chat", "—", "Pasivo"],
   [78, 'herramienta', "Multiherramienta de Mautone", "R cada 1 s. Tijera divide, tornillo perfora y pinza empuja.", "Legendario", "Tecnología", "Mautone", "Activable"],
@@ -73,12 +73,46 @@ const catalog = [
   [80, 'raid', "Raid", "+25% de daño a rivales con menos de media vida.", "Raro", "Estilo", "—", "Pasivo"],
   [81, 'cuadro', "Cuadro Misterioso", "Es solo un cuadro, no hace nada.", "Raro", "Arte", "—", "Pasivo"],
   [82, 'barraOdella', "Barra de Odella", "+10% de daño y +1 de vida máxima.", "Raro", "Estilo", "Odella", "Pasivo"],
-  [83, 'escudoHyliano', "Escudo Hyliano", "Gira a tu alrededor y bloquea los proyectiles que toca.", "Legendario", "Gaming", "—", "Pasivo"]
+  [83, 'escudoHyliano', "Escudo Hyliano", "Gira a tu alrededor y bloquea los proyectiles que toca.", "Legendario", "Gaming", "—", "Pasivo"],
+  [84, 'cejilla', "Cejilla", "+10% de cadencia.", "Raro", "Musical", "Enzo", "Pasivo"],
+  [85, 'piano', "Piano de Enzo", "Cada cuarto ataque dispara además una nota con la mitad del daño.", "Épico", "Musical", "Enzo", "Pasivo"],
+  [86, 'daga', "Daga de Katarina", "Cada baja recarga la esquiva.", "Épico", "Gaming", "Enzo", "Pasivo"]
 ].map(([id, key, name, text, tier, type, owner, kind]) => ({ id, key, name, text, tier, type, owner, kind }))
 const ITEM = Object.fromEntries(catalog.map(q => [q.key, q.id]))
 const loot = Object.fromEntries(catalog.map(q => [q.id, q]))
 const activeIds = catalog.map(q => q.id)
 const items = Object.fromEntries(catalog.map(q => [q.id, [q.name, q.text]]))
+// Lo que un objeto hace distinto con cada personaje. El texto general no nombra a nadie.
+const ownTexts = {
+  [ITEM.m4]: {
+    facu: 'Cargás la patada un 25% más rápido.',
+    fede: '+25% de cadencia y la cámara carga un 25% más rápido.',
+    enzo: '+25% de cadencia y armás los acordes un 25% más rápido.',
+  },
+  [ITEM.cafe]: {
+    facu: '+10% al caminar y cargás la patada un 15% más rápido.',
+    fede: '+10% al caminar, +15% de cadencia y la cámara carga un 15% más rápido.',
+    enzo: '+10% al caminar, +15% de cadencia y acordes un 15% más rápidos.',
+  },
+  [ITEM.cejilla]: { enzo: '+10% de cadencia y armás los acordes un 30% más rápido.' },
+  [ITEM.rtx3080]: { fede: '+20% de cadencia y la cámara carga un 20% más rápido.' },
+  [ITEM.oguri]: { fede: 'Al quedar un rival, +25% de cadencia y de carga por 6 s.' },
+  [ITEM.mate]: { enzo: 'Tus próximos acordes cargan al doble de velocidad.' },
+  [ITEM.fernet]: {
+    facu: 'Si no llamás la pelota en una sala, la próxima llamada deja un charco lento.',
+    enzo: 'Si no tocás séptimas en una sala, la próxima deja un charco lento.',
+  },
+}
+const textFor = (id, who = hero) => ownTexts[id]?.[heroes[who]?.key] ?? loot[id].text
+// Enzo no tiene poder con energía: estas sinergias pasan a sus acordes.
+const ownBonuses = {
+  enzo: {
+    Fahrmut: 'Tus séptimas empujan e interrumpen, cada 6 s',
+    Sheppard: 'Tres aciertos seguidos aceleran tu próximo acorde, por oleada',
+    Bebida: 'Al limpiar una sala, tu próximo acorde carga más rápido',
+  },
+}
+const bonusText = key => ownBonuses[heroes[hero].key]?.[key] ?? bonuses[key][1]
 const tiers = {
   Común: { color: '#D3D9E2', weight: 52, cost: 3, marks: 1 },
   Raro: { color: '#86C8FF', weight: 30, cost: 5, marks: 2 },
@@ -96,6 +130,7 @@ const bonuses = {
   Fede: ['Profundidad de campo', 'Sostené el eje para ensanchar el tiro'],
   Andy: ['Ingeniero', 'Cada cuarto impacto deja adhesivo'],
   Belén: ['One more game', 'Oleada sin daño, un ovillo protector'],
+  Enzo: ['Shunpo', 'Tras esquivar, tu próximo ataque es crítico'],
   Musical: ['Bis', 'Cada tercer impacto genera un eco'],
   Comida: ['Sobremesa', 'Curá una vida extra al vencer al jefe'],
   Bebida: ['Última ronda', 'Recuperá 15 de energía al limpiar una sala'],

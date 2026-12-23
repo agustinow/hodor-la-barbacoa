@@ -5,7 +5,8 @@ for (const file of scripts)
     check(key in tables[table], `${table}.${key} no existe en ${file}`)
 for (const id of activeIds.filter(id => ['Activable', 'Consumible'].includes(loot[id].kind)))
   check(itemUses[id] || id === ITEM.munchkin, 'sin uso ' + loot[id].name)
-for (const id of heroes.keys()) check(powers[id] || id === HERO.facu, 'sin poder ' + heroes[id].name)
+for (const id of heroes.keys())
+  check(powers[id] || [HERO.facu, HERO.enzo].includes(id), 'sin poder ' + heroes[id].name)
 
 // Cada imagen, sonido y script nombrado tiene que existir.
 const named = [...scripts, 'src/index.html', 'src/style.css', 'src/game.webmanifest'].flatMap(file =>

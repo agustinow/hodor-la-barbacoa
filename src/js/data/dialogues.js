@@ -202,6 +202,14 @@ const greetings = [
     'Tocámela y picá. Te la devuelvo de primera.',
     'Dejé la caja abierta. Si falta plata, sé quién fue.',
   ],
+  [
+    'Estaba sacando un tema en el piano. ¿Me das el joystick un rato?',
+    'Afiné la Pacifica. Duró hasta que la tocó Odella.',
+    'Con Katarina entro, reseteo y salgo. Con vos solo entro.',
+    'Un acorde con séptima arregla cualquier cosa. Menos tu baneo.',
+    'Mantené apretado y soltá. Sirve para la guitarra y para el Shunpo.',
+    'Probá Disminuida, Blues y Menor, en ese orden. Después me contás.',
+  ],
 ]
 // Dark Souls I. Las fuentes y condiciones se detallan en la planilla de diseño.
 const coloFacts = [

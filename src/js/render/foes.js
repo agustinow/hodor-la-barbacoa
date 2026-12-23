@@ -197,6 +197,7 @@ function drawEnemy(e) {
   if (e.stun > 0 && !isBoss) dizzy(e.x, e.y - s * 0.5)
   if (e.frozen > 0) frostFrame(e, y, s)
   if (e.volley > 0) volleyCrown(e)
+  if (e.marked > 0) drawMark(e, s)
   if (e.gate > 0 || e.stun > 0) ringAt(e.x, e.y, s * 0.55, ice, 2)
   if (!isBoss && e.hp < e.max) stat(e.x - 10, e.y - s * 0.62, 20, e.hp / e.max, red)
 }

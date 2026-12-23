@@ -1,5 +1,5 @@
-function itemText(i, x, y, w) {
-  let s = items[i][1],
+function itemText(i, x, y, w, who = hero) {
+  let s = textFor(i, who),
     words = s.split(' '),
     a = '',
     b = ''

@@ -9,14 +9,8 @@ const homeSpots = [
   [566, 283],
   [455, 491],
   [144, 560],
+  [510, 474],
 ]
-const houseBlocks = furnishings.concat([
-  [218, 206, 124, 43],
-  [160, 267, 63, 55],
-  [472, 381, 55, 46],
-  [361, 837, 90, 30],
-  [386, 386, 22, 41],
-])
 let casa
 let homeGrid
 function openHouse() {
@@ -63,7 +57,7 @@ function freeHome(x, y) {
     inside(451, 781, 580, 814) ||
     inside(300, 889, 551, 1020) ||
     inside(579, 747, 710, 1020)
-  return floor && !houseBlocks.some(([a, b, w, h]) => inside(a - 8, b - 4, a + w + 8, b + h + 9))
+  return floor && !furnishings.some(([a, b, w, h]) => inside(a - 8, b - 4, a + w + 8, b + h + 9))
 }
 
 // Caminos cortos por las puertas, incluso al tocar un personaje desde otra habitación.

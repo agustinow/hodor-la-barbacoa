@@ -150,7 +150,7 @@ function diceDialog() {
   } else {
     if (r.prize != null) icon(r.prize, 375, 163, 41)
     head(r.result, 375, 195, 17, gold, 'center', 292)
-    if (r.prize != null) label(loot[r.prize].text, 375, 217, 11, cream, 'center', 290)
+    if (r.prize != null) label(textFor(r.prize), 375, 217, 11, cream, 'center', 290)
     btn('Continuar', 230, 240, 180, 30, () => mode('play'), true)
   }
 }
