@@ -132,6 +132,7 @@ function resetPlayer(x, y, face) {
   p.inv = 1
   p.shield = r.kind === 'boss' ? has(ITEM.entradaCine) : 0
   Object.assign(p, { x, y, face })
+  updateLamp()
 }
 
 function resetRoom() {
@@ -175,7 +176,8 @@ function enter(i, dir = -1, loading = false) {
   shots = []
   bad = []
   fx = []
-  floorCoins = []
+  // Una sala en combate se reinicia al reanudar. Las demás conservan su oro.
+  if (!r.clear || !r.coins) r.coins = []
   shake = 0
   const visiting = !!who && !inHub()
   let [x, y] = dir < 0 ? [320, 227] : gates[(dir + 2) % 4].map((v, j) => v + dirs[dir][j] * 39)
@@ -224,7 +226,6 @@ function openFaces() {
 
 function clearRoom() {
   finishItems()
-  p.lamp = null
   p.yarn = 0
   r.clear = true
   r.traps = []
@@ -232,8 +233,6 @@ function clearRoom() {
   // La ronda de Jäger termina de caer aunque ya no queden blancos.
   shots = shots.filter(b => b.landing)
   run.score += 100
-  // Cerrar el saldo antes del guardado, aunque la animación siga en vuelo.
-  for (const coin of floorCoins) bankCoin(coin)
   p.money += has(ITEM.emulador) * 2
   award(GOAL.bienvenido)
   tone(440, 0.35, 'triangle', 0.08, 880)

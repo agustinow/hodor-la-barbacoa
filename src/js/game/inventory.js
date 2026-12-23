@@ -80,6 +80,7 @@ function give(i, reward = false) {
     }
   }
   refreshLinks()
+  updateLamp()
   collection()
   tone(523, 0.26, 'triangle', 0.06, 1046)
 }

@@ -12,8 +12,7 @@ for (const variant of [false, true])
     boss.gate = 0
     hit(boss, 9999)
     update(0.01)
-    const reward = p.money
-    check(r.clear && reward === 3 && run.rooms.length === 9, 'desvío abierto y oro del jefe')
+    check(r.clear && !p.money && r.coins.length === 3 && run.rooms.length === 9, 'desvío abierto y oro del jefe')
     walkTo(8)
     check(
       r.kind === 'faces' && !r.mobs.length && !speaker() && walls.length === 1 && walls[0].fountain,
@@ -22,7 +21,11 @@ for (const variant of [false, true])
     resume()
     check(run.variant === variant && r.kind === 'faces' && run.rooms.length === 9, 'reanudar sin duplicar')
     walkTo(3)
-    check(r.clear && p.money === reward, 'volver sin cobrar')
+    check(r.clear && !p.money && r.coins.length === 3, 'volver sin cobrar')
+    p.x = boss.x
+    p.y = boss.y
+    collectCoins(0.4)
+    check(p.money === 3 && !r.coins.length, 'recoger a la vuelta')
     Object.assign(p, portal)
     act()
     check(run.z === 2 && run.rooms.length === 8, 'portal al piso 3')

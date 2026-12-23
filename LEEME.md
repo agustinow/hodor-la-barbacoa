@@ -101,7 +101,7 @@ En iPhone, si Safari no permite pantalla completa, usá Compartir → Agregar a 
 - Tres piezas distintas de la misma afinidad o tema activan una sinergia. Los consumibles y las copias no cuentan. Los cuatro combos funcionan aparte: Prueba de sonido, Zarpazo, Doble página y Doble abrigo.
 - Espermatrago se consume al recogerlo. Tiene 50 % de dar dos pasivos y 50 % de sacarte una copia al azar.
 - La Multiherramienta de Mautone comparte el sorteo Dorado. R alterna entre tijera, tornillo y pinza con un segundo de espera. El modo aparece en la ranura y se conserva al continuar.
-- Los enemigos sueltan monedas que vienen hacia vos. Los jefes dan tres. Partner de Twitch reduce a la mitad los precios de objetos y servicios, redondeando hacia arriba. Se aplica después del Emulador.
+- Acercate a las monedas que sueltan los enemigos para juntarlas. Podés volver a buscarlas hasta que cambies de piso. Los jefes sueltan tres. Partner de Twitch reduce a la mitad los precios de objetos y servicios, redondeando hacia arriba. Se aplica después del Emulador.
 - Munchkin cambia una oferta por piso, con R o su botón.
 
 ### Personajes

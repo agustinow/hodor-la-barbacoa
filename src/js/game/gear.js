@@ -35,7 +35,7 @@ function movePush(e, dt) {
 const lampRange = 175,
   lampHalf = pi / 6
 function updateLamp() {
-  if (!has(ITEM.linterna) || r.clear) {
+  if (!has(ITEM.linterna)) {
     p.lamp = null
     return
   }
@@ -52,39 +52,31 @@ function litByLamp(target) {
   return Math.cos(angle(lamp, target) - lamp.a) >= Math.cos(lampHalf) && !blocked(lamp, target, 0)
 }
 
-// El oro en vuelo solo existe en esta sala. Al reanudar se recupera el saldo
-// del comienzo del combate o el saldo final si ya se abrió la puerta.
-let floorCoins = []
+const coinHop = 0.32,
+  coinReach = 40
+
 function dropCoins(e) {
   const boss = e.k === FOE.jefe
   if (!boss && Math.random() >= 3 / (waveSize() * wavesIn[r.kind])) return
   for (let i = 0; i < (boss ? 3 : 1); i++) {
-    const coin = { x: e.x, y: e.y, age: 0, paid: false, dx: boss ? (i - 1) * 17 : 0 }
-    floorCoins.push(coin)
+    r.coins.push({ x: e.x, y: e.y, age: 0, dx: boss ? (i - 1) * 17 : 0 })
   }
 }
-function bankCoin(coin) {
-  if (coin.paid) return
-  coin.paid = true
-  p.money++
-}
+
 function collectCoins(dt) {
-  if (!floorCoins.length) return
-  floorCoins = floorCoins.filter(coin => {
+  const before = r.coins.length
+  if (!before) return
+  r.coins = r.coins.filter(coin => {
+    if (coin.dx && coin.age < coinHop) {
+      const step = Math.min(dt, coinHop - coin.age)
+      slide(coin, clamp(coin.x + (coin.dx * step) / coinHop, 43, 597), coin.y, 5)
+    }
     coin.age += dt
-    if (coin.age < 0.32) {
-      if (coin.dx) slide(coin, clamp(coin.x + (coin.dx * dt) / 0.32, 43, 597), coin.y, 5)
-      return true
-    }
-    const d = dist(coin, p)
-    if (coin.age < 0.65 && d > 48 && !r.clear) return true
-    if (d < 12 + 880 * dt) {
-      bankCoin(coin)
-      tone(940, 0.058, 'triangle', 0.015, 1370)
-      return false
-    }
-    coin.x += ((p.x - coin.x) * 880 * dt) / d
-    coin.y += ((p.y - coin.y) * 880 * dt) / d
-    return true
+    return coin.age < coinHop || dist(coin, p) > coinReach || blocked(coin, p, 0)
   })
+  const collected = before - r.coins.length
+  if (!collected) return
+  p.money += collected
+  tone(940, 0.058, 'triangle', 0.015, 1370)
+  if (r.clear) checkpoint()
 }

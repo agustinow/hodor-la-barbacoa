@@ -55,7 +55,7 @@ Los tiempos, el daño, el alcance y las reglas de interrupción sin valor previo
 
 | Objeto | Cambio | Efecto |
 | --- | --- | --- |
-| Linterna de Mautone | Alta · Mautone | Un halo sigue la mirada y ralentiza las balas enemigas y los rivales que quedan dentro. |
+| Linterna de Mautone | Alta · Mautone | El halo permanece encendido en todas las salas mientras tengas el objeto. Sigue la mirada y ralentiza las balas enemigas y los rivales que quedan dentro. |
 | Cámara Full Frame | Cambio · ID 68 · Fede C | Un flash abarca la sala y congela a los enemigos 3 s y a los jefes 1 s. |
 | Café | Alta | Aumenta la velocidad de ataque y de movimiento. |
 | La Gotita | Alta | Los disparos ralentizan al objetivo al impactar. |
@@ -286,7 +286,7 @@ Sea N el número de enemigos originales de todas las oleadas de la sala. Al mori
 
 **Variación.** El objetivo es una media de 15 por piso completo. Se admiten partidas de 12, 13, 17 o 18 y otros resultados del sorteo, sin corregir el total al final del piso.
 
-**Recogida.** Las monedas dan un salto y se acercan al jugador. Al limpiar la sala, el saldo incluye todas las que siguen en vuelo antes del guardado. El desafío conserva su segundo de espera.
+**Recogida.** Las monedas dan un salto y quedan en el piso. Se recogen a 40 unidades o menos, sin paredes de por medio. Al limpiar la sala se guardan las monedas pendientes para poder volver a buscarlas en el mismo piso. Los bonos de Gaming y Emulador se acreditan directamente. El desafío conserva su segundo de espera.
 
 **Simulación del modelo.** En 100.000 sorteos de piso, 10.000 por piso y dificultad, las medias por grupo quedaron entre 14,95 y 15,04 monedas base. Con Emulador, entre 24,95 y 25,04. La ruta corta promedió entre 8,96 y 9,04. Se usaron las oleadas de la v33 y la semilla 1122, sin gastos ni Gaming y suponiendo recogida completa.
 

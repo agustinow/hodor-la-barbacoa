@@ -225,7 +225,7 @@
       r.mobs[0].gate = 0
       hit(r.mobs[0], 999)
       clearRoom()
-      return p.money === 5
+      return p.money === 2 && r.coins.length === 3
     },
     () => {
       bullet(bad, orbit(0), 0, 1, 1, red)

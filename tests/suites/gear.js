@@ -79,6 +79,19 @@ lit.stun = 3
 for (let i = 0; i < 151; i++) brain(lit, 0.01)
 check(slowdown(lit) === 1, 'expira el adhesivo')
 
+r.mobs = []
+clearRoom()
+check(p.lamp?.a === pi, 'la luz sigue encendida al terminar')
+update(0.01)
+check(p.lamp?.x === p.x && p.lamp.a === pi, 'mantiene la dirección en reposo')
+enter(run.rooms.findIndex(q => q.kind === 'shop'))
+check(r.clear && p.lamp?.x === p.x && p.lamp.y === p.y, 'enciende en la tienda al entrar')
+resume()
+check(p.lamp && r.clear, 'reanuda con luz')
+delete p.bag[ITEM.linterna]
+update(0.01)
+check(!p.lamp, 'se apaga al perder el objeto')
+
 for (const hz of [30, 60, 120]) {
   loadKit(HERO.hodor, ITEM.herramienta, ITEM.linterna, ITEM.rtx3080)
   check(!p.tool && linked('Tecnología'), 'empieza en tijera')

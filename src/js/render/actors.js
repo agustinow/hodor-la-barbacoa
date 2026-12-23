@@ -267,7 +267,9 @@ function ballPosition(motion, x, y, h, face, amount, a, fall) {
 
 function stridePose(id, x, y, h, f, q, ghost, controlled) {
   const playing = controlled && state === 'play',
-    facing = playing ? (p.lamp?.a ?? (anim.stance > 0 ? (heldPose()?.a ?? anim.look) : null)) : null,
+    // El haz conserva el rumbo sin interrumpir las animaciones de descanso.
+    aiming = playing && (anim.stance > 0 || !r.clear || q?.walk),
+    facing = aiming ? (p.lamp?.a ?? (anim.stance > 0 ? (heldPose()?.a ?? anim.look) : null)) : null,
     moving = !!q?.walk,
     dir = facing != null ? compass(facing) : moving ? compass(q.bearing) : f < 0 ? 3 : 1,
     face = dir === 2 || dir === 6 ? 1 : dir >= 3 && dir <= 5 ? -1 : 1,

@@ -22,8 +22,8 @@ function drawLamp() {
 }
 
 function drawCoins() {
-  for (const q of floorCoins) {
-    const u = Math.min(1, q.age / 0.32),
+  for (const q of r.coins) {
+    const u = Math.min(1, q.age / coinHop),
       y = q.y - 72 * u * (1 - u) - 3,
       w = 1 + 4 * Math.abs(Math.cos(q.age * 12))
     shadow(q.x, q.y + 3, 5)

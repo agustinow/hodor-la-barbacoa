@@ -1,5 +1,5 @@
 // El número de enemigos originales se fija por sala y dificultad.
-// Verificar los umbrales, el pago final y los puntos de reanudación.
+// Verificar los umbrales, la recogida y los puntos de reanudación.
 for (const nightmare of [false, true]) {
   hard = nightmare
   hero = HERO.fedeC
@@ -25,38 +25,43 @@ for (const nightmare of [false, true]) {
         if (kind === 'boss') {
           const boss = r.mobs[0]
           hit(boss, 99999)
-          check(boss.awake && !floorCoins.length, 'no paga al cambiar de fase')
+          check(boss.awake && !r.coins.length, 'no paga al cambiar de fase')
           boss.gate = 0
           hit(boss, 99999)
           hit(boss, 99999)
-          check(floorCoins.length === 3, 'tres monedas por jefe')
+          check(r.coins.length === 3, 'tres monedas por jefe')
         } else {
-          const total = floorCoins.length
+          const total = r.coins.length
           try {
             Math.random = () => limit
             hit(r.mobs[0], 99999)
-            check(floorCoins.length === total, 'umbral superior')
+            check(r.coins.length === total, 'umbral superior')
             Math.random = () => limit - 1e-7
             hit(r.mobs[1], 99999)
-            check(floorCoins.length === total + 1, 'umbral inferior')
+            check(r.coins.length === total + 1, 'umbral inferior')
             Math.random = () => 0
             spawn(FOE.murcielago, 134, 201)
             hit(r.mobs.at(-1), 100)
             for (const e of r.mobs) if (e.pup) hit(e, 100)
-            check(floorCoins.length === total + 1, 'sin oro por invocaciones ni crías')
+            check(r.coins.length === total + 1, 'sin oro por invocaciones ni crías')
           } finally {
             Math.random = random
           }
         }
         r.mobs = []
       }
-      const pending = floorCoins.length
+      const pending = r.coins.length
       clearRoom()
-      check(p.money === balance + pending && db.save.p.money === p.money, 'cobro antes de salir')
-      for (let i = 0; i < 120; i++) collectCoins(1 / 60)
-      check(!floorCoins.length && p.money === balance + pending, 'sin doble cobro')
+      check(p.money === balance && db.save.p.money === balance, 'limpiar no cobra')
       resume()
-      check(!floorCoins.length && r.clear && p.money === balance + pending, 'guardado de sala completa')
+      check(r.coins.length === pending && r.clear && p.money === balance, 'oro pendiente al reanudar')
+      for (const coin of r.coins) {
+        p.x = coin.x
+        p.y = coin.y
+        collectCoins(0.4)
+      }
+      resume()
+      check(!r.coins.length && p.money === balance + pending, 'guardado sin doble cobro')
     }
   }
 }
@@ -77,10 +82,19 @@ try {
 } finally {
   Math.random = originalRandom
 }
-check(p.money === initial + 1 && floorCoins.length === 1, 'Gaming independiente')
-for (let i = 0; i < 120; i++) collectCoins(1 / 60)
+check(p.money === initial + 1 && r.coins.length === 1, 'Gaming independiente')
+const { x, y } = r.coins[0]
+collectCoins(2)
+check(r.coins[0]?.x === x && r.coins[0]?.y === y && p.money === initial + 1, 'el oro no te persigue')
+p.x = x + 30
+p.y = y
+walls = [{ x: x + 10, y: y - 20, w: 8, h: 40 }]
+collectCoins(0.01)
+check(r.coins.length === 1, 'no se cobra a través de una pared')
+walls = []
+collectCoins(0.01)
 check(p.money === initial + 2, 'se recoge durante el combate')
 resume()
-check(p.money === initial && !floorCoins.length && !r.clear, 'rehace la sala sin duplicar oro')
+check(p.money === initial && !r.coins.length && !r.clear, 'rehace la sala sin duplicar oro')
 clearRoom()
 check(p.money === initial + 2, 'solo el bono de Emulador al limpiar')

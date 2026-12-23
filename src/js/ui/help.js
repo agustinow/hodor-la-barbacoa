@@ -39,7 +39,7 @@ function help() {
     'Atravesá balas o enemigos con el dash.',
     'La contra te protege durante 0,6 s.',
     'Las paredes frenan los disparos.',
-    'El oro de las bajas viene hacia vos.',
+    'Acercate para juntar las monedas.',
     'Vencé a los jefes de los cinco pisos.',
     'Sumá gatos en las salas de amigos.',
     'Tus logros se guardan entre partidas.',
