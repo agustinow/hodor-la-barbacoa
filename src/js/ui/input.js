@@ -145,6 +145,17 @@ function playKey(k) {
   }
 }
 
+// Un toque de R usa el objeto. Sostenida reinicia la partida.
+const restartTime = 1.1
+let restartHold = 0
+function holdRestart(dt) {
+  const running = ['play', 'choice', 'pause', 'dead'].includes(state)
+  restartHold = keys.r && running ? restartHold + dt : 0
+  if (restartHold < restartTime) return
+  restartHold = 0
+  restartRun()
+}
+
 function goBack() {
   if (state === 'quickGear') return openQuick()
   if (state === 'choice') {

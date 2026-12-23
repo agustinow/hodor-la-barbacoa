@@ -65,6 +65,7 @@ Las listas de `js/data` definen los identificadores del guardado. Agregá siempr
 | Poder | Q | Poder |
 | Objeto activable, consumible | R, X | Íconos junto a Poder |
 | Interactuar, acariciar | E, C | Tocar |
+| Reiniciar la partida | R sostenida | — |
 | Pausa, mapa | P, Tab | Botones de arriba |
 | Pantalla completa, silencio | F, M | Botón junto al mapa |
 
@@ -116,12 +117,12 @@ En iPhone, si Safari no permite pantalla completa, usá Compartir → Agregar a 
 | Personaje | Vidas | Poder | Cómo se habilita |
 | --- | ---: | --- | --- |
 | Hodor | 6 | Six seven · 1 s de gesto y 5 s invulnerable si lo completás | Desde el comienzo, con Julio César |
-| Odella | 5 | Ronda de Jäger · ocho botellas que hacen daño en área al caer | Ganá con Hodor |
+| Odella | 5 | Ronda de la casa · seis botellas distintas, repartidas entre los rivales, con daño en área | Ganá con Hodor |
 | Mautone | 7 | Munición real · atraviesa blancos y hace 50 % más de daño por 5 s | Ganá con Odella |
 | Fahrmut | 4 | A todo pulmón · doble alcance del grito por 5 s | Vencé al jefe de Mafia |
-| Fede S | 6 | Curación · recupera hasta tres vidas | Comprá en tres pisos |
+| Sheppard | 6 | Curación · recupera hasta tres vidas | Comprá en tres pisos |
 | Colo | 5 | 20 natural · todos los dados de ataque dan 20 por 5 s | Superá tres desafíos |
-| Fede C | 5 | Ráfaga · el doble de fotos y de carga por 5 s | Desde el comienzo |
+| Fede | 5 | Ráfaga · el doble de fotos y de carga por 5 s | Desde el comienzo |
 | Andy | 8 | Turbo · los dos joysticks atacan al doble de velocidad por 5 s | Desde el comienzo |
 | Belén | 5 | Tres ovillos frenan balas por 6 s | Desde el comienzo |
 | Facu | 6 | Llama la pelota en vuelo o desde el piso | Desde el comienzo |
@@ -134,7 +135,7 @@ Andy revolea dos joysticks del cable en un combo: un brazo, el otro y los dos en
 
 Cada poder carga a su ritmo según lo que vale (`cost` en `heroes.js`). Curación es el más lento, con el doble de lo normal, y Crochet el más rápido.
 
-Fede C hace daño en cono con el ataque básico. Si dejás de disparar, la cámara carga: en un segundo la foto pega casi cinco veces más y a los tres llega al tope, seis veces, y congela medio segundo a los enemigos comunes. Su especial acelera las fotos y la carga al doble. Cualquier personaje puede equiparse la Cámara Full Frame y usar R para congelar a los enemigos de toda la sala 3 s y a los jefes 1 s. Recarga en 3 salas o en 2 con Overclock. Se puede volver a usar cada vez que se recarga.
+Fede hace daño en cono con el ataque básico. Si dejás de disparar, la cámara carga: en un segundo la foto pega casi cinco veces más y a los tres llega al tope, seis veces, y congela medio segundo a los enemigos comunes. Su especial acelera las fotos y la carga al doble. Cualquier personaje puede equiparse la Cámara Full Frame y usar R para congelar a los enemigos de toda la sala 3 s y a los jefes 1 s. Recarga en 3 salas o en 2 con Overclock. Se puede volver a usar cada vez que se recarga.
 
 Facu carga la patada en 1,4 s, o 1,12 s con la M4. Hace 5 de daño con un toque y 28 a carga completa. Si erra, tiene que recoger la pelota o llamarla. Al llamarla golpea a los rivales del camino con toda la fuerza de la patada, y se recarga en 8 s.
 

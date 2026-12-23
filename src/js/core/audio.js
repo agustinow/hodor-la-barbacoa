@@ -2,6 +2,7 @@ let audio
 function wake() {
   try {
     audio ??= new AudioContext()
+    loadTakes()
     if (audio.state === 'suspended' || audio.state === 'interrupted') audio.resume()
   } catch {}
 }

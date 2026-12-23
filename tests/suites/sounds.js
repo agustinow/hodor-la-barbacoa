@@ -2,7 +2,7 @@
 const played = []
 const realSfx = sfx
 sfx = name => {
-  check(name in sounds, 'sonido inexistente ' + name)
+  check(name in sounds || name in takes, 'sonido inexistente ' + name)
   played.push(name)
   return true
 }
@@ -22,7 +22,7 @@ const heardAfter = fn => {
 
 // Cada nombre usado existe, y ninguno sobra.
 const code = scripts.map(readText).join('\n')
-const table = new Set(Object.keys(sounds))
+const table = new Set([...Object.keys(sounds), ...Object.keys(takes)])
 const used = new Set([
   ...[...code.matchAll(/'(\w+)'/g)].map(m => m[1]),
   ...rivals.map(q => q.key),
@@ -163,6 +163,45 @@ for (const name of ['open', 'close', 'deny']) check(played.includes(name), name)
 for (const id of activeIds.filter(i => loot[i].kind !== 'Pasivo' && itemUses[i]))
   check(itemSounds[id] in sounds, 'objeto ' + items[id][0])
 
+// Las tomas entran en el archivo, no se pisan y cada ataque tiene más de una, salvo el «hey».
+const recorded = 'src/assets/sfx/ataques.wav'
+check(fileExists(recorded) && fileExists('src/assets/sfx/CREDITOS.txt'), 'grabaciones y créditos')
+const cuts = Object.values(takes).flatMap(q => q.cuts)
+cuts.forEach(([start, length], i) => {
+  const end = cuts[i + 1]?.[0] ?? fileSize(recorded) / 88200
+  check(length > 0.1 && start + length <= end, 'corte ' + i)
+})
+for (const name in takes) check(takes[name].cuts.length > 1 || name === 'hey', 'una sola toma de ' + name)
+
+// Cada personaje ataca con un sonido propio. Con la clásica, o sin las grabaciones, vuelven los tonos.
+const realTone = tone
+let tones = 0
+tone = () => tones++
+const attackOf = (id, setup = {}) => {
+  hero = id
+  beginRun(0, false, false, false)
+  if (state === 'choice') choose(0)
+  Object.assign(p, setup)
+  tones = 0
+  return heardAfter(() => fire(0)).filter(name => name !== 'dice')
+}
+for (const id of heroes.keys()) check(!attackOf(id).length && tones === 1, 'tono hasta que carguen')
+recording = {}
+const own = [...heroes.keys()].map(id => {
+  const names = attackOf(id)
+  check(names.length === 1 && names[0] in takes && !tones, 'una sola grabación: ' + heroes[id].name)
+  return names[0]
+})
+check(new Set(own).size === heroes.length, 'sonidos distintos')
+check(attackOf(HERO.mautone, { special: 5 })[0] === 'rifle', 'munición real')
+check(attackOf(HERO.andy, { focused: 2 })[0] === 'lash', 'remate de Andy')
+check(attackOf(HERO.fahrmut, { focused: 2 })[0] === 'hey', 'tercer grito')
+check(attackOf(HERO.fede, { lens: 1 })[0] === 'photo', 'foto con carga')
+db.classicAudio = true
+for (const id of heroes.keys()) check(!attackOf(id).length && tones === 1, 'tono de la clásica')
+db.classicAudio = false
+tone = realTone
+
 // Con la clásica no se crea ningún nodo. Con la nueva sí.
 sfx = realSfx
 let made = 0
@@ -187,8 +226,21 @@ check(!sfx('boom', p) && !made, 'clásica en silencio')
 db.classicAudio = false
 check(sfx('boom', p) && made > 2, 'nueva con efectos')
 check(!sfx('boom', p), 'sin repetir en el mismo instante')
+const heardCuts = []
+for (let i = 0; i < 12; i++) {
+  audio.currentTime++
+  check(sfx('kick', p), 'grabación')
+  heardCuts.push(lastTake.kick)
+}
+check(
+  new Set(heardCuts).size > 2 && heardCuts.every((n, i) => n !== heardCuts[i - 1]),
+  'tomas que no se repiten',
+)
+recording = null
+audio.currentTime++
+check(!sfx('kick', p), 'sin grabaciones')
 db.sound = false
-audio.currentTime = 6
+audio.currentTime = 60
 check(!sfx('boom', p), 'silencio general')
 audio = undefined
 

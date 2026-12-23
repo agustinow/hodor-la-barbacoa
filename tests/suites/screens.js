@@ -46,3 +46,64 @@ check(textures.length === new Set(textures.map(q => q.src)).size, 'textura repet
   reportOnce = report
   hud = realHud
 }
+
+// Sostener R reinicia. Un toque solo usa el objeto.
+{
+  const press = (key, repeat = false) => window.onkeydown({ key, repeat, preventDefault() {} }),
+    hold = seconds => {
+      for (let i = 0; i < Math.round(seconds * 100); i++) holdRestart(0.01)
+    }
+  const fresh = id => {
+    hero = id
+    hard = true
+    start()
+    choose(0)
+    enter(1)
+    run.score = 77
+  }
+  fresh(HERO.belen)
+  press('r')
+  hold(0.3)
+  window.onkeyup({ key: 'r' })
+  hold(2)
+  check(run.score === 77 && state === 'play' && !restartHold, 'un toque no reinicia')
+  press('r')
+  hold(0.9)
+  draw()
+  check(run.score === 77, 'antes de tiempo')
+  hold(0.3)
+  check(!run.score && state === 'choice' && p.hero === HERO.belen && run.hard, 'partida nueva')
+  press('r', true)
+  hold(3)
+  check(state === 'choice' && !restartHold, 'no se encadena sin soltar')
+  choose(0)
+  finish(false)
+  press('r')
+  hold(1.2)
+  check(state === 'choice' && !run.score && hero === HERO.belen, 'reintento al morir')
+
+  // Una partida anterior sin las opciones guardadas empieza desde el primer piso.
+  choose(0)
+  run.z = 3
+  delete run.setup
+  press('r')
+  hold(1.2)
+  check(run.z === 0 && state === 'choice', 'partida anterior')
+
+  enterTitle()
+  press('r')
+  hold(2)
+  check(state === 'title', 'solo durante la partida')
+  const kept = JSON.stringify(db)
+  openQuick()
+  Object.assign(quick, { id: HERO.colo, z: 2, alt: false, variant: null, gear: [ITEM.casco] })
+  launchQuick(true)
+  run.score = 5
+  press('r')
+  hold(1.2)
+  check(run.z === 2 && r.kind === 'boss' && has(ITEM.casco) && hero === HERO.colo, 'mismas opciones')
+  check(!run.score && beforePractice, 'sigue siendo práctica')
+  enterTitle()
+  check(JSON.stringify(db) === kept, 'sin tocar la partida guardada')
+  hard = false
+}

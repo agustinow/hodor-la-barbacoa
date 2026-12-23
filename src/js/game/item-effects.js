@@ -161,7 +161,7 @@ function mainImpact(b, e, base, killed) {
   if (!group.hit) {
     group.hit = true
     if (has(ITEM.joystickTryhard)) p.streak = Math.min(5, p.streak + 1)
-    if (linked('Fede S') && !p.finishBonus && ++p.chain >= 3) {
+    if (linked('Sheppard') && !p.finishBonus && ++p.chain >= 3) {
       p.finishBonus = true
       gainPower(8)
     }

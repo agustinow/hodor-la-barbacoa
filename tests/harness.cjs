@@ -39,6 +39,7 @@ function loadGame({ seed } = {}) {
     },
     readText: read,
     fileExists: file => fs.existsSync(path.join(root, file)),
+    fileSize: file => fs.statSync(path.join(root, file)).size,
     scripts,
     check(ok, message) {
       if (!ok) throw Error(message)

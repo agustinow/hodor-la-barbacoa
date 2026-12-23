@@ -90,7 +90,6 @@ const sounds = {
   heartbeat: [0.099, sine([150, 78], 0.13, 1), sine([134, 70], 0.15, 0.8, { at: 0.19 })],
   blast: [0.084, noise([2100, 190], 0.28, 1, { drive: 2 }), sine([190, 52], 0.26, 1)],
   spark: [0.049, square([1900, 700], 0.1, 0.7, { hold: 3, vib: [70, 6] }), noise([6200, 2800], 0.1, 0.7)],
-  chains: [0.05, noise([360, 1900], 0.2, 1, { a: 0.06 }), noise(3400, 0.02, 0.22, { n: [5, 0.031] }), sine(1720, 0.12, 0.16, { fm: [1.41, 2], at: 0.06 })],
   missile: [0.047, noise([500, 2600], 0.36, 1, { a: 0.05 }), saw([180, 420], 0.3, 0.4, { lp: 1600 })],
   gust: [0.049, noise([260, 1500], 0.34, 1, { a: 0.06 })],
   meow: [0.025, saw([620, 880], 0.13, 1, { bp: 1500, a: 0.04 }), saw([880, 560], 0.16, 0.9, { bp: 1300, at: 0.11 })],
@@ -179,6 +178,47 @@ function layerSound(out, l, start, rate, seed) {
 }
 
 const modernAudio = () => !db.classicAudio
+
+// Los ataques son grabaciones reales, todas en un archivo. Los cortes están en data/takes.js.
+let recording
+async function loadTakes() {
+  if (recording !== undefined) return
+  recording = null
+  try {
+    const response = await fetch('assets/sfx/ataques.wav')
+    recording = await audio.decodeAudioData(await response.arrayBuffer())
+  } catch (err) {
+    console.warn('Sonidos de ataque', err)
+  }
+}
+
+// Una toma distinta de la anterior, sin pasar por el compresor para no aplastar el golpe.
+function playTake(name, at, rate, loud) {
+  const { volume, cuts } = takes[name]
+  let i = Math.floor((sfxSeed / 4294967296) * cuts.length)
+  if (cuts.length > 1 && i === lastTake[name]) i = (i + 1) % cuts.length
+  lastTake[name] = i
+  const source = audio.createBufferSource()
+  source.buffer = recording
+  source.playbackRate.value = rate * (0.98 + (0.04 * sfxSeed) / 4294967296)
+  route(source, at, volume * loud, audio.destination)
+  source.start(0, ...cuts[i])
+}
+const lastTake = {}
+
+function route(source, at, volume, out) {
+  const gain = audio.createGain()
+  gain.gain.value = volume
+  let tail = source.connect(gain)
+  if (at && audio.createStereoPanner) {
+    const pan = audio.createStereoPanner()
+    pan.pan.value = clamp((at.x - 320) / 400, -0.75, 0.75)
+    tail = tail.connect(pan)
+  }
+  tail.connect(out)
+  sfxVoices++
+  source.onended = () => sfxVoices--
+}
 const cooked = {}
 const lastPlayed = {}
 let sfxBus
@@ -188,9 +228,15 @@ let sfxSeed = 1
 // `at` ubica el sonido en la sala y `rate` cambia su altura. Nunca toca el azar de la partida.
 function sfx(name, at = null, rate = 1, loud = 1) {
   if (!audio || !db.sound || !modernAudio() || audio.state === 'suspended') return false
+  if (takes[name] && !recording) return false
   const now = audio.currentTime
   if (now - (lastPlayed[name] ?? -1) < 0.055 || sfxVoices >= 18) return false
   lastPlayed[name] = now
+  sfxSeed = (Math.imul(sfxSeed, 1664525) + 1013904223) >>> 0
+  if (takes[name]) {
+    playTake(name, at, rate, loud)
+    return true
+  }
   if (!sfxBus) {
     sfxBus = audio.createDynamicsCompressor()
     sfxBus.threshold.value = -16
@@ -205,21 +251,10 @@ function sfx(name, at = null, rate = 1, loud = 1) {
     cooked[name] = audio.createBuffer(1, data.length, 44100)
     cooked[name].getChannelData(0).set(data)
   }
-  sfxSeed = (Math.imul(sfxSeed, 1664525) + 1013904223) >>> 0
-  const source = audio.createBufferSource(),
-    gain = audio.createGain()
+  const source = audio.createBufferSource()
   source.buffer = cooked[name]
   source.playbackRate.value = rate * (0.95 + (0.1 * sfxSeed) / 4294967296)
-  gain.gain.value = volume * loud
-  let tail = source.connect(gain)
-  if (at && audio.createStereoPanner) {
-    const pan = audio.createStereoPanner()
-    pan.pan.value = clamp((at.x - 320) / 400, -0.75, 0.75)
-    tail = tail.connect(pan)
-  }
-  tail.connect(sfxBus)
-  sfxVoices++
-  source.onended = () => sfxVoices--
+  route(source, at, volume * loud, sfxBus)
   source.start()
   return true
 }

@@ -53,7 +53,22 @@ function draw() {
   screens[state]()
   if (normalProfile && state === 'title') tag('Debug   /   sin guardado', 611, 340, gold, 'right')
   if (ttl > 0 && showsNotice()) drawNotice()
+  drawRestart()
   veil()
+}
+
+// Aparece recién cuando deja de ser un toque.
+function drawRestart() {
+  const k = clamp((restartHold - 0.25) / (restartTime - 0.25), 0, 1)
+  if (!k) return
+  g.save()
+  g.globalAlpha = 0.35 + 0.5 * k
+  rect(0, 0, 640, 360, night)
+  g.globalAlpha = Math.min(1, k * 6)
+  head('Reiniciando la partida', 320, 170, 20, cream, 'center')
+  stat(250, 188, 140, k, gold)
+  label('Soltá la R para seguir', 320, 204, 11, dim, 'center')
+  g.restore()
 }
 
 // Cada pantalla entra desde la oscuridad.

@@ -23,14 +23,14 @@ function shoot(dt) {
   if (has(ITEM.play4) && a != null && !r.clear && !r.pending) p.fan += dt
   if (p.burst > 0 && (p.burst -= dt) <= 0) playerShot(p, p.ba, 385, p.echoDamage, teal)
   if (p.round) return throwBarrage(dt)
-  if (a == null && hero === HERO.fedeC) chargeLens(dt)
+  if (a == null && hero === HERO.fede) chargeLens(dt)
   if (a == null || p.pendingAim != null || p.cd > 1e-9 || (kicking && ballInPlay())) return
   a += p.drift
   fire(a, kicking ? p.charge : 0)
   p.charge = 0
   // Conservar la fracción de cuadro sobrante en las ráfagas de la M4.
   const carry =
-    !kicking && (has(ITEM.m4) || has(ITEM.cafe) || hero === HERO.fedeC || hero === HERO.andy) && p.cd > -dt
+    !kicking && (has(ITEM.m4) || has(ITEM.cafe) || hero === HERO.fede || hero === HERO.andy) && p.cd > -dt
       ? p.cd
       : 0
   p.cd = carry + shotDelay()
@@ -41,8 +41,8 @@ function shoot(dt) {
 }
 
 function shotDelay() {
-  const fast = p.special > 0 && (hero === HERO.fedeC || hero === HERO.andy),
-    tempo = (fast ? 0.5 : 1) * (p.riposte > 0 && !(fast && hero === HERO.fedeC) ? 0.63 : 1),
+  const fast = p.special > 0 && (hero === HERO.fede || hero === HERO.andy),
+    tempo = (fast ? 0.5 : 1) * (p.riposte > 0 && !(fast && hero === HERO.fede) ? 0.63 : 1),
     base = weaponDelay[hero] ?? 0.216,
     rate =
       (1 + 0.2 * has(ITEM.rtx3080)) *
@@ -81,7 +81,7 @@ function fire(a, charge = 0) {
   const precision = p.focused === 0,
     crit = rollCrit(),
     boom = has(ITEM.camisaFloreada) && p.shots % 5 === 0,
-    wide = linked('Fede C') && p.aimTime >= 1,
+    wide = linked('Fede') && p.aimTime >= 1,
     base = shotDamage(),
     // La barra mide tiempo. El último tramo aporta más potencia.
     power = charge * (0.6 + 0.4 * charge),
@@ -106,7 +106,7 @@ function fire(a, charge = 0) {
     volley,
     d: damage,
   }
-  if (hero === HERO.fedeC) takePhoto(main, wide)
+  if (hero === HERO.fede) takePhoto(main, wide)
   else {
     const b = playerShot(p, a, speed, damage, color, size, 1.55)
     Object.assign(b, main, {
@@ -127,19 +127,49 @@ function fire(a, charge = 0) {
   p.safeDash = 0
   p.echoDamage = damage * 0.5
   bonusShots(a, precision)
-  if (hero === HERO.fedeC) return tone(1200, 0.045, 'square', 0.012, 110)
-  if (hero === HERO.fahrmut) return tone(160, 0.17, 'sawtooth', 0.028, 62)
-  if (hero === HERO.andy) {
-    sfx('chains', p, p.shots % 3 ? 1.05 : 0.85)
-    return tone(420, 0.095, 'triangle', 0.026, 72)
-  }
-  if (hero === HERO.mautone && p.special > 0) return tone(148, 0.085, 'square', 0.03, 48)
-  if (!kicking) return tone(precision ? 735 : 415, 0.056, 'triangle', 0.019, 170)
-  tone(125 + power * 85, 0.09 + 0.09 * power, 'triangle', 0.045 + 0.055 * power, 48)
+  weaponSound(precision, power)
   if (charge === 1) {
     shake = Math.max(shake, 2)
     sparks(p.x + 10 * Math.cos(a), p.y + 10 * Math.sin(a), gold, 8)
   }
+}
+
+const weaponSounds = {
+  [HERO.hodor]: 'finger',
+  [HERO.odella]: 'bottle',
+  [HERO.mautone]: 'airsoft',
+  [HERO.fahrmut]: 'shout',
+  [HERO.sheppard]: 'card',
+  [HERO.colo]: 'toss',
+  [HERO.fede]: 'click',
+  [HERO.andy]: 'whip',
+  [HERO.belen]: 'yarn',
+  [HERO.facu]: 'kick',
+}
+
+// El tiro de precisión suena más agudo y fuerte, y la patada según su carga. Si las grabaciones
+// todavía no cargaron, quedan los tonos de la clásica.
+function weaponSound(precision, power) {
+  if (!modernAudio() || !recording) return classicShot(precision, power)
+  if (hero === HERO.facu) return sfx('kick', p, 1.12 - 0.24 * power, 0.7 + 0.5 * power)
+  if (hero === HERO.andy && precision) return sfx('lash', p)
+  if (hero === HERO.mautone && p.special > 0) return sfx('rifle', p)
+  if (hero === HERO.fahrmut) {
+    const full = p.special > 0
+    return sfx(precision ? 'hey' : 'shout', p, full ? 0.88 : 1, full ? 1.25 : 1)
+  }
+  if (hero === HERO.fede && p.snapshot.charge > 0.25)
+    return sfx('photo', p, 1, 0.75 + 0.45 * p.snapshot.charge)
+  sfx(weaponSounds[hero], p, precision ? 1.07 : 1, precision ? 1.25 : 1)
+}
+
+function classicShot(precision, power) {
+  if (hero === HERO.fede) return tone(1200, 0.045, 'square', 0.012, 110)
+  if (hero === HERO.fahrmut) return tone(160, 0.17, 'sawtooth', 0.028, 62)
+  if (hero === HERO.andy) return tone(420, 0.095, 'triangle', 0.026, 72)
+  if (hero === HERO.mautone && p.special > 0) return tone(148, 0.085, 'square', 0.03, 48)
+  if (hero !== HERO.facu) return tone(precision ? 735 : 415, 0.056, 'triangle', 0.019, 170)
+  tone(125 + power * 85, 0.09 + 0.09 * power, 'triangle', 0.045 + 0.055 * power, 48)
 }
 
 // Punto a diez unidades del eje de tiro.
@@ -171,7 +201,7 @@ function bonusShots(a, precision) {
 // Encuadre tanto para el visor como para el impacto instantáneo.
 const exposureTime = 0.2
 
-// La cámara de Fede C carga sola mientras no saca fotos. Rinde cada vez menos: un segundo de
+// La cámara de Fede carga sola mientras no saca fotos. Rinde cada vez menos: un segundo de
 // espera ya da tres cuartos del daño extra. El tope suma poco más, pero congela.
 const lensTime = 2.7
 const lensFreeze = 0.5
@@ -220,7 +250,6 @@ function takePhoto(b, wide) {
   const charge = p.lens
   p.lens = 0
   p.snapshot = { ...frame, life: exposureTime, charge }
-  if (charge > 0.25) sfx('shutter', p, 1.15 - 0.3 * charge, 0.35 + 0.65 * charge)
   // Ordenar por distancia para los bonos de primer impacto. Las crías que
   // nacen a raíz de una baja quedan fuera de esta exposición.
   const targets = (r.mobs || [])

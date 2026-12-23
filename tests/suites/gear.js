@@ -42,7 +42,7 @@ for (const service of ['heal', 'roll']) {
   check(r.paid && p.money === 6 - cost, 'cobra lo indicado')
 }
 
-loadKit(HERO.fedeS, ITEM.cafe)
+loadKit(HERO.sheppard, ITEM.cafe)
 keys.d = true
 movePlayer(0.1)
 check(
@@ -150,7 +150,7 @@ for (let i = 0; i < 25; i++) moveShots(0.01)
 movePush(bossTarget, 0.1)
 check(bossTarget.x === 264, 'empuje menor al jefe')
 
-for (const id of [HERO.fedeC, HERO.andy, HERO.fahrmut, HERO.facu]) {
+for (const id of [HERO.fede, HERO.andy, HERO.fahrmut, HERO.facu]) {
   loadKit(id, ITEM.herramienta, ITEM.gotita)
   const foe = targetAt(250)
   fire(0, 0.5)

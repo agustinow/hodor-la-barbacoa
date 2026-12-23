@@ -10,51 +10,40 @@ function drawWeaponShot(b) {
   }
   g.save()
   g.translate(b.x, b.y - (b.altitude || 0))
+  if (b.rise) {
+    const k = Math.max(0, 1 - b.age / 0.14)
+    g.translate(b.rise.x * k, b.rise.y * k)
+  }
   if (b.crit || b.boom || (!b.roll && b.c === gold)) glow(0, 0, 13, '#ffd44caa')
-  const scale = clamp(b.size / 3, 1, b.roll ? 1.15 : 1.5)
+  const scale = clamp(b.size / 3, 1, b.roll || (b.card ?? b.drink) != null ? 1.15 : 1.5)
   g.scale(scale, scale)
   switch (b.weapon) {
-    case 'mautone':
+    case 'mautone': {
       g.rotate(a)
+      // La estela nunca empieza detrás del cañón.
+      const trail = b.age * Math.hypot(b.vx, b.vy)
       if (b.live) {
-        line(-21, 0, 0, 0, '#fe642799', 3)
-        line(-14, 0, 1, 0, '#fff298', 1.4)
-        rect(-3, -2, 7, 4, ink)
-        rect(-2, -1, 6, 2, '#ffa335')
-        rect(-1, -1, 4, 1, cream)
+        line(-Math.min(22, trail), 0, 0, 0, '#fe642799', 2)
+        line(-Math.min(14, trail), 0, 1, 0, '#fff298', 0.9)
+        rect(-3, -1.7, 6.4, 3.4, ink)
+        rect(-2.3, -1, 5, 2, '#ffa335')
+        rect(-1, -1, 3.7, 0.9, cream)
       } else {
-        line(-8, 0, 0, 0, '#95e7ff88', 1.4)
-        dot(0, 0, 3.2, ink)
-        dot(0, 0, 2.45, '#b7d7eb')
-        dot(-0.55, -0.55, 1.55, white)
+        line(-Math.min(15, trail), 0, 0, 0, '#95e7ff66', 1.6)
+        line(-Math.min(8, trail), 0, 0, 0, '#dcf6ffcc', 1)
+        dot(0, 0, 2.5, ink)
+        dot(0, 0, 1.8, '#c4e0f0')
+        dot(-0.4, -0.4, 1.1, white)
       }
       break
+    }
     case 'odella':
       g.rotate(a + turn)
-      rect(-3, -4, 7, 10, ink)
-      rect(-2, -3, 5, 8, '#176350')
-      rect(-1, -3, 1, 8, '#50b08a')
-      rect(-1, -8, 3, 5, ink)
-      rect(0, -7, 1, 4, '#469770')
-      rect(-1, -8, 3, 1, '#ff933c')
-      rect(-2, -1, 5, 4, cream)
-      rect(-2, 0, 5, 2, '#eb5924')
+      drawPart(bottleArt, b.drink * 108, 0, 108, 252, -4.1, -9.5, 8.2, 19)
       break
-    case 'fedeS':
+    case 'sheppard':
       g.rotate(a + turn)
-      rect(-4, -6, 9, 12, ink)
-      rect(-3, -5, 7, 10, cream)
-      rect(-2, -4, 1, 1, red)
-      rect(2, 3, 1, 1, red)
-      poly(
-        [
-          [0, -3],
-          [2.5, 0],
-          [0, 3],
-          [-2, 0],
-        ],
-        '#d52c44',
-      )
+      drawPart(cardArt, (b.card % 5) * 120, Math.floor(b.card / 5) * 160, 120, 160, -5.6, -7.5, 11.2, 15)
       break
     case 'belen':
       g.rotate(a)
@@ -121,8 +110,7 @@ function drawSwing(b) {
   g.restore()
 }
 
-// En vista lateral el lanzamiento sale del brazo lejano. El brazo que se ve
-// en el sprite queda libre. La M4 sigue en las manos entre dos disparos.
+// La M4 sigue apuntando entre dos disparos.
 function heldPose() {
   if (hero !== HERO.mautone || p.sight == null) return p.throwPose
   const a = p.sight
@@ -133,6 +121,59 @@ function behindActor(pose) {
   return Math.sin(pose.a) < (hero === HERO.mautone ? -0.7 : 0.7)
 }
 
+// Gas para las bolitas de plástico. El fogonazo y la vaina quedan para la munición real.
+function rifleBlast({ x, y }, a, u) {
+  const scale = playerHeight() / 43,
+    live = p.special > 0
+  g.save()
+  g.translate(x, y)
+  g.scale(scale, scale)
+  if (live && u < 0.9) {
+    const side = Math.cos(a) < -0.1 ? 1 : -1
+    g.save()
+    g.translate(-9 * Math.cos(a) + side * 15 * u, -7 * Math.sin(a) - 16 * u + 34 * u * u)
+    g.rotate(u * 11)
+    rect(-1.6, -0.8, 3.2, 1.6, ink)
+    rect(-1.2, -0.5, 2.4, 1, gold)
+    g.restore()
+  }
+  g.rotate(a)
+  if (live && u < 0.42) {
+    const k = 1 - u / 0.42
+    glow(3, 0, 13 * k, '#ff9a32b0')
+    for (const [size, c] of [
+      [1, '#ff7a24'],
+      [0.68, '#ffd25a'],
+      [0.36, cream],
+    ]) {
+      const d = size * (0.55 + 0.45 * k)
+      poly(
+        [
+          [-1, 0],
+          [2 * d, -2.6 * d],
+          [5 * d, -6 * d],
+          [6 * d, -2 * d],
+          [14 * d, 0],
+          [6 * d, 2 * d],
+          [5 * d, 6 * d],
+          [2 * d, 2.6 * d],
+        ],
+        c,
+      )
+    }
+  } else if (!live && u < 0.7) {
+    const k = u / 0.7
+    g.globalAlpha = 0.75 * (1 - k)
+    for (const [far, up, size] of [
+      [7, 0, 2.2],
+      [4.5, -2.2, 1.6],
+      [4.5, 2.2, 1.6],
+    ])
+      dot(1 + far * k, up * k, size * (0.6 + 0.6 * k), far > 5 ? white : '#c9e6f2')
+  }
+  g.restore()
+}
+
 // Animación de suelta. Cada mano parte del costado y vuelve al cuerpo.
 function drawThrow(pose, foot, h) {
   const { a, life, duration } = pose,
@@ -140,45 +181,7 @@ function drawThrow(pose, foot, h) {
     point = releasePoint(hero, a),
     facing = Math.cos(a) < -0.1 ? -1 : 1,
     scale = h / 43
-  if (hero === HERO.mautone) {
-    const kick = Math.sin(pi * clamp((1 - k) * 2, 0, 1))
-    g.save()
-    g.translate(point.x, point.y)
-    g.rotate(a)
-    g.scale(scale, scale * facing)
-    g.translate(-1.4 * kick, 0)
-    if (Math.abs(Math.cos(a)) > 0.7) {
-      // Antebrazo que sostiene el guardamanos.
-      for (const [width, c] of [
-        [4.4, ink],
-        [3.2, '#b26443'],
-        [1.8, '#f9b476'],
-      ]) {
-        line(-20, -5, -16, 4, c, width)
-        line(-16, 4, -7, 1, c, width)
-      }
-    }
-    // Culata, cuerpo, cargador, mira, guardamanos y punta naranja.
-    rect(-25, -2, 8, 6, ink)
-    rect(-24, -1, 6, 3, '#464459')
-    rect(-19, -3, 11, 6, ink)
-    rect(-18, -2, 9, 2, '#605972')
-    rect(-16, -5, 5, 2, ink)
-    rect(-15, -4, 3, 1, '#bccec9')
-    rect(-15, 2, 4, 5, ink)
-    rect(-14, 3, 2, 3, '#4c485a')
-    rect(-10, -2, 8, 4, ink)
-    rect(-10, -1, 7, 1, '#9591a5')
-    rect(-4, -1, 4, 2, ink)
-    rect(-2, -1, 2, 2, p.special > 0 ? gold : '#ff682a')
-    for (const x of [-17, -8]) {
-      rect(x, 1, 3, 2, '#c57140')
-      rect(x, 1, 3, 1, '#ffc184')
-    }
-    g.restore()
-    if (k > 0.65) muzzle(a, (k - 0.65) / 0.35, point.x, point.y)
-    return
-  }
+  if (hero === HERO.mautone) return rifleBlast(rifleMuzzle(a), a, 1 - k)
   const extend = easePose(k / 0.93),
     vertical = Math.abs(Math.sin(a)) > 0.7,
     side = vertical ? -Math.sign(Math.sin(a)) : facing,
@@ -191,7 +194,7 @@ function drawThrow(pose, foot, h) {
     y = restY + (point.y - restY) * extend + (underhand ? 2 : -3) * Math.sin(pi * k) * scale,
     elbowX = baseX + (x - baseX) * 0.37 - side * scale * (vertical ? -2 : 1),
     elbowY = baseY + (y - baseY) * 0.5 + (underhand ? 4 : 2.5) * scale,
-    sleeve = hero === HERO.fedeS ? '#524159' : hero === HERO.odella ? '#cbc4ca' : null
+    sleeve = hero === HERO.sheppard ? '#524159' : hero === HERO.odella ? '#cbc4ca' : null
   g.save()
   g.lineCap = 'round'
   for (const [width, color] of [
@@ -204,6 +207,6 @@ function drawThrow(pose, foot, h) {
     line(elbowX, elbowY, x, y, color, width * scale)
   }
   dot(x, y, 1.75 * scale, '#ffcb9a')
-  if (hero === HERO.fedeS) line(x, y, x + Math.cos(a) * 2.3, y + Math.sin(a) * 2.3, '#ffc798', 1.3 * scale)
+  if (hero === HERO.sheppard) line(x, y, x + Math.cos(a) * 2.3, y + Math.sin(a) * 2.3, '#ffc798', 1.3 * scale)
   g.restore()
 }

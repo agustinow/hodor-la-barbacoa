@@ -30,8 +30,9 @@ function view() {
   drawn = []
   draw()
   const q = drawn.at(-1),
-    row = stepBounds[hero].findIndex(frames => frames.includes(q.bounds))
-  return { row, f: q.f, j: row < 0 ? -1 : stepBounds[hero][row].indexOf(q.bounds) }
+    sheet = q.art === rifleArt ? rifleBounds : stepBounds[hero],
+    row = sheet.findIndex(frames => frames.includes(q.bounds))
+  return { row, f: q.f, j: row < 0 ? -1 : sheet[row].indexOf(q.bounds) }
 }
 const expected = { arrowdown: [0], arrowup: [4], arrowright: [2, 1], arrowleft: [2, -1] }
 for (const id of heroes.keys())
@@ -144,6 +145,7 @@ for (let z = 0; z < 5; z++)
     for (const awake of [false, true]) {
       run.z = z
       run.alt = alt
+      run.variant = false
       r.mobs = []
       spawn(FOE.jefe, 200, 150)
       const e = r.mobs[0]

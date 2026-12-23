@@ -8,7 +8,7 @@ function prepare(id) {
   r.pending = false
   Object.assign(p, { x: 160, y: 180, inv: 99 })
 }
-prepare(HERO.fedeC)
+prepare(HERO.fede)
 for (const [x, y] of [
   [240, 180],
   [310, 226],
@@ -26,7 +26,7 @@ for (const e of [outside, behind, distant, hidden]) check(e.hp === e.max, 'fuera
 const hp = center.hp
 projectiles(0.1)
 check(center.hp === hp, 'un impacto por foto')
-p.links['Fede C'] = 3
+p.links['Fede'] = 3
 p.aimTime = 1
 fire(0)
 check(outside.hp < outside.max, 'profundidad de campo')
@@ -78,7 +78,7 @@ for (const hz of [30, 60, 120]) {
     for (let i = 0; i < Math.round(seconds * 100); i++) player(0.01)
   }
   const ready = (...foes) => {
-    prepare(HERO.fedeC)
+    prepare(HERO.fede)
     Object.assign(p, { focused: 0, cd: 0, lens: 0, dice: -1 })
     for (const k of foes) {
       spawn(k, 250, 180)
@@ -93,7 +93,7 @@ for (const hz of [30, 60, 120]) {
     p.cd = shotDelay()
     return hp - e.hp
   }
-  const base = heroes[HERO.fedeC].damage
+  const base = heroes[HERO.fede].damage
   ready(FOE.monitor)
   keys = { arrowright: true }
   for (let i = 0; i < 200; i++) player(0.01)

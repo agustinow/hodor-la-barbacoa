@@ -8,9 +8,8 @@ const powers = {
     toast('Six seven · ¡Que no te peguen!')
   },
   [HERO.odella]() {
-    p.round = { left: 8, next: 0 }
-    throwBarrage(0)
-    toast('RONDA DE JÄGER · Ocho botellas en área')
+    startBarrage()
+    toast('RONDA DE LA CASA · Seis botellas, una para cada rival')
   },
   [HERO.mautone]() {
     p.special = 5
@@ -20,7 +19,7 @@ const powers = {
     p.special = 5
     toast('A TODO PULMÓN · Doble alcance del grito por 5 s')
   },
-  [HERO.fedeS]() {
+  [HERO.sheppard]() {
     const hp = p.hp
     heal(3)
     toast('CURACIÓN · +' + (p.hp - hp) + ' de vida')
@@ -29,7 +28,7 @@ const powers = {
     p.special = 5
     toast('20 NATURAL · Todos los dados dan 20 por 5 s')
   },
-  [HERO.fedeC]() {
+  [HERO.fede]() {
     p.special = 5
     p.cd = Math.min(0, p.cd)
     toast('RÁFAGA · Fotos y carga al doble por 5 s')
@@ -49,7 +48,7 @@ const powers = {
 function special() {
   if (state !== 'play' || memoOpen || p.power < 100) return
   if (p.cast > 0 || p.round || p.special > 0 || (hero === HERO.hodor && p.dash > 0)) return
-  if (hero === HERO.fedeS && p.hp >= p.max) return toast('Vida completa')
+  if (hero === HERO.sheppard && p.hp >= p.max) return toast('Vida completa')
   const power = powers[hero]
   if (power ? r.clear || r.pending : !recallBall()) return
   p.power = 0

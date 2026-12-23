@@ -38,7 +38,7 @@ function friends(dt) {
     if (n && q.cd <= 0) {
       q.cd =
         [0.78, 1.6, 0.84][q.id] /
-        Math.min(2.5, 1 + 0.75 * has(ITEM.garra) + 0.5 * has(ITEM.atun) + (hero === HERO.fedeS ? 0.45 : 0))
+        Math.min(2.5, 1 + 0.75 * has(ITEM.garra) + 0.5 * has(ITEM.atun) + (hero === HERO.sheppard ? 0.45 : 0))
       if (combo('zarpazo')) bad = bad.filter(b => dist(q, b) > 65)
       if (q.id === 2) {
         if (dist(q, n) < 36) {

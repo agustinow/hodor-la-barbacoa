@@ -64,6 +64,9 @@ const walkArt = [
   'assets/img/andar9.webp',
 ].map(src => texture(src))
 walkArt.push(texture('assets/img/andar10.webp'))
+const bottleArt = texture('assets/img/botellas.webp')
+const cardArt = texture('assets/img/cartas.webp')
+const rifleArt = texture('assets/img/m4.webp')
 const standingArt = texture('assets/img/reposo.webp')
 const kickArt = texture('assets/img/facu.webp')
 // El mapa usa las coordenadas del croquis. Los IDs de gatos son los del guardado.

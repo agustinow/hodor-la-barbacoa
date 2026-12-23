@@ -1,4 +1,4 @@
-// Fede C recibe en la sala de amigos y Fede S en la base del segundo piso.
+// Fede recibe en la sala de amigos y Sheppard en la base del segundo piso.
 hero = 0
 start()
 choose(0)
@@ -6,21 +6,21 @@ const friend = () => enter(run.rooms.findIndex(room => room.kind === 'friend'))
 friend()
 const phrase = dialogue()[0]
 resume()
-check(speaker() === 'Fede C' && dialogue()[0] === phrase, 'encuentro de Fede C')
+check(speaker() === 'Fede' && dialogue()[0] === phrase, 'encuentro de Fede')
 delete r.guest
 r.line = 1
 checkpoint()
 resume()
 check(speaker() === 'Mautone' && dialogue()[0] === lines.Mautone[1][0], 'amigo anterior')
 
-hero = HERO.fedeC
+hero = HERO.fede
 start()
 choose(0)
 friend()
 check(speaker() === 'Mautone', 'duplicado')
 enter(1)
 resume()
-check(hero === 6 && heroSprite(hero) === 8 && unlock(6), 'continuar como Fede C')
+check(hero === 6 && heroSprite(hero) === 8 && unlock(6), 'continuar como Fede')
 wave()
 const target = r.mobs[0],
   hp = target.hp
@@ -34,13 +34,29 @@ delete db.ach[GOAL.elVar]
 finish(true)
 check(!db.ach[GOAL.elVar], 'sin logro falso por victoria')
 
-hero = HERO.fedeS
+hero = HERO.sheppard
 start()
 choose(0)
 run.z = 1
 floor()
-check(speaker() === 'Guille', 'reemplazo de Fede S')
+check(speaker() === 'Guille', 'reemplazo de Sheppard')
 hero = HERO.hodor
-check(heroes[4].name === 'Fede S' && speaker() === 'Fede S', 'nombre de Fede S')
+check(heroes[4].name === 'Sheppard' && speaker() === 'Sheppard', 'nombre de Sheppard')
 db.dialogues.Fede = { size: lines[speaker()].length, left: [2], last: 1 }
 check(rollLine(speaker()) === 2, 'historial anterior de Fede')
+
+// Una partida guardada con los nombres viejos conserva anfitrión, sinergias e historial.
+hero = 0
+start()
+choose(0)
+friend()
+r.guest = 'Fede C'
+p.links = { 'Fede S': 3, 'Fede C': 2 }
+p.lastLost = 'Fede C'
+db.dialogues['Fede C'] = { size: lines.Fede.length, left: [4], last: 1 }
+checkpoint()
+resume()
+check(speaker() === 'Fede' && lines.Fede.some(q => q[0] === dialogue()[0]), 'anfitrión renombrado')
+check(linked('Sheppard') && p.links.Fede === 2 && p.lastLost === 'Fede', 'sinergias renombradas')
+check(!('Fede S' in p.links) && rollLine('Fede') === 4, 'historial de Fede')
+check(!heroes.some(q => /Fede [SC]/.test(q.name)), 'nombres nuevos')

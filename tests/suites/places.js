@@ -2,7 +2,7 @@
 // se crea al ganar y conserva el portal de la sala anterior.
 for (const variant of [false, true])
   for (const alt of [false, true]) {
-    hero = HERO.fedeC
+    hero = HERO.fede
     beginRun(1, alt, true, variant)
     check(zoneName() === (variant ? 'Fortín' : 'Ciudad de la Costa') && run.alt === alt, 'ambiente y jefe')
     check(run.rooms.length === 8, 'sin acceso temprano')

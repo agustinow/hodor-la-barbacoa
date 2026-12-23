@@ -57,7 +57,7 @@
       Colo: [20, 38, 64],
       Andy: [65, 66, 67],
       Belén: [21, 39, 44],
-      'Fede C': [68, 69, 70],
+      Fede: [68, 69, 70],
       Musical: [5, 12, 22],
       Comida: [59, 69, 70],
       Tecnología: [2, 4, 11],
@@ -80,15 +80,15 @@
     Math.random = () => 0.5
     give(54)
     give(54)
-    ok(p.tasted && !has(54) && p.links['Fede S'] === 1, 'marca única con inventario vacío')
+    ok(p.tasted && !has(54) && p.links['Sheppard'] === 1, 'marca única con inventario vacío')
     give(57)
     give(61)
     give(48)
-    ok(linked('Fede S') && linked('Bebida'), 'dos sinergias de la marca')
+    ok(linked('Sheppard') && linked('Bebida'), 'dos sinergias de la marca')
     checkpoint()
     resume()
     give(54)
-    ok(!linked('Fede S') && p.tasted && !has(57) && linked('Bebida'), 'pérdida recalculada')
+    ok(!linked('Sheppard') && p.tasted && !has(57) && linked('Bebida'), 'pérdida recalculada')
     Math.random = random
     fresh(57)
     draft('gift')

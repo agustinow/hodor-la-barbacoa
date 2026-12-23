@@ -12,7 +12,7 @@ function keyAngle() {
 }
 
 // Dos flechas nunca se aprietan ni se sueltan en el mismo cuadro. Facu patea al soltar, así que
-// la diagonal dura un instante más. Fede C dispara al apretar, así que con carga espera la segunda.
+// la diagonal dura un instante más. Fede dispara al apretar, así que con carga espera la segunda.
 const releaseGrace = 0.15
 const pressGrace = 0.07
 const isDiagonal = a => Math.abs(Math.sin(2 * a)) > 0.5
@@ -24,7 +24,7 @@ function steadyKeys(a, dt) {
       p.diagonal = null
     return p.diagonal?.a ?? a
   }
-  if (hero !== HERO.fedeC) return a
+  if (hero !== HERO.fede) return a
   const waiting = p.pendingAim
   p.pendingAim = null
   if (a == null) return waiting
@@ -35,7 +35,7 @@ function steadyKeys(a, dt) {
 // Con las flechas, el proyectil hereda parte de la marcha, como en The Binding of Isaac.
 // El mouse y el táctil van a donde apuntaste. La foto, el grito y los cables no se desvían.
 const carriedSpeed = 0.55
-const steadyAim = [HERO.fedeC, HERO.fahrmut, HERO.andy]
+const steadyAim = [HERO.fede, HERO.fahrmut, HERO.andy]
 function shotDrift(a, keyed) {
   if (!keyed || steadyAim.includes(hero)) return 0
   const across = (p.vy || 0) * Math.cos(a) - (p.vx || 0) * Math.sin(a)

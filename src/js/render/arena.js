@@ -188,7 +188,7 @@ function drawWorld() {
   if (!home) exits()
   drawCoins()
   drawPlayerFront(foot, height)
-  if (hero === HERO.fedeC) drawCamera(foot, height)
+  if (hero === HERO.fede) drawCamera(foot, height)
   shots.forEach(friendlyShot)
   for (const q of fx)
     if (q.u !== undefined) {
@@ -323,7 +323,7 @@ function drawPlayerFront(foot, height) {
   if (p.sight != null && !p.round) {
     const a = p.sight + (hero === HERO.facu ? 0 : p.drift || 0),
       // Desplazar la mira con la mano en el eje perpendicular al disparo.
-      aimed = [HERO.mautone, HERO.fedeS, HERO.belen, HERO.colo, HERO.odella].includes(hero),
+      aimed = [HERO.mautone, HERO.sheppard, HERO.belen, HERO.colo, HERO.odella].includes(hero),
       tip = aimed ? releasePoint(hero, a) : p,
       side = (tip.y - p.y) * Math.cos(a) - (tip.x - p.x) * Math.sin(a),
       x = p.x + Math.cos(a) * 45 - Math.sin(a) * side,
@@ -337,7 +337,7 @@ function drawPlayerFront(foot, height) {
   if (p.rollResult) drawRoll(foot, height)
   if (p.cast > 0) drawSixSeven(foot, height)
   else if (p.hand) drawFinger(foot, height, p.hand)
-  if (hero === HERO.fedeC && p.snapshot && Math.sin(p.snapshot.a) < -0.7)
+  if (hero === HERO.fede && p.snapshot && Math.sin(p.snapshot.a) < -0.7)
     glow(p.x, foot - height, (14 * p.snapshot.life) / exposureTime, '#c2fbffdd')
   if (p.yarn > 0) {
     ringAt(p.x, p.y, 31, '#7beddd55', 1)

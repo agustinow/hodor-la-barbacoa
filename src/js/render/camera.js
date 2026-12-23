@@ -1,4 +1,4 @@
-// La cámara de Fede C: encuadre al apuntar, brillo de la carga y el destello de cada foto.
+// La cámara de Fede: encuadre al apuntar, brillo de la carga y el destello de cada foto.
 function lensPoint(a, foot, height) {
   return { x: p.x + 11 * Math.cos(a), y: foot - height * 0.6 + 7 * Math.sin(a) }
 }
@@ -7,7 +7,7 @@ function drawCamera(foot, height) {
   const shot = p.snapshot,
     a = shot?.a ?? p.sight ?? (p.face < 0 ? pi : 0),
     tip = lensPoint(a, foot, height)
-  if (p.sight != null) frameCorners(photoFrame(p.sight, linked('Fede C') && p.aimTime >= 1))
+  if (p.sight != null) frameCorners(photoFrame(p.sight, linked('Fede') && p.aimTime >= 1))
   if (p.lens > 0.04) chargeGlow(tip, height, foot)
   if (shot) photoFlash(shot, tip)
 }

@@ -15,7 +15,7 @@ function dummy(x, y = 180) {
 }
 const nearValue = (a, b) => Math.abs(a - b) < 1e-7
 
-for (const id of [HERO.odella, HERO.mautone, HERO.fedeS, HERO.colo, HERO.belen]) {
+for (const id of [HERO.odella, HERO.mautone, HERO.sheppard, HERO.colo, HERO.belen]) {
   prepare(id)
   for (const a of [0, pi / 2, pi, -pi / 2]) {
     fire(a)
@@ -35,7 +35,7 @@ for (const id of [HERO.odella, HERO.mautone, HERO.fedeS, HERO.colo, HERO.belen])
   check(shots.at(-1).x === p.x, 'blanco a quemarropa')
 }
 
-prepare(HERO.fedeS)
+prepare(HERO.sheppard)
 special()
 check(p.power === 100, 'con vida completa se conserva la carga')
 p.hp = 1
@@ -45,12 +45,40 @@ p.power = 100
 special()
 check(p.hp === p.max, 'sin superar el máximo')
 const cardDelay = shotDelay()
+{
+  // Nueve cartas al azar, nunca dos iguales seguidas. El as dorado queda para los críticos.
+  const dealt = []
+  for (let i = 0; i < 200; i++) {
+    fire(0)
+    const b = shots.pop()
+    check(b.card === goldenAce ? b.crit : !b.crit && b.card !== dealt.at(-1), 'carta ' + b.card)
+    dealt.push(b.card)
+    friendlyShot(b)
+  }
+  check(new Set(dealt).size === goldenAce, 'todas las cartas')
+  p.dice = 1
+  fire(0)
+  while (!shots.at(-1).crit) fire(0)
+  check(shots.at(-1).card === goldenAce, 'as dorado')
+  shots = []
+  p.dice = -1
+}
 prepare(HERO.belen)
 check(shotDelay() > cardDelay, 'ovillos más lentos que cartas')
 special()
 check(p.yarn === 6 && intercepted({ ...yarnBall(1), size: 3 }), 'Crochet sigue bloqueando balas')
 
 prepare(HERO.mautone)
+// La bala se ve salir de la boca de la M4 en las ocho direcciones y baja sola a la línea de tiro.
+for (let i = 0; i < 8; i++) {
+  const a = (i * pi) / 4
+  fire(a)
+  const b = shots.pop(),
+    tip = rifleMuzzle(a)
+  check(Math.abs(b.x + b.rise.x - tip.x) + Math.abs(b.y + b.rise.y - tip.y) < 1e-6, 'boca de la M4 ' + i)
+  check(Math.abs(b.rise.x) < 8 && Math.abs(b.rise.y) < 26, 'M4 lejos de la línea de tiro ' + i)
+}
+Object.assign(p, { shots: 0, focused: 0 })
 const targets = [dummy(250), dummy(300), dummy(350)]
 fire(0)
 const plastic = shots[0]
@@ -69,6 +97,48 @@ check(
 tickPlayer(5)
 fire(0)
 check(!shots.at(-1).live, 'fin de munición real')
+
+// La ronda reparte: una por rival y las que sobran dan otra vuelta. Nunca dos en el mismo punto.
+for (const [rivalsHere, shares] of [
+  [1, [6]],
+  [2, [3, 3]],
+  [4, [2, 2, 1, 1]],
+  [6, [1, 1, 1, 1, 1, 1]],
+  [8, [1, 1, 1, 1, 1, 1, 0, 0]],
+]) {
+  prepare(HERO.odella)
+  const crowd = Array.from({ length: rivalsHere }, (_, i) => dummy(230 + (i % 4) * 95, i < 4 ? 110 : 290)),
+    thrown = new Set()
+  walls = [{ x: 205, y: 90, w: 6, h: 60 }]
+  special()
+  for (let i = 0; i < 100; i++) {
+    for (const b of shots) thrown.add(b.landing)
+    player(0.01)
+  }
+  const got = crowd.map(e => [...thrown].filter(q => dist(q, e) <= 18.001).length)
+  check(got.toSorted((a, b) => b - a).join() === shares.join(), 'reparto entre ' + rivalsHere + ': ' + got)
+  const spots = [...thrown]
+  check(
+    spots.every(
+      (q, i) =>
+        !blocked(q, crowd.toSorted((a, b) => dist(a, q) - dist(b, q))[0]) &&
+        spots.every((o, j) => i === j || dist(q, o) > 1),
+    ),
+    'caídas corridas',
+  )
+}
+walls = []
+
+// El básico tira una botella al azar, distinta de la anterior.
+prepare(HERO.odella)
+{
+  const poured = Array.from({ length: 120 }, () => {
+    fire(0)
+    friendlyShot(shots.at(-1))
+    return shots.pop().drink
+  })
+  check(new Set(poured).size === 6 && poured.every((n, i) => n !== poured[i - 1]), 'botellas al azar')
+}
 
 prepare(HERO.colo)
 p.quest = 2
@@ -107,18 +177,23 @@ for (const hz of [30, 60, 120]) {
   const target = dummy(315),
     bottles = new Set()
   special()
-  const neighbor = dummy(315, 220),
-    outside = dummy(315, 250)
-  // Solo un objetivo al empezar. Verificar la primera caída antes de la segunda.
+  const neighbor = dummy(315, 212),
+    outside = dummy(315, 260)
+  for (const e of [neighbor, outside]) served.set(e, 99)
+  // Un solo blanco. Verificar la primera caída antes de la segunda.
   for (let i = 0; i < hz * 1.6; i++) {
     for (const b of shots) if (b.landing) bottles.add(b)
     player(1 / hz)
     moveShots(1 / hz)
     if (i < 0.26 * hz) check(target.hp === 1000, 'sin daño en vuelo')
     if (i === Math.floor(0.42 * hz))
-      check(target.hp === 992 && neighbor.hp === 992 && outside.hp === 1000, 'radio al caer')
+      check(
+        nearValue(target.hp, 989.3) && nearValue(neighbor.hp, 989.3) && outside.hp === 1000,
+        'radio al caer',
+      )
   }
-  check(bottles.size === 8 && !p.round && !shots.length && !p.shots, 'ocho lanzamientos separados del básico')
+  check(bottles.size === 6 && !p.round && !shots.length && !p.shots, 'seis lanzamientos separados del básico')
+  check(new Set([...bottles].map(b => b.drink)).size === 6, 'una botella de cada una')
   for (const id of [HERO.fahrmut, HERO.andy]) {
     const shout = id === HERO.fahrmut
     for (const boosted of [false, true]) {
@@ -154,11 +229,11 @@ for (let k = 0; k < 90; k++) {
   moveShots(1 / 60)
   for (const b of shots) lastRound.add(b)
 }
-check(lastRound.size === 8 && !shots.length, 'termina la animación de la ronda aun si se despeja la sala')
+check(lastRound.size === 6 && !shots.length, 'termina la animación de la ronda aun si se despeja la sala')
 enter(0)
 check(!p.round && !p.throwPose && !shots.length, 'sin botellas en la sala siguiente')
 
-for (const id of [HERO.andy, HERO.fahrmut, HERO.fedeS, HERO.mautone, HERO.belen, HERO.odella, HERO.colo]) {
+for (const id of [HERO.andy, HERO.fahrmut, HERO.sheppard, HERO.mautone, HERO.belen, HERO.odella, HERO.colo]) {
   for (const mode of ['mouse', 'touch', 'keys']) {
     prepare(id)
     if (mode === 'mouse') {
@@ -244,7 +319,7 @@ releaseInput()
     hit(dummy(300), 10)
     return p.power
   }
-  check(charge(HERO.fedeS) * 2 === charge(HERO.fedeC), 'la curación tarda el doble')
+  check(charge(HERO.sheppard) * 2 === charge(HERO.fede), 'la curación tarda el doble')
   check(
     charge(HERO.belen) > charge(HERO.odella) && charge(HERO.odella) > charge(HERO.colo),
     'los más débiles cargan antes',

@@ -1,0 +1,26 @@
+Grabaciones de los ataques. Todas son CC0 1.0 (dominio público). No exigen crédito, pero lo merecen.
+https://creativecommons.org/publicdomain/zero/1.0/
+
+BigSoundBank, Joseph Sardin (https://bigsoundbank.com)
+  Hodor     Finger clashes            s0483
+  Odella    Bottle clink              s0487
+  Mautone   Airsoft shooting          s0482
+            Rifle shot 1 y 2          s2853, s2854
+  Fede      SLR camera in burst 3     s2392
+            Triggering camera         s0307 (DenisChardonnet)
+  Andy      Whip crack 1 a 3          s2949, s2950, s2951
+            Complete whip 2           s2962
+  Facu      Ball kicked               s1044
+
+Freesound, metrostock99
+  Fahrmut   HAH SHARP 1               https://freesound.org/s/345078/
+            HEY VERY LOW 4            https://freesound.org/s/345083/
+
+OpenGameArt
+  Sheppard y Colo  Casino Audio, Kenney            https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips
+  Odella           75 CC0 breaking, rubberduck     https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx
+  Odella y Andy    Swish, qubodup                  https://opengameart.org/content/swish-bamboo-stick-weapon-swhoshes
+  Belén y Hodor    RPG Sound Pack, artisticdude    https://opengameart.org/content/rpg-sound-pack
+  Fede             Camera, themightyglider         https://opengameart.org/content/camera
+
+Los cortes se arman con tools/sfx/ataques.py.

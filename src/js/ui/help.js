@@ -10,11 +10,12 @@ function help() {
     ['Interactuar', 'E', 'Hablá o comprá.'],
     ['Acariciar', 'C', 'También podés tocar al gato.'],
     ['Objetos', 'R / X', 'Activar / consumir.'],
+    ['Reiniciar', 'R sostenida', 'Empezá otra partida.'],
     ['Pausa y mapa', 'P / Esc', 'Consultá las rutas y el equipo.'],
   ]
   guides.forEach(([n, k, d], i) => {
-    let y = 99 + i * 31
-    line(26, y + 16, 351, y + 16, edge, 0.6)
+    let y = 98 + i * 28
+    line(26, y + 14, 351, y + 14, edge, 0.6)
     head(n, 26, y, 12)
     label(k, 130, y, 11, gold)
     label(d, 212, y, 10, dim, 'left', 140)

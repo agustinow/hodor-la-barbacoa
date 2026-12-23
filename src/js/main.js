@@ -31,6 +31,7 @@ function frame(now) {
   t += dt
   ttl -= dt
   wait -= dt
+  holdRestart(dt)
   music()
   animate(dt)
   try {

@@ -123,7 +123,7 @@ returnKick(kick)
 moveShots(0.006)
 check(near(Math.atan2(kick.vy, kick.vx), angle(kick, p)), 'pelota de vuelta al jugador')
 
-for (const id of [HERO.fedeC, HERO.fahrmut, HERO.andy]) {
+for (const id of [HERO.fede, HERO.fahrmut, HERO.andy]) {
   setup(id)
   give(ITEM.linterna)
   held = true
@@ -238,22 +238,22 @@ for (const main of [true, false]) {
   run(0.02, { arrowleft: true })
   check(near(p.kickAim, pi), 'girar para el otro lado es inmediato')
 
-  setup(HERO.fedeC)
+  setup(HERO.fede)
   p.lens = 1
   run(0.04, one)
   check(!p.snapshot && p.lens === 1, 'con carga espera la segunda flecha')
   run(0.02, both)
-  check(near(p.snapshot.a, -pi / 4) && !p.lens, 'Fede C saca la foto en diagonal')
-  setup(HERO.fedeC)
+  check(near(p.snapshot.a, -pi / 4) && !p.lens, 'Fede saca la foto en diagonal')
+  setup(HERO.fede)
   p.lens = 1
   run(0.03, one)
   run(0.01, {})
   check(near(p.snapshot?.a, 0), 'un toque corto también saca la foto')
-  setup(HERO.fedeC)
+  setup(HERO.fede)
   p.lens = 1
   run(0.09, one)
   check(near(p.snapshot?.a, 0), 'con una sola flecha sale derecho')
-  setup(HERO.fedeC)
+  setup(HERO.fede)
   run(0.01, one)
   check(near(p.snapshot?.a, 0), 'sin carga dispara enseguida')
   keys = {}

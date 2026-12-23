@@ -96,7 +96,7 @@ const lines = {
       'Odella  ·  Ta, caminá dos metros atrás mío.',
     ],
   ],
-  'Fede S': [
+  Sheppard: [
     ['Bo, ¿pa qué te muteás si después puteás por escrito?'],
     ['Hodor, hay 14 canales. ¿Por qué hablás en «reglas»?'],
     ['Te di admin. Desbaneate solo que me voy a dormir.'],
@@ -129,7 +129,7 @@ const lines = {
     ['¡Qué mierda pusiste en la apelación, Hodor!'],
     ['¡Me cago en el eco! Me puteé dos veces.'],
     ['¡La puta que lo parió, era una sala tranquila!'],
-    ['¡Fede S, poné Umamusume! ¡Me tenés mirando tu escritorio!'],
+    ['¡Sheppard, poné Umamusume! ¡Me tenés mirando tu escritorio!'],
   ],
   Guille: [
     ['Lo más importante es seguir tus sueños amigo'],
@@ -163,7 +163,7 @@ const lines = {
     ['¿Una rapidita de Arc?', 'La última duró hasta que abrió la panadería.'],
     ['Bo, ¿sale Arc o vas a apelar toda la noche?', 'Por cinco monedas te hago de testigo.'],
   ],
-  'Fede C': [
+  Fede: [
     ['Bo, con el gran angular entramos todos. Hasta los baneados.'],
     ['Guille, ¿cuánto sale un 50 mm usado allá en Japón?'],
     ['Compré un lente macro. Ahora se ve tu aporte al equipo.'],
@@ -174,7 +174,7 @@ const lines = {
     ['A Julio César le saqué una en RAW. Pesa más que el gato.'],
   ],
 }
-const pals = ['Odella', 'Fede S', 'Colo', 'Fahrmut', 'Guille']
+const pals = ['Odella', 'Sheppard', 'Colo', 'Fahrmut', 'Guille']
 const greetings = [
   '¿Me pasás el joystick? Prometo no escribir en el chat.',
   'Si salís conmigo, a la vuelta metemos hamburguesa. ¿Dale?',

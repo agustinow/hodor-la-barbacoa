@@ -4,7 +4,7 @@ const weaponDelay = {
   [HERO.fahrmut]: 0.3,
   [HERO.andy]: 0.32,
   [HERO.belen]: 0.32,
-  [HERO.fedeC]: 0.38,
+  [HERO.fede]: 0.38,
 }
 
 // Acercar la salida al sprite sin saltar una pared ni un blanco a quemarropa.
@@ -16,19 +16,27 @@ function releaseAt(b, tip) {
   b.y = tip.y
 }
 
-// Posición de la boca de la M4 o de la mano que suelta el objeto.
+// Línea de tiro de la M4 o mano que suelta el objeto.
 function releasePoint(id, a) {
   const h = playerHeight(),
     scale = h / 43,
     dx = Math.cos(a),
     dy = Math.sin(a),
     rifle = id === HERO.mautone,
-    reach = rifle ? 21 : id === HERO.belen ? 11 : 12,
-    side = dy < -0.7 ? 7 : 5
+    reach = rifle ? 17 : id === HERO.belen ? 11 : 12,
+    side = rifle ? (dy < 0 ? 3.3 : 0) : dy < -0.7 ? 7 : 5
   return {
     x: p.x + scale * (reach * dx - side * dy),
     y: footY() + scale * (-21 + dy * (dy < 0 ? reach : reach * 0.88)),
   }
+}
+
+// Boca del arma dibujada, según la vista del sprite.
+function rifleMuzzle(a) {
+  const dir = compass(a),
+    [x, y] = rifleTips[viewRow[dir]],
+    h = playerHeight()
+  return { x: p.x + (dir >= 3 && dir <= 5 ? -x : x) * h, y: footY() - y * h }
 }
 
 function throwFrom(a, duration) {
@@ -36,6 +44,7 @@ function throwFrom(a, duration) {
   return releasePoint(hero, a)
 }
 
+const goldenAce = 9
 function armAttack(b, a, wide) {
   b.weapon = heroes[hero].key
   b.age = 0
@@ -55,10 +64,24 @@ function armAttack(b, a, wide) {
     return
   }
   releaseAt(b, throwFrom(a, Math.min(0.21, shotDelay())))
-  if (hero === HERO.mautone && p.special > 0) {
-    b.live = true
-    b.through = Infinity
-    b.d *= 1.5
+  if (hero === HERO.mautone) {
+    // Solo visual: sale de la boca y baja hasta la línea de tiro.
+    const tip = rifleMuzzle(a)
+    b.rise = { x: tip.x - b.x, y: tip.y - b.y }
+    if (p.special > 0) {
+      b.live = true
+      b.through = Infinity
+      b.d *= 1.5
+    }
+  }
+  if (hero === HERO.odella) {
+    const last = p.drink
+    b.drink = p.drink = pick([...drinks.keys()].filter(i => i !== last))
+  }
+  if (hero === HERO.sheppard) {
+    // El as dorado sale con los críticos. Las demás, al azar y sin repetir la anterior.
+    const last = p.card
+    b.card = p.card = b.crit ? goldenAce : pick([...Array(goldenAce).keys()].filter(i => i !== last))
   }
   if (hero === HERO.colo && (p.special > 0 || p.shots % 4 === 0))
     enchantDie(b, p.special > 0 ? 20 : 1 + Math.floor(Math.random() * 20))
@@ -148,31 +171,68 @@ function advanceSwing(b, dt) {
 }
 
 const bottleRadius = 54
+// Jäger, Fernet, Buchanan's, Captain Morgan, Aperol y Amarula. El color es el de lo que salpica.
+const drinks = ['#5fc46c', '#b98a4a', '#cfe36c', '#ffb53c', '#ff6030', '#e6c29c']
+// Cuántas botellas de la ronda actual recibió cada rival.
+const served = new Map()
+
+function startBarrage() {
+  served.clear()
+  const order = drinks.map((_, i) => ({ i, luck: Math.random() })).sort((u, v) => u.luck - v.luck)
+  p.round = { order: order.map(q => q.i), next: 0 }
+  throwBarrage(0)
+}
+
+// Una por rival, del más cercano al más lejano. Si sobran, otra vuelta.
+function nextServed() {
+  return (r.mobs || [])
+    .filter(e => e.hp > 0)
+    .sort((u, v) => (served.get(u) || 0) - (served.get(v) || 0) || dist(p, u) - dist(p, v))[0]
+}
+
+// Cada botella cae un poco corrida, para que varias sobre el mismo rival no se encimen.
+function landingNear(e, n) {
+  for (let i = 0; i < 8; i++) {
+    const a = 2.4 * n + 0.8 * i + 0.6 * Math.random(),
+      far = 9 + 9 * Math.random(),
+      spot = { x: clamp(e.x + far * Math.cos(a), 36, 604), y: clamp(e.y + far * Math.sin(a), 70, 318) }
+    if (!blocked(spot, e)) return spot
+  }
+  return { x: e.x, y: e.y }
+}
+
 function throwBarrage(dt) {
   const round = p.round
   round.next -= dt
-  while (round.next <= 1e-9 && round.left) {
-    const targets = (r.mobs || []).filter(e => e.hp > 0 && !blocked(p, e)),
-      index = 8 - round.left,
-      target = targets.length ? targets[index % targets.length] : null,
-      a = target ? angle(p, target) : (p.sight ?? frontAngle()),
+  while (round.next <= 1e-9 && round.order.length) {
+    const left = round.order.length,
+      drink = round.order.shift(),
+      target = nextServed()
+    let spot
+    if (target) {
+      const n = served.get(target) || 0
+      served.set(target, n + 1)
+      spot = landingNear(target, n)
+    } else {
+      const a = (p.sight ?? frontAngle()) + (left - 3.5) * 0.17,
+        range = frameReach({ x: p.x, y: p.y, range: 156 }, a)
+      spot = { x: p.x + Math.cos(a) * range, y: p.y + Math.sin(a) * range }
+    }
+    const a = angle(p, spot),
+      range = dist(p, spot),
       from = throwFrom(a, 0.12),
-      range = target ? dist(p, target) : frameReach({ x: p.x, y: p.y, range: 156 }, a),
-      b = bullet(shots, from, a, 0, 8, gold)
-    b.weapon = 'odella'
-    b.age = 0
+      b = bullet(shots, from, a, 0, 10.7, drinks[drink])
+    Object.assign(b, { weapon: 'odella', age: 0, drink })
     b.landing = {
       from,
-      x: p.x + Math.cos(a) * range,
-      y: p.y + Math.sin(a) * range,
+      ...spot,
       time: 0.31 + Math.min(0.2, range / 1500),
       height: 29 + Math.min(23, range * 0.11),
     }
-    round.left--
     round.next += 0.12
-    tone(400 + index * 55, 0.08, 'triangle', 0.032, 200)
+    if (!sfx('bottle', p, 1.15 - left * 0.04)) tone(785 - left * 55, 0.08, 'triangle', 0.032, 200)
   }
-  if (!round.left) p.round = null
+  if (!round.order.length) p.round = null
 }
 
 function flyBottle(b, dt) {
@@ -183,7 +243,7 @@ function flyBottle(b, dt) {
   b.y = q.from.y + (q.y - q.from.y) * u
   b.altitude = 4 * q.height * u * (1 - u)
   if (u < 1) return shots.push(b)
-  if (!r.clear) itemArea(b, bottleRadius, b.d, gold)
-  pop(b.x, b.y, bottleRadius, '#ffc053', 0.24)
-  tone(235, 0.09, 'triangle', 0.037, 67)
+  if (!r.clear) itemArea(b, bottleRadius, b.d, b.c)
+  pop(b.x, b.y, bottleRadius, b.c, 0.24)
+  if (!sfx('smash', b)) tone(235, 0.09, 'triangle', 0.037, 67)
 }

@@ -41,6 +41,13 @@ La v36 es la referencia para comparar los próximos ataques, los objetos y las p
 - [x] **Escudo visible.** Burbuja por cada golpe que podés bloquear, que se rompe al usarla.
 - [x] **Diagonales con teclado.** Facu conserva la diagonal 0,15 s al soltar y Fede C, con carga, espera 0,07 s la segunda flecha.
 - [x] **Guille redibujado.** Nuevo sprite en `amigos.png`, a partir de su foto.
+- [x] **M4 de Mautone redibujada.** Hoja propia con el arma en las dos manos, cinco vistas y seis pasos (`m4.png`). El tiro sale de la boca. Las bolitas largan gas. El fogonazo y la vaina son de Munición real. El daño y la cadencia no cambian.
+- [x] **Sonido propio por ataque.** Grabaciones reales CC0, con varias tomas por personaje (`assets/sfx`, créditos incluidos). Reemplazan la primera versión sintetizada. La banda clásica conserva los tonos de antes.
+- [x] **Nombres.** Fede S pasa a llamarse **Sheppard** y Fede C, **Fede**. Más abajo este plan conserva los nombres viejos. Las partidas guardadas se convierten solas.
+- [x] **Cartas de Sheppard.** Nueve cartas al azar, sin repetir la anterior, y un as dorado para los críticos (`cartas.png`).
+- [x] **Botellas de Odella.** Seis botellas dibujadas a partir de fotos (`botellas.png`), una al azar por ataque. La especial pasa a llamarse Ronda de la casa y tira seis, una de cada una: una por rival y las que sobran dan otra vuelta. Caen corridas entre 9 y 18. Cada una hace 10,7 en vez de 8, para que la ronda entera siga valiendo 64.
+- [x] **Reinicio rápido.** Sostener R 1,1 s empieza otra partida con el mismo personaje y dificultad, o con las mismas opciones de Inicio Rápido. Un toque sigue usando el objeto. También funciona al morir.
+- [ ] **Enzo.** Personaje nuevo con guitarra: notas, acordes al mantener y escalas con el botón de poder, que no usa energía. Hay bocetos del sprite, todavía sin código.
 - [ ] **Final secreto.** El Cuadro Misterioso abre una pantalla antes del final. Falta definir qué pasa ahí.
 - [x] **Escenarios.** Patio, Fortín, Depósito y El Ciber de Hodor, con selector de ambiente en Inicio Rápido. Las Caras queda conectada al segundo jefe. Los fondos tienen la misma resolución que los originales.
 - [x] **Trazado al azar.** Ocho salas por piso con una forma distinta en cada uno, en `src/js/game/layout.js`. El mapa se descubre al avanzar y Ubicación en vivo lo revela.

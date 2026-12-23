@@ -12,10 +12,10 @@ for (const q of residents()) {
   check(!casa.route.length && closeEnough(q) && (q.cat ? q.love > 0 : casa.talk === q), 'ruta a ' + q.name)
   casa.talk = null
 }
-greet(casa.people[HERO.fedeC])
+greet(casa.people[HERO.fede])
 for (let j = 0; j < 3000 && casa.route.length; j++) updateHome(0.01)
 swapHome()
-check(hero === HERO.fedeC, 'elegir a Fede C')
+check(hero === HERO.fede, 'elegir a Fede')
 
 for (const id of [HERO.andy, HERO.belen]) {
   hero = 0

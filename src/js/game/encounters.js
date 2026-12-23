@@ -8,16 +8,18 @@ function speaker() {
   if (r.kind === 'friend') {
     const host = r.guest || 'Mautone'
     if (host !== me) return host
-    return hero === HERO.mautone ? 'Fede C' : 'Mautone'
+    return hero === HERO.mautone ? 'Fede' : 'Mautone'
   }
   if (r.kind === 'shop') return hero === HERO.facu ? 'Autoservicio' : 'Facu'
   return null
 }
 
+// Con qué nombre quedó guardado el historial de charlas antes de los cambios.
+const storedName = { Sheppard: 'Fede', Fede: 'Fede C' }
 function rollLine(name) {
   const history = (db.dialogues ??= {})
   const pool = lines[name]
-  const record = (history[name === 'Fede S' ? 'Fede' : name] ??= { left: [], last: -1 })
+  const record = (history[storedName[name] ?? name] ??= { left: [], last: -1 })
   if (!record.left.length || record.size !== pool.length) {
     record.size = pool.length
     record.left = pool.map((_, i) => i)

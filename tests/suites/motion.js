@@ -81,6 +81,7 @@
       ...stepBounds.flatMap((rows, id) =>
         rows.flatMap((frames, row) => frames.map((_, j) => stepSprite(id, row, j))),
       ),
+      ...rifleBounds.flatMap((frames, row) => frames.map((_, j) => rifleSprite(row, j))),
       ...restBounds.map(bounds => ({ art: standingArt, bounds })),
       ...[0, 0.5, 1].map(kickSprite),
     ]
@@ -146,7 +147,7 @@
   run.z = 4
   floor()
   verify('home', 'Guille', party, 443.5)
-  verify('friend', 'Fede C', standingArt, restBounds[HERO.fedeC][0])
+  verify('friend', 'Fede', standingArt, restBounds[HERO.fede][0])
   if (heroBySprite[guestGuille] != null || heroBySprite[vendorFacu] != null) throw Error('IDs de invitados')
   for (let i = 0; i < heroes.length; i++)
     if (heroBySprite[heroSprite(i)] !== i) throw Error('ID de personaje ' + i)

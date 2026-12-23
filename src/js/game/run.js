@@ -10,6 +10,13 @@ function start() {
   beginRun(0)
 }
 
+// Otra partida con el mismo personaje, dificultad y opciones de Inicio Rápido.
+function restartRun() {
+  hero = p.hero
+  hard = run.hard
+  beginRun(...(run.setup || [0]))
+}
+
 function beginRun(z, forcedAlt, direct = false, variant = null, gear = []) {
   let hp = heroes[hero].lives
   p = {
@@ -34,6 +41,7 @@ function beginRun(z, forcedAlt, direct = false, variant = null, gear = []) {
     revives: 0,
   }
   run = { lootVersion: 2, p, z, hard, time: 0, score: 0, floorHit: false }
+  run.setup = [z, forcedAlt, direct, variant, gear]
   // Equipar antes de entrar para aplicar también los efectos de inicio de sala.
   for (const id of gear) if (id !== ITEM.espermatrago) equip(id)
   let gambleResult
@@ -58,7 +66,7 @@ function floor(forcedAlt, direct = false, variant = null) {
       room.mirror = Math.random() < 0.5
     } else if (room.kind === 'boss') room.layout = 1
   const friend = rooms.find(q => q.kind === 'friend')
-  friend.guest = run.z % 2 === 0 ? 'Fede C' : 'Mautone'
+  friend.guest = run.z % 2 === 0 ? 'Fede' : 'Mautone'
   friend.d20 = Math.random() < 0.2
   run.alt = !!zones[run.z].alt && (forcedAlt ?? Math.random() < 0.5)
   run.variant = !!variants[run.z] && (variant ?? Math.random() < 0.5)
@@ -89,6 +97,19 @@ function renewShield() {
   return true
 }
 
+// Fede S pasó a llamarse Sheppard y Fede C quedó como Fede.
+function renameFedes() {
+  const renamed = { 'Fede S': 'Sheppard', 'Fede C': 'Fede' }
+  for (const room of run.rooms) if (room.guest in renamed) room.guest = renamed[room.guest]
+  const { links, lastLost } = run.p
+  if (lastLost in renamed) run.p.lastLost = renamed[lastLost]
+  for (const old in renamed)
+    if (links && old in links) {
+      links[renamed[old]] = links[old]
+      delete links[old]
+    }
+}
+
 function resume() {
   if (db.save?.lootVersion !== 2) {
     db.save = null
@@ -107,6 +128,7 @@ function resume() {
     room.exitDelay = room.rewardDelay
     delete room.rewardDelay
   }
+  renameFedes()
   p = run.p
   p.armorPen ??= 0
   if (renewShield()) refreshLinks()
@@ -249,7 +271,7 @@ function clearRoom() {
   r.exitDelay = 1
   r.traps = []
   bad = []
-  // La ronda de Jäger termina de caer aunque ya no queden blancos.
+  // La ronda de Odella termina de caer aunque ya no queden blancos.
   shots = shots.filter(b => b.landing)
   run.score += 100
   p.money += has(ITEM.emulador) * 2

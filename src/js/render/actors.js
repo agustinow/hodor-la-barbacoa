@@ -49,6 +49,13 @@ function stepSprite(id, row, j) {
   }
 }
 
+const tallestRifle = rifleBounds.map(row => Math.max(...row.map(q => q[3])))
+const rifleSprite = (row, j) => ({
+  art: rifleArt,
+  bounds: rifleBounds[row][j],
+  height: 0.4 + (0.6 * rifleBounds[row][j][3]) / tallestRifle[row],
+})
+
 const stepIndex = cycle => Math.floor(cycle * 6) % 6
 
 function kickSprite(swing) {
@@ -288,9 +295,10 @@ function stridePose(id, x, y, h, f, q, ghost, controlled) {
     // Hacia arriba y abajo usa el paso con la pierna levantada.
     const upright = { 0: 5, 4: 2 }[row]
     sprite = upright ? stepSprite(id, row, upright) : kickSprite(motion.swing)
-  } else if (amount > 0)
-    sprite = stepSprite(id, row, moving ? stepIndex(backwards ? 1 - cycle : cycle) : standFrame[row])
-  else if (motion) sprite = kickSprite(motion.swing)
+  } else if (amount > 0) {
+    const j = moving ? stepIndex(backwards ? 1 - cycle : cycle) : standFrame[row]
+    sprite = id === HERO.mautone && playing && anim.stance > 0 ? rifleSprite(row, j) : stepSprite(id, row, j)
+  } else if (motion) sprite = kickSprite(motion.swing)
   else sprite = { art: standingArt, bounds: restBounds[id] }
 
   function showBall() {
@@ -305,7 +313,7 @@ function stridePose(id, x, y, h, f, q, ghost, controlled) {
   else shadow(x, y, h * 0.19)
   if (ball && dir > 4) showBall()
   const camera =
-    playing && id === HERO.fedeC && !ghost && p.snapshot && row < 3
+    playing && id === HERO.fede && !ghost && p.snapshot && row < 3
       ? { camera: true, row, phase: p.snapshot.life / exposureTime }
       : null
   drawSprite(sprite, x, y, h, face, bodyPose(id, q, h, moving, controlled), camera || smoke)
@@ -380,7 +388,7 @@ function loveHearts(x, y) {
   }
 }
 
-// El cuerpo de la cámara y las manos ya están en la ilustración de Fede C.
+// El cuerpo de la cámara y las manos ya están en la ilustración de Fede.
 // Subir el conjunto hacia el visor y soltarlo con el cierre del obturador.
 function liftLens({ row, phase }, paint) {
   const x = [3, 10, 14][row],

@@ -2,7 +2,7 @@
 // Verificar los umbrales, la recogida y los puntos de reanudación.
 for (const nightmare of [false, true]) {
   hard = nightmare
-  hero = HERO.fedeC
+  hero = HERO.fede
   start()
   choices = [ITEM.cafe]
   choose(0)
