@@ -10,8 +10,8 @@ function drawWeaponShot(b) {
   }
   g.save()
   g.translate(b.x, b.y - (b.altitude || 0))
-  if (b.crit || b.boom || b.roll === 20 || b.c === gold) glow(0, 0, 13, '#ffd44caa')
-  const scale = clamp(b.size / 3, 1, 1.5)
+  if (b.crit || b.boom || (!b.roll && b.c === gold)) glow(0, 0, 13, '#ffd44caa')
+  const scale = clamp(b.size / 3, 1, b.roll ? 1.15 : 1.5)
   g.scale(scale, scale)
   switch (b.weapon) {
     case 'mautone':
@@ -67,31 +67,8 @@ function drawWeaponShot(b) {
       line(-3, -4, 1, 4, '#ddfff1', 0.9)
       break
     case 'colo':
-      g.rotate(turn)
-      poly(
-        [
-          [0, -6],
-          [5, -3],
-          [5, 3],
-          [0, 6],
-          [-5, 3],
-          [-5, -3],
-        ],
-        b.roll ? gold : '#fb6751',
-        ink,
-        1.2,
-      )
-      poly(
-        [
-          [0, -6],
-          [5, 3],
-          [-5, 3],
-        ],
-        b.roll ? '#ffaf2b' : '#b72848',
-        cream,
-        0.75,
-      )
-      line(0, 6, 0, 3, ink, 0.7)
+      if (b.roll) drawD20(b, a)
+      else drawD6(b, a)
       break
   }
   g.restore()
@@ -103,7 +80,7 @@ function drawRoll(foot, height) {
     offset = top < 78 || Math.sin(p.sight ?? p.throwPose?.a ?? 0) < -0.7,
     x = offset ? p.x + (p.x < 320 ? 60 : -60) : clamp(p.x, 56, 584),
     y = Math.max(78, top),
-    c = roll === 20 ? gold : ice
+    c = dieColor(roll)
   g.save()
   g.globalAlpha = Math.min(1, life / 0.14)
   plate(x - 37, y - 9, 74, 18, '#120d24f2', c, 3)
@@ -129,65 +106,19 @@ function waveFront(b, radius, half, color, thickness, center = b.swing.a) {
 }
 
 function drawSwing(b) {
+  if (b.weapon === 'andy') return drawChainSwing(b)
   const { u, radius, angle } = swingPose(b, b.age)
-  if (b.weapon === 'fahrmut') {
-    g.save()
-    g.globalAlpha = Math.min(1, (1 - u) / 0.22)
-    if (radius > 3) {
-      waveFront(b, radius, angle, '#168aacaa', 4.5)
-      waveFront(b, radius, angle, '#d5ffff', 1.6)
-      for (let j = 1; j <= 2; j++) {
-        const r = radius - j * 10
-        if (r > 3) waveFront(b, r, angle * (1 - j * 0.15), '#77ecffab', 1.4)
-      }
+  g.save()
+  g.globalAlpha = Math.min(1, (1 - u) / 0.22)
+  if (radius > 3) {
+    waveFront(b, radius, angle, '#168aacaa', 4.5)
+    waveFront(b, radius, angle, '#d5ffff', 1.6)
+    for (let j = 1; j <= 2; j++) {
+      const r = radius - j * 10
+      if (r > 3) waveFront(b, r, angle * (1 - j * 0.15), '#77ecffab', 1.4)
     }
-    g.restore()
-    return
   }
-  for (const side of [-1, 1]) {
-    const a = b.swing.a + side * angle,
-      length = frameReach({ x: b.x, y: b.y, range: radius }, a),
-      x = b.x + Math.cos(a) * length,
-      y = b.y + Math.sin(a) * length,
-      hx = p.x + side * 5 + 3 * Math.cos(a),
-      hy = footY() - playerHeight() * 0.46,
-      slack = (1 - radius / b.swing.range) * 9,
-      midX = (hx + x) / 2 + side * slack,
-      midY = (hy + y) / 2 + slack,
-      color = side < 0 ? ice : '#ff7575'
-    g.save()
-    if (u > 0.32 && u < 0.82) {
-      const trail = (swingPose(b, b.age - b.swing.duration * 0.17).angle - angle) / 2
-      waveFront(b, b.swing.range, trail, color + '99', 2.3, a + side * trail)
-    }
-    const wrist = p.x + side * playerHeight() * 0.085
-    line(wrist, hy - 4, hx, hy, ink, 3.8)
-    line(wrist, hy - 4, hx, hy, '#efac81', 2.4)
-    dot(hx, hy, 2, ink)
-    dot(hx, hy, 1.4, '#ffbf8b')
-    for (const [width, c] of [
-      [2.5, ink],
-      [0.9, color],
-    ]) {
-      g.beginPath()
-      g.moveTo(hx, hy)
-      g.quadraticCurveTo(midX, midY, x, y)
-      g.strokeStyle = c
-      g.lineWidth = width
-      g.stroke()
-    }
-    g.translate(x, y)
-    g.rotate(a + pi / 2 + side * (u - 0.5))
-    rect(-6, -4, 12, 7, ink)
-    rect(-6, 1, 3, 4, ink)
-    rect(3, 1, 3, 4, ink)
-    rect(-5, -3, 10, 5, '#414760')
-    rect(-4, -1, 3, 1, white)
-    rect(-3, -2, 1, 3, white)
-    dot(3, -1, 1.2, color)
-    dot(1, 0, 0.7, gold)
-    g.restore()
-  }
+  g.restore()
 }
 
 // En vista lateral el lanzamiento sale del brazo lejano. El brazo que se ve

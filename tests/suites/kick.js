@@ -61,7 +61,9 @@
   ok(loose, 'Queda en el piso')
   special()
   ok(shots.includes(loose), 'Enfriamiento')
-  for (let i = 0; i < 401; i++) player(0.01)
+  for (let i = 0; i < 780; i++) player(0.01)
+  ok(p.power < 100, 'Recarga de 8 s')
+  for (let i = 0; i < 21; i++) player(0.01)
   ok(shots.length === 1 && p.power === 100, 'No hay disparo automático')
   special()
   step(9)
@@ -145,7 +147,7 @@
   ok(!coloIdle.left, 'Interrumpir')
 }
 
-// Pedir la pelota que ya rebotó no duplica el daño, ni siquiera tras una pared.
+// Al llamarla, golpea una sola vez a cada rival del camino, también tras una pared, y no a los demás.
 for (const hz of [30, 60, 120]) {
   hero = HERO.facu
   start()
@@ -156,13 +158,19 @@ for (const hz of [30, 60, 120]) {
   r.pending = false
   Object.assign(p, { x: 160, y: 190 })
   fire(0, 1)
-  const b = shots[0]
+  const b = shots[0],
+    full = b.d
   moveShots(0.3)
   returnKick(b)
   special()
   walls = [{ x: 225, y: 100, w: 27, h: 160 }]
   spawn(FOE.diablito, 295, 190)
   const foe = r.mobs[0]
+  foe.hp = foe.max = 500
+  spawn(FOE.diablito, 295, 110)
+  spawn(FOE.jefe, 345, 190)
+  const [, aside, boss] = r.mobs
+  boss.hp = boss.max = 5000
   keys.s = true
   let steps = 0
   while (ballInPlay() && steps++ < hz) {
@@ -172,6 +180,10 @@ for (const hz of [30, 60, 120]) {
     moveShots(1 / hz)
   }
   check(!ballInPlay() && dist(b, receivingFoot()) < 6 && p.y > 210, 'recepción ' + hz)
-  check(foe.hp === foe.max && b.volley.remaining === 0, 'llamada sin impacto extra')
+  check(
+    Math.abs(500 - foe.hp - full) < 1e-6 && Math.abs(5000 - boss.hp - full) < 1e-6,
+    'un golpe entero a cada uno',
+  )
+  check(aside.hp === aside.max && b.volley.remaining === 0, 'solo a los del camino')
   releaseInput()
 }

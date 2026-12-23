@@ -18,6 +18,7 @@ const chiefs = [
   'assets/img/jefe9.webp',
   'assets/img/jefe10.webp',
 ].map((src, i) => (i === 0 || i === 5 ? texture(src) : lateTexture(src)))
+const joystickArt = texture('assets/img/joysticks.webp')
 const deskArt = lateTexture('assets/img/escritorio.webp')
 const party = texture('assets/img/amigos.webp')
 const specials = texture('assets/img/especiales.webp')
@@ -44,6 +45,7 @@ const variantArt = [
   'assets/img/ciber.webp',
 ].map(lateTexture)
 const doorArt = texture('assets/img/puertas.webp')
+const sideDoorArt = texture('assets/img/puertas-lado.webp')
 const newItemsArt = texture('assets/img/objetos38.webp')
 const photoArt = texture('assets/img/objetos42.webp')
 const crew = texture('assets/img/gatos.webp', 1 / 2)

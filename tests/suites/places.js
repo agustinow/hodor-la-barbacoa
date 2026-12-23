@@ -24,6 +24,7 @@ for (const variant of [false, true])
     update(0.01)
     draw()
     check(run.z === 1 && exitsOpen() && over(portal) >= 0, 'portal disponible sin arrastrar al jugador')
+    check(r.links.some(newFaces) && hint().includes('Las Caras'), 'aviso de la puerta nueva')
     walkTo(8)
     check(
       r.kind === 'faces' &&
@@ -37,6 +38,7 @@ for (const variant of [false, true])
     resume()
     check(run.variant === variant && r.kind === 'faces' && run.rooms.length === 9, 'reanudar sin duplicar')
     walkTo(3)
+    check(!r.links.some(newFaces), 'el aviso termina al visitarla')
     check(r.clear && !p.money && r.coins.length === 3, 'volver sin cobrar')
     p.x = boss.x
     p.y = boss.y

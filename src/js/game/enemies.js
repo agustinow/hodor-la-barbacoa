@@ -75,7 +75,8 @@ const armorPenetration = e => p.armorPen + (has(ITEM.chumbera) ? 0.75 * e.armor 
 
 function hit(e, d, dashKill = false) {
   if (e.hp <= 0 || e.gate > 0) return
-  if (hero !== HERO.facu) p.power = Math.min(100, p.power + d * (e.k === FOE.jefe ? 0.095 : 0.16))
+  if (hero !== HERO.facu)
+    p.power = Math.min(100, p.power + (d * (e.k === FOE.jefe ? 0.095 : 0.16)) / heroes[hero].cost)
   e.hp -= armorDamage(d, e.armor, armorPenetration(e))
   if (e.k === FOE.jefe && !e.awake && e.hp <= e.max / 2) enrage(e)
   e.flash = 0.085

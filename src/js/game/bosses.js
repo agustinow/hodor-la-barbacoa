@@ -68,7 +68,7 @@ function bossAttack(attack) {
     e.volley = 0.58
     e.volleyAngle = a + 0.24
   }
-  if (!run.alt) tone(120, 0.16, 'triangle', 0.05, 80)
+  if (!run.alt && !modernAudio()) tone(120, 0.16, 'triangle', 0.05, 80)
   bossPatterns[run.z][run.alt ? 'alt' : 'boss'](attack)
 }
 const volleySize = () => 6 + run.z + (hard ? 2 : 0)

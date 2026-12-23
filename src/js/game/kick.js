@@ -1,5 +1,5 @@
 // Trayectoria, regreso y recuperación de la pelota de Facu.
-const recallDelay = 4
+const recallDelay = 8
 const kickDuration = 1.4
 function prepareKick(a) {
   if (state !== 'play' || hero !== HERO.facu || memoOpen) return
@@ -94,6 +94,9 @@ function recallBall() {
     spin: b.x > p.x ? -1 : 1,
     time: 0,
   }
+  // Vuelve con toda la fuerza de la patada. A quien ya golpeó al volver no le pega de nuevo.
+  if (b.back) b.d *= 2
+  else b.touched.clear()
   b.loose = b.high = false
   b.back = true
   p.recall = recallDelay
@@ -104,8 +107,8 @@ function recallBall() {
   return true
 }
 
-// La llamada cruza obstáculos sin colisión ni daño. El punto de recepción
-// sigue al pie incluso al girar o hacer dash durante el vuelo.
+// La llamada cruza obstáculos y golpea una vez a cada rival del camino. El punto de
+// recepción sigue al pie incluso al girar o hacer dash durante el vuelo.
 function flyHome(b, dt) {
   const q = b.recall
   q.time += dt
@@ -120,9 +123,17 @@ function flyHome(b, dt) {
     x = q.x + (foot.x - q.x) * k,
     y = q.y + (foot.y - q.y) * k
   b.roll += (q.spin * Math.hypot(x - b.x, y - b.y)) / b.size
+  b.vx = (x - b.x) / dt
+  b.vy = (y - b.y) / dt
   b.x = x
   b.y = y
   b.altitude = (1 - u) * (q.start + 4 * q.arc * u)
+  for (const e of [...(r.mobs || [])]) {
+    if (e.hp <= 0 || b.touched.has(e) || dist(b, e) >= b.size + e.size) continue
+    b.touched.add(e)
+    resolveImpact(b, e)
+    pop(e.x, e.y, 24, gold, 0.25)
+  }
   shots.push(b)
   return false
 }

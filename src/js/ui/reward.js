@@ -41,6 +41,68 @@ function linkPreview(id) {
   return [fields.join('   ·   '), changes.join('  /  ')]
 }
 
+// Precio con moneda, centrado en `x`. En rojo si no alcanza.
+function priceTag(text, cost, x, y, size, color) {
+  g.font = size + 'px Head,sans-serif'
+  const before = text ? g.measureText(text.toUpperCase()).width + 9 : 0,
+    coin = size * 0.95,
+    left = x - (before + coin + 4 + g.measureText(String(cost)).width) / 2
+  if (text) head(text, left, y, size, color)
+  coinIcon(left + before + coin / 2, y - 0.5, coin / 12)
+  head(String(cost), left + before + coin + 4, y, size, color)
+}
+
+// Lo que tenés, y cómo quedarías con lo que estás mirando.
+function drawWallet(cost) {
+  const after = p.money - cost
+  plate(452, 14, 162, 54, '#2a1c14f7', gold, 7)
+  glow(482, 41, 34, '#ffb84a40')
+  coinIcon(482, 40, 2.6)
+  head(String(p.money), 505, 41, 34, gold, 'left', 38)
+  const wide = p.money > 9 ? 541 : 526
+  tag('Tus monedas', wide, 33, cream, 'left', 606 - wide)
+  if (cost == null) return
+  const poor = after < 0
+  head(
+    poor ? 'Te faltan ' + -after : 'Te quedan ' + after,
+    wide,
+    50,
+    13,
+    poor ? red : ice,
+    'left',
+    606 - wide,
+  )
+}
+
+// Botiquín y reroll. Se usa uno solo por piso y no gasta la compra.
+function drawServices(x) {
+  if (r.service) {
+    const used = r.service === 'heal' ? 'Botiquín usado' : 'Oferta renovada'
+    return head(used + '   ·   Elegí un objeto', x, 326, 14, ice, 'left', 300)
+  }
+  const cost = serviceCost(),
+    poor = p.money < cost,
+    full = p.hp >= p.max
+  tag('Un servicio por piso   ·   Vida ' + p.hp + ' / ' + p.max, x, 305, dim)
+  for (const [text, kind, at, w, symbol, blocked] of [
+    [full ? 'Vida completa' : 'Botiquín +2', 'heal', x, 158, medkitIcon, full],
+    ['Otra oferta', 'roll', x + 166, 142, rerollIcon, false],
+  ]) {
+    const on = hot(at, 313, w, 30, () => shopService(kind)),
+      off = poor || blocked
+    if (on && !blocked) shopFocus = cost
+    plate(at, 313, w, 30, '#211933f9', off ? (on ? red : edge) : on ? cream : gold, 5)
+    g.save()
+    if (off) g.globalAlpha = 0.45
+    symbol(at + 18, 328, cream)
+    g.restore()
+    if (blocked) head(text, at + 34 + (w - 40) / 2, 328, 12.5, dim, 'center', w - 44)
+    else priceTag(text, cost, at + 34 + (w - 40) / 2, 328, 12.5, poor ? red : cream)
+  }
+}
+
+let shopFocus = null
+
 function reward() {
   let shop = eventType === 'shop',
     starter = eventType === 'starter'
@@ -56,17 +118,16 @@ function reward() {
           : eventType === 'duel'
             ? 'Le ganaste el duelo'
             : 'Un regalo de los gurises',
-    shop
-      ? 'Tienda    /    ' + p.money + ' monedas'
-      : starter
-        ? 'Cuenta suspendida    ·    Apelación'
-        : 'Botín    /    Piso ' + (run.z + 1),
+    shop ? 'Tienda' : starter ? 'Cuenta suspendida    ·    Apelación' : 'Botín    /    Piso ' + (run.z + 1),
   )
   const canRoll = has(ITEM.munchkin) && p.reroll !== run.z
+  shopFocus = null
   choices.forEach((id, i) => {
     const q = loot[id],
       tier = tiers[q.tier],
-      cost = price(id)
+      cost = price(id),
+      missing = shop ? cost - p.money : 0,
+      poor = missing > 0
     const rise = (anim.cards - i * 0.07) / 0.34
     g.save()
     g.globalAlpha = clamp(rise * 2, 0, 1)
@@ -74,8 +135,9 @@ function reward() {
     let x = 26 + i * 199,
       c = tier.color,
       on = hot(x, 89, 189, 208, () => choose(i)),
-      y = on ? 85 : 89
-    plate(x, y, 189, 208, '#17132b', on ? c : edge, 9)
+      y = on && !poor ? 85 : 89
+    if (on) shopFocus = cost
+    plate(x, y, 189, 208, poor ? '#12101f' : '#17132b', on ? (poor ? red : c) : edge, 9)
     g.save()
     g.clip()
     gradient(x, y, 189, 130, c + '2c', c + '00', true)
@@ -108,53 +170,40 @@ function reward() {
     line(x + 18, y + 135, x + 171, y + 135, edge, 0.7)
     label(traits, cx, y + (change ? 145 : 152), 11, c, 'center', 172)
     if (change) head(change, cx, y + 160, 11, change.includes('Perdés') ? red : ice, 'center', 174)
-    plate(x + 12, y + 174, 165, 25, on ? c : '#2d2644', c, 4)
-    head(
-      swapId === id
-        ? 'Confirmar cambio' + (shop ? ' · ' + cost : '')
-        : shop
-          ? 'Comprar   /   ' + cost + ' monedas'
-          : id === ITEM.espermatrago
-            ? 'Probar suerte'
-            : q.kind === 'Consumible'
-              ? 'Guardar'
-              : has(id)
-                ? 'Potenciar ×2'
-                : 'Equipar',
-      cx,
-      y + 186,
-      12,
-      on ? night : c,
-      'center',
-    )
+    if (poor) {
+      // Se apaga la carta, pero el precio y lo que falta quedan a la vista.
+      plate(x + 1, y + 1, 187, 170, '#0d0a1878', '#0d0a1800', 9)
+      plate(x + 12, y + 174, 165, 25, '#33131f', red, 4)
+      priceTag('Te faltan ' + missing + '   ·', cost, cx, y + 186.5, 13, '#ff9aa2')
+    } else {
+      plate(x + 12, y + 174, 165, 25, on ? c : '#2d2644', c, 4)
+      const verb =
+        swapId === id
+          ? shop
+            ? 'Confirmar'
+            : 'Confirmar cambio'
+          : shop
+            ? 'Comprar'
+            : id === ITEM.espermatrago
+              ? 'Probar suerte'
+              : q.kind === 'Consumible'
+                ? 'Guardar'
+                : has(id)
+                  ? 'Potenciar ×2'
+                  : 'Equipar'
+      if (shop) priceTag(verb, cost, cx, y + 186.5, 14, on ? night : c)
+      else head(verb, cx, y + 186, 12, on ? night : c, 'center')
+    }
     g.restore()
   })
   if (shop) {
-    tag('Vida   ' + p.hp + ' / ' + p.max, 610, 22, cream, 'right')
-    if (r.service) {
-      const used = r.service === 'heal' ? 'Botiquín usado' : 'Oferta renovada'
-      head(used + '   ·   Elegí un objeto', 613, 52, 15, ice, 'right')
-    } else {
-      tag('Opcional   /   Un servicio por piso', 306, 22, gold)
-      const servicePrice = serviceCost(),
-        rich = p.money >= servicePrice
-      btn(
-        'Botiquín  +2 vida   ·   ' + servicePrice,
-        306,
-        37,
-        157,
-        29,
-        () => shopService('heal'),
-        rich && p.hp < p.max,
-        ice,
-        medkitIcon,
-      )
-      btn('Reroll   ·   ' + servicePrice, 471, 37, 143, 29, () => shopService('roll'), rich, gold, rerollIcon)
-    }
+    drawServices(canRoll ? 166 : 26)
+    drawWallet(shopFocus)
   }
   if (canRoll) btn('R  /  Munchkin', 26, 311, 132, 30, reroll, true, ice)
-  if (shop) btn('Salir', 480, 311, 134, 29, leaveOffer)
+  if (shop) btn('Salir', 516, 311, 98, 32, leaveOffer)
   else if (!starter) btn('Dejar', 501, 311, 113, 29, leaveOffer)
+  // En la tienda, la frase de Facu va junto al título.
   const hint =
     swapId != null
       ? 'Reemplazás ' + items[slot(loot[swapId].kind)][0]
@@ -163,6 +212,7 @@ function reward() {
         : starter
           ? 'Tres objetos distintos del mismo personaje activan su sinergia.'
           : 'Los consumibles se guardan en la ranura X.'
+  if (shop) return label(hint, 92, 25, 11, swapId != null ? gold : dim, 'left', 345)
   label(
     hint,
     canRoll ? 319 : starter ? 320 : 249,

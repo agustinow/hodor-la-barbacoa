@@ -34,7 +34,44 @@ for (let d = 0; d < 360; d += 5) {
 setup()
 keys = { arrowup: true, a: true }
 playKey('arrowup')
-check(near(shotAngle(), -pi / 2), 'sin desvío lateral')
+const lean = Math.atan2(walkSpeed * carriedSpeed, 385)
+check(lean > 0.15 && lean < 0.25 && near(shotAngle(), -pi / 2 - lean), 'hereda la marcha')
+keys.a = false
+check(near(shotAngle(), -pi / 2), 'quieto sale derecho')
+for (const [walkKey, shootKey, expected] of [
+  ['w', 'arrowright', -lean],
+  ['s', 'arrowright', lean],
+  ['w', 'arrowleft', pi + lean],
+  ['d', 'arrowdown', pi / 2 - lean],
+  ['w', 'arrowup', -pi / 2],
+  ['s', 'arrowup', -pi / 2],
+]) {
+  releaseInput()
+  Object.assign(p, { x: 320, y: 190 })
+  check(
+    near(shotAngle({ [walkKey]: true, [shootKey]: true }), expected),
+    'marcha ' + walkKey + ' y ' + shootKey,
+  )
+}
+// Contra una pared no hay marcha que heredar.
+releaseInput()
+p.y = 81
+check(near(shotAngle({ w: true, arrowright: true }), 0), 'contra la pared')
+for (const id of steadyAim) {
+  setup(id)
+  keys = { w: true, arrowright: true }
+  player(0.01)
+  check(near(p.snapshot?.a ?? shots[0].swing.a, 0), 'sin desvío ' + heroes[id].name)
+}
+setup(HERO.facu)
+keys = { w: true, arrowright: true }
+for (let i = 0; i < 20; i++) player(0.01)
+check(near(p.kickAim, -lean), 'la patada muestra el desvío')
+keys = { w: true }
+player(0.01)
+check(near(Math.atan2(shots[0].vy, shots[0].vx), -lean), 'la pelota sale hacia donde mostraba')
+setup()
+keys = { arrowup: true }
 keys.arrowright = true
 playKey('arrowright')
 check(near(shotAngle(), -pi / 4), 'diagonal con dos flechas')
@@ -176,4 +213,48 @@ for (const main of [true, false]) {
   Object.assign(b, main && { main, origin: p, base: 5, volley: { crits: new Set(), remaining: 1 } })
   projectiles(0.001)
   check(target.hp < target.max === main, 'margen ' + main)
+}
+
+// Soltar o apretar dos flechas con unos cuadros de diferencia conserva la diagonal.
+{
+  const run = (seconds, input) => {
+    keys = { ...input }
+    for (let i = 0; i < Math.round(seconds * 100); i++) player(0.01)
+  }
+  const both = { arrowright: true, arrowup: true },
+    one = { arrowright: true }
+  setup(HERO.facu)
+  run(0.5, both)
+  run(0.1, one)
+  run(0.01, {})
+  check(near(Math.atan2(shots[0].vy, shots[0].vx), -pi / 4), 'Facu patea en diagonal')
+  setup(HERO.facu)
+  run(0.5, both)
+  run(0.3, one)
+  run(0.01, {})
+  check(near(Math.atan2(shots[0].vy, shots[0].vx), 0), 'si seguís con una flecha, patea derecho')
+  setup(HERO.facu)
+  run(0.5, both)
+  run(0.02, { arrowleft: true })
+  check(near(p.kickAim, pi), 'girar para el otro lado es inmediato')
+
+  setup(HERO.fedeC)
+  p.lens = 1
+  run(0.04, one)
+  check(!p.snapshot && p.lens === 1, 'con carga espera la segunda flecha')
+  run(0.02, both)
+  check(near(p.snapshot.a, -pi / 4) && !p.lens, 'Fede C saca la foto en diagonal')
+  setup(HERO.fedeC)
+  p.lens = 1
+  run(0.03, one)
+  run(0.01, {})
+  check(near(p.snapshot?.a, 0), 'un toque corto también saca la foto')
+  setup(HERO.fedeC)
+  p.lens = 1
+  run(0.09, one)
+  check(near(p.snapshot?.a, 0), 'con una sola flecha sale derecho')
+  setup(HERO.fedeC)
+  run(0.01, one)
+  check(near(p.snapshot?.a, 0), 'sin carga dispara enseguida')
+  keys = {}
 }

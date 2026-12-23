@@ -74,7 +74,15 @@ function drawHome() {
     actor(heroSprite(i), 91, 327, 102)
     head(q.name, 144, 228, 21, gold)
     label(q.line, 144, 253, 13, cream, 'left', 434)
-    label(heroes[i].blurb + (ok ? '' : '   ·   ' + heroes[i].requires), 144, 277, 12, ice, 'left', 430)
+    label(
+      heroes[i].blurb + (ok ? '   ·   Carga ' + chargePace(heroes[i]) : '   ·   ' + heroes[i].requires),
+      144,
+      277,
+      12,
+      ice,
+      'left',
+      430,
+    )
     if (ok) btn('Jugar con ' + q.name, 144, 297, 188, 34, swapHome, true)
     btn(ok ? 'Ahora no' : 'Volver', 347, 297, 104, 34, () => (h.talk = null))
     if (Array.isArray(greetings[i])) btn('Otra frase', 463, 297, 114, 34, () => nextGreeting(q))

@@ -19,6 +19,11 @@ function exits() {
     g.save()
     g.translate(x, y)
     g.scale(size, size)
+    if (newFaces(j)) {
+      const beat = 1.18 + 0.1 * Math.sin(t * 5)
+      glow(0, 0, 46, ice + '88')
+      g.scale(beat, beat)
+    }
     plate(-27, -6.5, 54, 13, '#0d0b1af5', c, 3)
     head(kinds[q.kind], 0, 0, 9, c, 'center', 48)
     g.restore()
@@ -156,7 +161,6 @@ function drawWorld() {
   fieldThreats()
   drawGroundItems()
   if (p.lamp) drawLamp()
-  if (hero === HERO.fedeC) drawViewfinder()
   drawMobGround()
   drawPuffs()
   // Paredes, rivales, gatos y personajes van de atrás hacia adelante según dónde apoyan.
@@ -179,11 +183,12 @@ function drawWorld() {
     ],
   ]
   scene.sort((a, b) => a[0] - b[0])
-  for (const [, draw] of scene) draw()
+  for (const [, draw] of scene) drawSafely(draw)
   // Los carteles van por encima de los bloques.
   if (!home) exits()
   drawCoins()
   drawPlayerFront(foot, height)
+  if (hero === HERO.fedeC) drawCamera(foot, height)
   shots.forEach(friendlyShot)
   for (const q of fx)
     if (q.u !== undefined) {
@@ -316,7 +321,7 @@ function muzzle(a, k, x = p.x + Math.cos(a) * 14, y = p.y + Math.sin(a) * 14) {
 function drawPlayerFront(foot, height) {
   if (state === 'dead') return
   if (p.sight != null && !p.round) {
-    const a = p.sight,
+    const a = p.sight + (hero === HERO.facu ? 0 : p.drift || 0),
       // Desplazar la mira con la mano en el eje perpendicular al disparo.
       aimed = [HERO.mautone, HERO.fedeS, HERO.belen, HERO.colo, HERO.odella].includes(hero),
       tip = aimed ? releasePoint(hero, a) : p,
@@ -353,6 +358,8 @@ function drawPlayerFront(foot, height) {
     for (let i = 1; i <= 5; i++)
       dot(p.x + Math.cos(p.kickAim) * i * step, p.y + Math.sin(p.kickAim) * i * step, 1.3, color)
   }
+  if (hero === HERO.andy) drawJoysticks(foot, height)
+  drawShield(foot, height)
   if (!r.clear) dot(p.x, p.y, 2, cream)
   for (let i = 0; i < has(ITEM.escudoHyliano); i++) {
     const o = orbit(i)
@@ -380,8 +387,25 @@ function drawBall(b) {
     return football(b.x, b.y, b.size, b.roll)
   }
   const h = b.high ? 25 : b.altitude
+  if (b.recall) {
+    // Estela de la llamada, que también hace daño.
+    const speed = Math.hypot(b.vx, b.vy) || 1,
+      [dx, dy] = [b.vx / speed, b.vy / speed],
+      wake = g.createLinearGradient(b.x - dx * 42, b.y - h - dy * 42, b.x, b.y - h)
+    wake.addColorStop(0, '#ffcb7700')
+    wake.addColorStop(1, '#ffe9b0dd')
+    poly(
+      [
+        [b.x - dx * 42, b.y - h - dy * 42],
+        [b.x - dy * b.size, b.y - h + dx * b.size],
+        [b.x + dy * b.size, b.y - h - dx * b.size],
+      ],
+      wake,
+    )
+  }
   shadow(b.x, b.y + b.size, b.size * (1 - h / 52))
-  if (b.charge === 1 || b.back) glow(b.x, b.y - h, b.size * 2, b.back ? '#55f5ea77' : '#ffca5788')
+  if (b.charge === 1 || b.back)
+    glow(b.x, b.y - h, b.size * 2, b.recall ? '#ffd36bcc' : b.back ? '#55f5ea77' : '#ffca5788')
   football(b.x, b.y - h, b.size, b.roll)
 }
 
@@ -418,25 +442,6 @@ function drawDiceButton() {
   const { x, y } = diceTable
   const key = !touch && (r.paid || dist(p, diceTable) < 65) ? 'E  /  ' : ''
   btn(key + 'D20  ·  ' + dicePrice + ' monedas', x - 69, y + 6, 134, 26, openDice, true, gold)
-}
-
-function drawViewfinder() {
-  const frame =
-    p.snapshot || (p.sight == null ? null : photoFrame(p.sight, linked('Fede C') && p.aimTime >= 1))
-  if (!frame) return
-  const strength = (frame.life || 0) / exposureTime,
-    points = [[frame.x, frame.y]]
-  for (let i = 0; i <= 64; i++) {
-    const a = frame.a + (i / 32 - 1) * frame.half,
-      len = frameReach(frame, a)
-    points.push([frame.x + Math.cos(a) * len, frame.y + Math.sin(a) * len])
-  }
-  g.save()
-  g.globalAlpha = 0.07 + 0.29 * strength
-  poly(points, ice)
-  g.globalAlpha = 0.43 + 0.5 * strength
-  poly(points, null, p.special > 0 ? gold : ice, 1 + strength)
-  g.restore()
 }
 
 // Mangas del buzo. Hombro y codo acompañan la mano, sin separar el torso del paso.

@@ -31,7 +31,7 @@ const catalog = [
   [32, 'nafta', "Nafta súper", "Esquiva un 25% más larga.", "Común", "Transporte", "Mautone", "Pasivo"],
   [33, 'chatDeAll', "Chat de All", "Al recibir un golpe lanzás 10 proyectiles.", "Raro", "Chat", "Hodor", "Pasivo"],
   [34, 'entradaCine', "Entrada de cine", "Un escudo extra en la sala del jefe.", "Común", "Cine", "—", "Pasivo"],
-  [35, 'manga', "Manga de Guille", "Dos tintazos en cada tiro de precisión.", "Épico", "Arte", "Guille", "Pasivo"],
+  [35, 'manga', "Manga de Guille", "Cada tercer tiro lanza dos tintazos a los costados.", "Épico", "Arte", "Guille", "Pasivo"],
   [37, 'celularRoto', "Celular roto", "+40% de daño a larga distancia.", "Raro", "Tecnología", "Hodor", "Pasivo"],
   [38, 'dados', "Dados del Colo", "Tirá un d20 para ganar crítico. Recarga en 2 salas.", "Raro", "Rol", "Colo", "Activable"],
   [39, 'ultimaRanked', "Última ranked", "+50% de daño con 2 vidas o menos.", "Épico", "Gaming", "Belén", "Pasivo"],
@@ -120,7 +120,7 @@ const combos = {
   tinta: {
     ids: [ITEM.manga, ITEM.wellSpoken],
     name: 'Doble página',
-    text: 'La precisión arroja tinta en círculo.',
+    text: 'Cada tercer tiro arroja tinta en círculo.',
   },
   abrigo: {
     ids: [ITEM.bataBob, ITEM.bataSimpson],

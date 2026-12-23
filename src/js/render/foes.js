@@ -234,7 +234,7 @@ function frostFrame(e, y, s) {
         1.6,
       )
     }
-  stat(e.x - 12, y + d + 3, 24, e.frozen / freezeTime(e), ice)
+  stat(e.x - 12, y + d + 3, 24, e.frozen / (e.frozenFor || freezeTime(e)), ice)
 }
 
 function volleyCrown(e) {

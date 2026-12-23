@@ -70,3 +70,69 @@ for (const hz of [30, 60, 120]) {
   brain(boss, 0.86)
   check(bad.length === 9, 'anillo de segunda fase')
 }
+
+// La foto carga al esperar, rinde menos hacia el tope y a tope congela medio segundo.
+{
+  const wait = seconds => {
+    keys = {}
+    for (let i = 0; i < Math.round(seconds * 100); i++) player(0.01)
+  }
+  const ready = (...foes) => {
+    prepare(HERO.fedeC)
+    Object.assign(p, { focused: 0, cd: 0, lens: 0, dice: -1 })
+    for (const k of foes) {
+      spawn(k, 250, 180)
+      Object.assign(r.mobs.at(-1), { hp: 1000, max: 1000, awake: true })
+    }
+    return r.mobs
+  }
+  const photo = () => {
+    const [e] = r.mobs,
+      hp = e.hp
+    fire(0)
+    p.cd = shotDelay()
+    return hp - e.hp
+  }
+  const base = heroes[HERO.fedeC].damage
+  ready(FOE.monitor)
+  keys = { arrowright: true }
+  for (let i = 0; i < 200; i++) player(0.01)
+  check(
+    p.lens === 0 && Math.abs(1000 - r.mobs[0].hp - base * (1 + 1.75 + 1 + 1 + 1.75 + 1)) < 1e-6,
+    'sostener es igual que antes',
+  )
+
+  const gains = [0, 1, 2, 3.2].map(seconds => {
+    ready(FOE.monitor)
+    p.cd = shotDelay()
+    wait(0.38 + seconds)
+    return photo() / base
+  })
+  check(
+    gains[0] < 1.2 && gains[1] > 4 && gains[2] > gains[1] && Math.abs(gains[3] - 6) < 1e-6,
+    'curva ' + gains,
+  )
+  check(gains[1] - gains[0] > 2 * (gains[3] - gains[1]), 'el primer segundo es el que más rinde')
+
+  const [monitor] = ready(FOE.monitor)
+  p.lens = 0.9
+  fire(0)
+  check(!monitor.frozen && p.lens === 0, 'antes del tope no congela')
+  const [common, boss] = ready(FOE.monitor, FOE.jefe)
+  p.lens = 1
+  fire(0)
+  check(common.frozen === 0.5 && !boss.frozen && boss.hp < 1000, 'congela a los comunes')
+  draw()
+
+  // El especial y los objetos de cadencia también aceleran la carga.
+  const pace = setup => {
+    ready(FOE.monitor)
+    setup()
+    wait(0.5)
+    return p.lens
+  }
+  const normal = pace(() => {})
+  check(Math.abs(pace(() => (p.special = 5)) / normal - 2) < 0.02, 'el especial carga al doble')
+  check(Math.abs(pace(() => (p.bag[ITEM.m4] = 1)) / normal - 1.25) < 0.02, 'M4 acelera la carga')
+  check(pace(() => (r.clear = true)) === 0, 'no carga en salas despejadas')
+}

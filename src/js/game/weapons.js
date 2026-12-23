@@ -43,9 +43,14 @@ function armAttack(b, a, wide) {
     const shout = hero === HERO.fahrmut
     b.swing = {
       a,
-      half: (shout ? 1.08 : 0.67) * (wide ? 1.3 : 1),
+      half: (shout ? 1.08 : 1.02) * (wide ? 1.3 : 1),
       range: shout ? (p.special > 0 ? 176 : 88) : 144,
       duration: Math.min(shotDelay(), shout ? 0.25 : 0.29),
+    }
+    if (!shout) {
+      // Combo de Andy: un brazo, el otro y los dos juntos en línea. El remate es el tiro de precisión.
+      b.swing.step = (p.focused + 2) % 3
+      if (b.swing.step === 2) Object.assign(b.swing, { range: 176, lane: 17 * (wide ? 1.3 : 1) })
     }
     return
   }
@@ -58,6 +63,9 @@ function armAttack(b, a, wide) {
   if (hero === HERO.colo && (p.special > 0 || p.shots % 4 === 0))
     enchantDie(b, p.special > 0 ? 20 : 1 + Math.floor(Math.random() * 20))
 }
+
+// 0 rebota, 1 perfora, 2 suma la mitad, 3 duplica y 4 duplica con área.
+const dieTier = roll => (roll < 5 ? 0 : roll < 10 ? 1 : roll < 15 ? 2 : roll < 20 ? 3 : 4)
 
 // El resultado pertenece al dado que sale, nunca al impacto de un dado anterior.
 function enchantDie(b, roll) {
@@ -74,24 +82,27 @@ function enchantDie(b, roll) {
     effect = roll === 20 ? 'Doble + área' : roll < 15 ? '+50%' : 'Doble'
   }
   p.rollResult = { roll, effect, life: 0.68 }
+  if (!(p.special > 0)) sfx(roll === 20 ? 'jackpot' : 'dice', p, 0.85 + roll * 0.02, 0.6)
 }
 
-// Frente expansivo para el grito y barrido de dos cables de afuera hacia
-// adentro. Ambos usan las mismas dimensiones en el dibujo y en la colisión.
+// Frente expansivo para el grito y barridos de lado a lado para los joysticks.
+// Ambos usan las mismas dimensiones en el dibujo y en la colisión.
 function swingPose(b, age) {
   const u = clamp(age / b.swing.duration, 0, 1)
   if (b.weapon === 'fahrmut')
     return { u, radius: b.swing.range * easePose((u - 0.11) / 0.72), angle: b.swing.half }
-  const extend = easePose(u / 0.32) * easePose((1 - u) / 0.25)
-  return {
-    u,
-    radius: 13 + (b.swing.range - 13) * extend,
-    angle: b.swing.half * (1 - easePose((u - 0.32) / 0.43)),
-  }
+  const { half, range, lane } = b.swing,
+    extend = easePose(u / (lane ? 0.36 : 0.2)) * easePose((1 - u) / (lane ? 0.3 : 0.2)),
+    radius = 15 + (range - 15) * extend
+  if (lane) return { u, radius, blades: [1, -1].map(side => ({ side, angle: 0 })) }
+  // Cada brazo entra por su lado y termina en el opuesto.
+  const side = b.swing.step ? -1 : 1,
+    sweep = easePose((u - 0.12) / 0.66)
+  return { u, sweep, radius, blades: [{ side, angle: side * half * (1 - 2 * sweep) }] }
 }
 
 function advanceSwing(b, dt) {
-  const { a, half, duration } = b.swing,
+  const { a, half, duration, lane, range } = b.swing,
     shout = b.weapon === 'fahrmut',
     prev = swingPose(b, b.age)
   b.age += dt
@@ -101,19 +112,31 @@ function advanceSwing(b, dt) {
     b.x = p.x
     b.y = p.y
   }
-  const active = shout ? now.u >= 0.11 && prev.u < 0.83 : now.u >= 0.32 && prev.u < 0.75
+  const active = shout
+    ? now.u >= 0.11 && prev.u < 0.83
+    : lane
+      ? prev.u < 0.7
+      : now.sweep > 0 && prev.sweep < 1
   if (active) {
     for (const e of [...(r.mobs || [])]) {
       if (e.hp <= 0 || b.touched.has(e) || e.gate > 0) continue
       const d = dist(b, e),
         theta = angle(b, e),
-        delta = Math.abs(Math.atan2(Math.sin(theta - a), Math.cos(theta - a))),
+        turn = Math.atan2(Math.sin(theta - a), Math.cos(theta - a)),
         margin = Math.asin(Math.min(1, e.size / Math.max(1, d)))
-      if (delta > half + margin || blocked(b, e, 0)) continue
-      if (shout) {
+      if (blocked(b, e, 0)) continue
+      if (lane) {
+        const along = d * Math.cos(turn)
+        if (along < 0 || along - e.size > now.radius || Math.abs(d * Math.sin(turn)) > lane + e.size) continue
+      } else if (Math.abs(turn) > half + margin) continue
+      else if (shout) {
         if (d - e.size > now.radius || d + e.size < prev.radius) continue
-      } else if (d - e.size > b.swing.range || delta > prev.angle + margin || delta < now.angle - margin)
-        continue
+      } else {
+        const [from, to] = [prev.blades[0].angle, now.blades[0].angle]
+        if (d - e.size > range || turn < Math.min(from, to) - margin || turn > Math.max(from, to) + margin)
+          continue
+      }
+      if (!shout) pop(e.x, e.y, lane ? 30 : 20, '#ffae3a', 0.24)
       b.touched.add(e)
       b.vx = Math.cos(theta)
       b.vy = Math.sin(theta)

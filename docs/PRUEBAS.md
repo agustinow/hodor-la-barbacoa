@@ -129,6 +129,29 @@ Se revisaron en Canvas las tarjetas de tienda, los tres modos de la herramienta,
 - `duel.js` cubre la charla, el rechazo, el guardado previo a la pelea, el hueco del chat, el regreso a la marca, los ejes de cada fase, el premio, la reanudación y la derrota.
 - Con el mismo equipo, el bot ganó 240 de 240 peleas contra cada rival del piso 2. Perdió 2,5 vidas con El Último Bondi, 1,6 con el Gusano de Palmera y 2,9 en el duelo siguiendo el hueco del chat. Sin seguirlo perdió 4,0.
 
+## Música y efectos
+
+- `sounds.js` comprueba que cada rival y los once cuerpos de jefe suenen al atacar, recibir golpes y caer, que la banda clásica no emita ningún efecto nuevo y que una pelea de 15 segundos termine igual con y sin escucha.
+- `music.cjs` cubre las dos bandas, el cambio en medio de un tema, la entrada de cada jefe y el tema del duelo.
+- `partitura_nueva.py` revisa que cada compás esté completo y que las melodías superpuestas no choquen. También se midieron afinación, nivel de la melodía, volumen general y empalme de los bucles. Falta la escucha de una persona.
+- En un navegador real se midió la salida durante un jefe y el duelo, sin errores.
+
+## Pantalla negra al probar en local
+
+El servidor no indicaba cuánto guardar cada archivo y el navegador mezclaba scripts viejos con nuevos. Al aparecer un enemigo redibujado, el error borraba el cuadro entero. `npm run serve` ahora sirve sin caché, y un dibujo que falla ya no se lleva el resto de la escena. La página publicada es un solo archivo y no podía mezclarse.
+
+Bloques más chicos, medido con 1600 partidas por dificultad: Normal pasa de 1,35 a 1,30 pisos y Pesadilla de 0,44 a 0,34. Con los bloques anteriores y todo lo demás igual, Pesadilla daba 0,45.
+
+## Poderes y Andy
+
+En 240 peleas por personaje se midió cuánta vida se pierde con y sin poder. Curación ahorra 28 puntos de vida sobre 100, 20 natural 16, A todo pulmón 15, Turbo 12, Six seven 11, Munición real y Ráfaga 9, Ronda de Jäger 7 y Crochet 4. Los costos siguen ese orden, salvo A todo pulmón, que queda en lo normal porque Fahrmut es el que menos avanza, y Six seven, que una persona aprovecha más que el bot.
+
+Con los costos nuevos, en 80 partidas en Normal, Fede S baja de 4,76 a 3,16 pisos y Andy sube de 0,90 a 1,39.
+
+## Foto con carga de Fede C
+
+Se comparó al bot en 960 peleas por estrategia, entre salas y jefes de los pisos 1, 3 y 5. Mezclar esperas de casi un segundo con disparos rinde igual o algo mejor que disparar siempre. Esperar siempre el tope es lo peor en todos los casos.
+
 ## Trazado de los pisos
 
 - `layout.js` arma 300 pisos de cada uno y comprueba las ocho salas conectadas, los dos combates antes del jefe, el portón único de la casa, el lugar para Las Caras y el mapa oculto.

@@ -175,3 +175,82 @@ for (const id of [HERO.andy, HERO.fahrmut, HERO.fedeS, HERO.mautone, HERO.belen,
   }
 }
 releaseInput()
+
+// Los dados: caras opuestas que suman siete, veinte triángulos y el número a la vista.
+{
+  for (const [normal, , , value] of cubeFaces) {
+    const other = cubeFaces.find(([n]) => n.every((x, i) => x === -normal[i] || (!x && !normal[i])))
+    check(other[3] + value === 7 && pipSpots[value].length === value, 'D6')
+  }
+  check(icosahedron.length === 20 && icosahedron[0].every(v => v[2] > 0.7), 'D20 de frente')
+  const texts = [],
+    realHead = head
+  head = (s, ...rest) => {
+    texts.push(s)
+    realHead(s, ...rest)
+  }
+  const looks = new Set()
+  for (let n = 1; n <= 20; n++) {
+    texts.length = 0
+    drawD20({ roll: n, age: 0.3 }, 0)
+    check(texts.at(-1) === String(n), 'número en el dado')
+    looks.add(dieColor(n))
+  }
+  head = realHead
+  check(looks.size === 5, 'un aspecto por efecto')
+}
+
+// Combo de Andy: un brazo, el otro y los dos en línea con más alcance y daño. Se reinicia al parar.
+{
+  prepare(HERO.andy)
+  Object.assign(p, { focused: 0, dice: -1 })
+  const [front, upper, lower, beyond] = [dummy(260), dummy(250, 110), dummy(250, 250), dummy(342)]
+  const strike = () => {
+    const before = [front, upper, lower, beyond].map(e => e.hp)
+    fire(0)
+    const b = shots.at(-1),
+      arms = swingPose(b, 0.1).blades.map(q => q.side)
+    for (let i = 0; i < 40; i++) moveShots(0.01)
+    return { arms: arms.join(), dealt: [front, upper, lower, beyond].map((e, i) => before[i] - e.hp) }
+  }
+  const base = shotDamage(),
+    [one, two, three, again] = [strike(), strike(), strike(), strike()]
+  check(
+    one.arms === '1' && two.arms === '-1' && three.arms === '1,-1' && again.arms === '1',
+    'orden del combo',
+  )
+  for (const q of [one, two])
+    check(q.dealt.slice(0, 3).every(d => nearValue(d, base)) && !q.dealt[3], 'barrido de lado a lado')
+  check(nearValue(three.dealt[0], base * 1.75) && nearValue(three.dealt[3], base * 1.75), 'remate en línea')
+  check(!three.dealt[1] && !three.dealt[2], 'el remate no pega a los costados')
+  keys = {}
+  for (let i = 0; i < 100; i++) player(0.01)
+  check(strike().arms === '1', 'vuelve a empezar después de una pausa')
+  for (const step of [0, 2]) {
+    p.focused = step
+    fire(0)
+    for (let i = 0; i < 40; i++) {
+      draw()
+      moveShots(0.01)
+    }
+  }
+}
+
+// Cada poder carga según lo que vale.
+{
+  const charge = id => {
+    prepare(id)
+    p.power = 0
+    hit(dummy(300), 10)
+    return p.power
+  }
+  check(charge(HERO.fedeS) * 2 === charge(HERO.fedeC), 'la curación tarda el doble')
+  check(
+    charge(HERO.belen) > charge(HERO.odella) && charge(HERO.odella) > charge(HERO.colo),
+    'los más débiles cargan antes',
+  )
+  check(
+    heroes.every(q => q.cost > 0 && chargePace(q)),
+    'todos tienen costo',
+  )
+}

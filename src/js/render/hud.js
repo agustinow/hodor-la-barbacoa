@@ -112,10 +112,7 @@ function vitalHUD() {
     p.shield ? ice : edge,
   )
   head(String(p.shield), 187, 18, 11, p.shield ? ice : dim, 'center', 10)
-  dot(19, 34, 6, '#af5736')
-  dot(19, 33, 5.4, gold)
-  dot(19, 33, 3.7, '#bc6929')
-  rect(18, 30, 2, 6, cream)
+  coinIcon(19, 33, 1)
   head(String(p.money), 29, 34, 12 + 6 * Math.sin((pi * anim.coin) / 0.3), gold, 'left', 20)
   const links = Object.keys(bonuses).filter(linked)
   if (links.length) {
@@ -312,8 +309,12 @@ function bossHUD(list) {
 // La pelota puede quedar en juego en una sala despejada.
 const showsPower = () => !r.clear || (hero === HERO.facu && ballInPlay())
 
+// La sala de Las Caras recién abierta, hasta que la visitás.
+const newFaces = j => run.rooms[j]?.kind === 'faces' && !run.rooms[j].seen
+
 function hint() {
   if (r.exitDelay > 0) return 'Sala despejada'
+  if (r.links.some(newFaces)) return 'Se abrió Las Caras       Entrá por la puerta celeste'
   if (r.kind === 'faces' && r.clear)
     return touch ? 'Tocá la salida para volver' : 'Volvé por la puerta del jefe       Tab   Mapa'
   if (hero === HERO.facu && showsPower()) {

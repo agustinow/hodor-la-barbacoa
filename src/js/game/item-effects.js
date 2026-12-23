@@ -58,7 +58,7 @@ const itemUses = {
       p.shutter = 0.28
       for (const e of r.mobs) {
         if (e.hp <= 0) continue
-        e.frozen = freezeTime(e)
+        e.frozen = e.frozenFor = freezeTime(e)
         sparks(e.x, e.y, ice, 5)
       }
       tone(1380, 0.065, 'square', 0.022, 220)
@@ -85,18 +85,21 @@ function useItem(consumable = false) {
   } else if (seconds) p.toolWait = seconds
   else p.cool[id] = cooldown - (linked('Tecnología') ? 1 : 0)
   tone(690, 0.15)
+  sfx(itemSounds[id], p)
   toast(message || items[id][0])
   if (r.clear) checkpoint()
 }
 
 // Los disparos derivados nunca vuelven a disparar efectos de impacto principal.
 function itemArea(o, radius, damage, color, skip) {
+  sfx('blast', o)
   for (const e of r.mobs) if (e !== skip && dist(o, e) < radius && !blocked(o, e)) hit(e, damage)
   for (let j = 0; j < 16; j++)
     sparks(o.x + radius * Math.cos((T * j) / 16), o.y + radius * Math.sin((T * j) / 16), color, 1)
 }
 
 function pushAway(radius, interrupt) {
+  sfx('gust', p)
   for (const e of r.mobs || [])
     if (e.k !== FOE.jefe && dist(p, e) < radius && !blocked(p, e)) {
       const a = angle(p, e)
@@ -189,6 +192,7 @@ function mainImpact(b, e, base, killed) {
     if (q && dist(e, q) < 180) {
       b.jumped = true
       hit(q, 3)
+      sfx('spark', q)
       fx.push({ x: e.x, y: e.y, u: q.x, v: q.y, life: 0.13, c: teal })
     }
   }

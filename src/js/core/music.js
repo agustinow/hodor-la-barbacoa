@@ -1,5 +1,5 @@
-// El arreglo tiene 32 compases. El último bloque es el estribillo de combate.
-const album = [
+// La banda clásica tiene 32 compases por tema. Con un jefe arranca en el último bloque y repite la segunda mitad.
+const classicAlbum = [
   ['Última conexión', 76, '4/4', 'assets/music/0.mp3'],
   ['Ceniza en el patio', 106, '4/4', 'assets/music/1.mp3'],
   ['Salitre en los cables', 92, '6/8', 'assets/music/2.mp3'],
@@ -7,9 +7,24 @@ const album = [
   ['Micrófono abierto', 134, '4/4', 'assets/music/4.mp3'],
   ['Apelación final', 146, '4/4', 'assets/music/5.mp3'],
 ]
+// La nueva empieza cada jefe en el estribillo. El duelo tiene tema propio y suena entero.
+const newAlbum = [
+  ['Última conexión', 76, '4/4', 'assets/music/nueva/0.mp3'],
+  ['Ceniza en el patio', 106, '4/4', 'assets/music/nueva/1.mp3'],
+  ['Salitre en los cables', 92, '6/8', 'assets/music/nueva/2.mp3'],
+  ['Experiencia excluyente', 119, '7/8', 'assets/music/nueva/3.mp3'],
+  ['Micrófono abierto', 134, '4/4', 'assets/music/nueva/4.mp3'],
+  ['Apelación final', 146, '4/4', 'assets/music/nueva/5.mp3'],
+  ['Chat, clipead esto', 152, '4/4', 'assets/music/nueva/6.mp3'],
+]
+const duelSong = 6
+const album = () => (db.classicAudio ? classicAlbum : newAlbum)
+// Dónde entra con un jefe y desde dónde repite, como fracción del tema.
+const bossCue = song =>
+  classicAlbum.includes(song) ? [0.75, 0.5] : song === newAlbum[duelSong] ? [0.1, 0.1] : [0.7, 0.7]
 let listening = 0
 let playing = null
-let wanted = -1
+let wanted = null
 let loadingSong = false
 let unavailable = false
 let mixer
@@ -18,6 +33,7 @@ let lastMix = ''
 let restartSong = false
 function songIndex() {
   if (state === 'album') return listening
+  if (!db.classicAudio && isDuel()) return duelSong
   if (
     ['play', 'choice', 'pause', 'deal', 'dice', 'duel'].includes(state) ||
     (['settings', 'help', 'bestiary'].includes(state) && back === 'pause')
@@ -39,7 +55,14 @@ function playSong(i) {
     db.musicLevel = 4
     save()
   }
-  if (unavailable) wanted = -1
+  if (unavailable) wanted = null
+}
+
+// Cambia juntas la música y los efectos. La clásica deja el juego como sonaba antes.
+function setClassic(on) {
+  db.classicAudio = on
+  listening = Math.min(listening, album().length - 1)
+  save()
 }
 
 function setLevel(change) {
@@ -58,32 +81,33 @@ function fadeSong() {
   playing = null
 }
 
-function cue(index, buffer, boss) {
+function cue(song, buffer, boss) {
   fadeSong()
   const source = audio.createBufferSource(),
     gain = audio.createGain()
   source.buffer = buffer
   source.loop = true
-  const offset = boss ? buffer.duration * 0.75 : 0
-  if (boss) source.loopStart = buffer.duration * 0.5
+  const [enter, loop] = bossCue(song),
+    offset = boss ? buffer.duration * enter : 0
+  if (boss) source.loopStart = buffer.duration * loop
   source.connect(gain).connect(filterMusic)
   gain.gain.value = 0
   gain.gain.setTargetAtTime(1, audio.currentTime, 0.08)
   source.start(0, offset)
-  playing = { index, source, gain, boss, start: audio.currentTime - offset }
+  playing = { song, index: album().indexOf(song), source, gain, boss, start: audio.currentTime - offset }
 }
 
-async function prepareSong(index) {
+async function prepareSong(song) {
   loadingSong = true
   try {
-    const response = await fetch(album[index][3])
+    const response = await fetch(song[3])
     if (!response.ok) throw Error('No se pudo leer el tema')
     const bytes = await response.arrayBuffer()
-    if (index !== wanted) return
+    if (song !== wanted) return
     const buffer = await audio.decodeAudioData(bytes)
-    if (index === wanted) cue(index, buffer, false)
+    if (song === wanted) cue(song, buffer, false)
   } catch (err) {
-    if (index === wanted) {
+    if (song === wanted) {
       unavailable = true
       fadeSong()
       console.warn('Banda sonora', err)
@@ -103,7 +127,7 @@ function music() {
     filterMusic.connect(mixer).connect(audio.destination)
     mixer.gain.value = 0
   }
-  const index = songIndex(),
+  const song = album()[songIndex()],
     level = db.sound && !document.hidden ? (db.musicLevel ?? 4) : 0
   const fight = state === 'play' && !r.clear
   const boss = fight && isBossFight()
@@ -122,13 +146,13 @@ function music() {
     filterMusic.frequency.setTargetAtTime(freq, audio.currentTime, 0.21)
     lastMix = mix
   }
-  if (index !== wanted) {
-    wanted = index
+  if (song !== wanted) {
+    wanted = song
     unavailable = false
   }
   if (!level) return
-  if (playing?.index !== index) {
-    if (!loadingSong && !unavailable) prepareSong(index)
+  if (playing?.song !== song) {
+    if (!loadingSong && !unavailable) prepareSong(song)
   } else if (restartSong || playing.boss !== boss) {
     const buffer = playing.source.buffer
     if (!boss && playing.boss && !restartSong) {
@@ -137,7 +161,7 @@ function music() {
         playing.source.loopStart = 0
         playing.boss = false
       }
-    } else cue(index, buffer, boss)
+    } else cue(song, buffer, boss)
   }
   restartSong = false
 }

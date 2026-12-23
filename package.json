@@ -10,7 +10,7 @@
     "build:site": "node tools/site.cjs",
     "build": "python3 tools/build.py",
     "images": "node tools/images.cjs",
-    "serve": "python3 -m http.server 8000 --directory src",
+    "serve": "python3 tools/serve.py",
     "format": "npx prettier --write src/js src/index.html src/style.css tests tools"
   }
 }

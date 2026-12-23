@@ -5,11 +5,17 @@ const ballInPlay = () => shots.some(b => b.ball)
 function shoot(dt) {
   const kicking = hero === HERO.facu
   let a = aimAngle()
+  const keyed = keyAngle() != null && a === keyAngle()
+  if (keyed || a == null) a = steadyKeys(keyed ? a : null, dt)
+  // Después de una pausa, el combo de Andy vuelve a empezar.
+  p.rest = a == null ? p.rest + dt : 0
+  if (hero === HERO.andy && p.rest > 0.9) p.focused = 0
   p.aimed = a
+  p.drift = shotDrift(a, keyed)
   if (a != null && p.sight != null && Math.cos(a - p.sight) > 0.98) p.aimTime += dt
   else p.aimTime = 0
   if (kicking) {
-    if (a != null || sticks.right) return holdKick(a, dt)
+    if (a != null || sticks.right) return holdKick(a == null ? a : a + p.drift, dt)
     a = p.kickAim
     p.kickAim = null
   }
@@ -17,7 +23,9 @@ function shoot(dt) {
   if (has(ITEM.play4) && a != null && !r.clear && !r.pending) p.fan += dt
   if (p.burst > 0 && (p.burst -= dt) <= 0) playerShot(p, p.ba, 385, p.echoDamage, teal)
   if (p.round) return throwBarrage(dt)
-  if (a == null || p.cd > 1e-9 || (kicking && ballInPlay())) return
+  if (a == null && hero === HERO.fedeC) chargeLens(dt)
+  if (a == null || p.pendingAim != null || p.cd > 1e-9 || (kicking && ballInPlay())) return
+  a += p.drift
   fire(a, kicking ? p.charge : 0)
   p.charge = 0
   // Conservar la fracción de cuadro sobrante en las ráfagas de la M4.
@@ -77,7 +85,11 @@ function fire(a, charge = 0) {
     base = shotDamage(),
     // La barra mide tiempo. El último tramo aporta más potencia.
     power = charge * (0.6 + 0.4 * charge),
-    damage = base * (kicking ? 0.625 + 2.875 * power : 1) * (crit ? 2 : 1) * (precision ? 1.75 : 1),
+    damage =
+      base *
+      (kicking ? 0.625 + 2.875 * power : 1) *
+      (crit ? 2 : 1) *
+      ((precision ? 1.75 : 1) + lensBoost(p.lens)),
     speed = precision ? 510 : 385,
     color = boom || precision ? gold : crit ? white : teal,
     size = (boom || precision ? 4.5 : 3) * (wide ? 1.3 : 1),
@@ -117,7 +129,10 @@ function fire(a, charge = 0) {
   bonusShots(a, precision)
   if (hero === HERO.fedeC) return tone(1200, 0.045, 'square', 0.012, 110)
   if (hero === HERO.fahrmut) return tone(160, 0.17, 'sawtooth', 0.028, 62)
-  if (hero === HERO.andy) return tone(420, 0.095, 'triangle', 0.026, 72)
+  if (hero === HERO.andy) {
+    sfx('chains', p, p.shots % 3 ? 1.05 : 0.85)
+    return tone(420, 0.095, 'triangle', 0.026, 72)
+  }
   if (hero === HERO.mautone && p.special > 0) return tone(148, 0.085, 'square', 0.03, 48)
   if (!kicking) return tone(precision ? 735 : 415, 0.056, 'triangle', 0.019, 170)
   tone(125 + power * 85, 0.09 + 0.09 * power, 'triangle', 0.045 + 0.055 * power, 48)
@@ -147,12 +162,34 @@ function bonusShots(a, precision) {
     if (combo('tinta')) spray(10, 5)
     else for (const side of [-1, 1]) playerShot(sideOf(p, a, side), a, 375, 6, '#e099ff')
   }
-  if (has(ITEM.rtx5070) && p.shots % 6 === 0)
+  if (has(ITEM.rtx5070) && p.shots % 6 === 0) {
+    sfx('missile', p)
     for (const side of [-1, 1]) bullet(shots, p, a + side * 0.55, 330, 3, ice, 4, 1.4).seek = true
+  }
 }
 
 // Encuadre tanto para el visor como para el impacto instantáneo.
-const exposureTime = 0.15
+const exposureTime = 0.2
+
+// La cámara de Fede C carga sola mientras no saca fotos. Rinde cada vez menos: un segundo de
+// espera ya da tres cuartos del daño extra. El tope suma poco más, pero congela.
+const lensTime = 2.7
+const lensFreeze = 0.5
+const lensBoost = charge => 5 * (1 - (1 - charge) ** 3)
+function chargeLens(dt) {
+  if (p.cd > 0 || r.clear || p.lens >= 1) return
+  const pace =
+    airsoftRate() *
+    coffeeRate() *
+    (1 + 0.2 * has(ITEM.rtx3080)) *
+    (p.solo > 0 ? 1.25 : 1) *
+    (p.special > 0 ? 2 : 1)
+  p.lens = Math.min(1, p.lens + (dt * pace) / lensTime)
+  if (p.lens < 1 - 1e-9) return
+  p.lens = 1
+  tone(540, 0.105, 'triangle', 0.038, 1040)
+}
+
 function photoFrame(a, wide) {
   return { x: p.x, y: p.y, a, half: (pi / 6) * (wide ? 1.3 : 1), range: 218 }
 }
@@ -180,7 +217,10 @@ function frameReach(frame, a) {
 
 function takePhoto(b, wide) {
   const frame = photoFrame(b.volley.a, wide)
-  p.snapshot = { ...frame, life: exposureTime }
+  const charge = p.lens
+  p.lens = 0
+  p.snapshot = { ...frame, life: exposureTime, charge }
+  if (charge > 0.25) sfx('shutter', p, 1.15 - 0.3 * charge, 0.35 + 0.65 * charge)
   // Ordenar por distancia para los bonos de primer impacto. Las crías que
   // nacen a raíz de una baja quedan fuera de esta exposición.
   const targets = (r.mobs || [])
@@ -198,6 +238,9 @@ function takePhoto(b, wide) {
     b.vx = e.x - frame.x
     b.vy = e.y - frame.y
     resolveImpact(b, e)
+    if (charge < 1 || e.k === FOE.jefe || e.hp <= 0) continue
+    e.frozen = Math.max(e.frozen || 0, lensFreeze)
+    e.frozenFor = Math.max(e.frozen, lensFreeze)
   }
   endBullet(b)
 }

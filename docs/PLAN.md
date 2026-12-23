@@ -22,17 +22,30 @@ La v36 es la referencia para comparar los próximos ataques, los objetos y las p
 - [x] **Hodor.** Alterna las manos. Six seven exige 1 s quieto, sin atacar ni hacer dash. Un impacto, aunque lo absorba el escudo de vida, cancela el gesto y consume la carga. Al completarlo limpia las balas y concede 5 s de invulnerabilidad.
 - [x] **Fede C.** El cono base cubre 60° hasta 218 unidades. Hace 6,4 de daño base cada 0,38 s, manteniendo un daño por segundo similar contra un blanco. La ráfaga duplica la cadencia por 5 s. La afinidad ensancha el encuadre. Las paredes cortan la foto.
 - [x] **Cámara Full Frame.** Activable independiente, reutilizable. Congela toda la sala, incluidos los ataques pendientes de los jefes. Los proyectiles en vuelo siguen activos.
-- [x] **Facu.** La pelota vuelve al pie en un arco de 0,18 a 0,55 s. La llamada cruza obstáculos y no causa daño. Un rebote natural conserva su medio daño.
+- [x] **Facu.** La pelota vuelve al pie en un arco de 0,18 a 0,55 s. La llamada cruza obstáculos, golpea con toda la fuerza de la patada a cada rival del camino y se recarga en 8 s. Un rebote natural conserva su medio daño.
 - [x] **Segundo bloque de combate.** Odella, Mautone, Fahrmut, Fede S, Colo, Andy y el básico de Belén. Crochet se conserva. Se probaron los diez personajes. Queda ajustar el balance con partidas de personas.
 - [x] **Objetos y economía.** Linterna, Café, La Gotita, Partner de Twitch, Multiherramienta y monedas por baja.
 - [x] **Segunda tanda de objetos.** Chumbera, Raid, Cuadro Misterioso, Barra de Odella y Escudo Hyliano, que reemplaza a la Carta Misteriosa. El Maple pasa a Raro y el nivel Dorado se llama Legendario.
 - [x] **Seis enemigos redibujados.** Avispa, Gemelo, Ariete, Péndulo, Francotirador y Hélice, en `enemigos2.png`.
 - [x] **Duelo de Las Caras.** Rival opcional en la sala de la fuente. El chat cruza la sala con un hueco, vuelve con lag a su marca y dispara en los cuatro ejes. Premio a elegir entre dos objetos.
+- [x] **Banda sonora nueva.** Siete temas de dos a tres minutos, con las melodías originales, secciones nuevas y tema propio para el duelo. Ajustes → Banda sonora permite volver a la clásica.
+- [x] **Efectos de sonido.** Ataque, golpe y caída de cada rival, dos sonidos por jefe, sala, objetos y menús. Se apagan con la banda clásica.
+- [x] **Tienda más clara.** Monedas en grande, precio con moneda, lo que falta en cada carta y cuánto queda después de comprar.
+- [x] **Dados de Colo.** D6 que ruedan y un D20 con el número que salió, con un aspecto por resultado. Las reglas no cambiaron.
+- [x] **Aviso de Las Caras.** Siempre se abre detrás del jefe del piso 2. Ahora el cartel late y la ayuda lo indica hasta que entrás.
+- [x] **Tiros con inercia.** Con las flechas, el proyectil hereda el 55 % de la marcha lateral, hasta unos 11° a velocidad normal. No afecta al mouse, al táctil ni a los ataques de área.
+- [x] **Todo desbloqueado para probar.** `allItems` libera los objetos y muestra el Archivo completo. Hay que apagarlo antes de una versión final.
+- [x] **Foto con carga.** La cámara de Fede C carga al no disparar, con rendimiento decreciente. A tope congela 0,5 s a los comunes. El ataque se ve como un destello que sale de la cámara.
+- [x] **Andy, joysticks del caos.** Combo de tres golpes como Kratos, con estela de fuego. Pasa de 6 a 8 vidas y de 38° a 58° por lado. El remate en línea llega a 176.
+- [x] **Carga de poderes.** Un costo por personaje, medido con y sin poder. Los objetos que dan energía no cambian.
+- [x] **Escudo visible.** Burbuja por cada golpe que podés bloquear, que se rompe al usarla.
+- [x] **Diagonales con teclado.** Facu conserva la diagonal 0,15 s al soltar y Fede C, con carga, espera 0,07 s la segunda flecha.
+- [x] **Guille redibujado.** Nuevo sprite en `amigos.png`, a partir de su foto.
 - [ ] **Final secreto.** El Cuadro Misterioso abre una pantalla antes del final. Falta definir qué pasa ahí.
 - [x] **Escenarios.** Patio, Fortín, Depósito y El Ciber de Hodor, con selector de ambiente en Inicio Rápido. Las Caras queda conectada al segundo jefe. Los fondos tienen la misma resolución que los originales.
 - [x] **Trazado al azar.** Ocho salas por piso con una forma distinta en cada uno, en `src/js/game/layout.js`. El mapa se descubre al avanzar y Ubicación en vivo lo revela.
 - [ ] **Salas secretas.** Propuesta, sin definir.
-- [x] **Puertas.** Cada ambiente tiene su puerta, visible solo donde hay salida. Cierran durante el combate y abren con la espera de un segundo. La parrilla de La barbacoa es más chica y deja libre el centro. Todos los ambientes tienen muros laterales, y las puertas de los costados van apoyadas en ellos.
+- [x] **Puertas.** Cada ambiente tiene su puerta, visible solo donde hay salida. Cierran durante el combate y abren con la espera de un segundo. La parrilla de La barbacoa es más chica y deja libre el centro. Todos los ambientes tienen muros laterales, y las puertas de los costados tienen dibujo propio, sin deformar.
 - [x] **Bloques más chicos.** Ocupan un cuarto de lo que ocupaban y se pueden rodear por los cuatro lados.
 
 Los tiempos, el daño, el alcance y las reglas de interrupción sin valor previo son ajustes iniciales para probar. Las secciones siguientes distinguen la base v33 del alcance total pedido.
@@ -200,7 +213,7 @@ Mostrar **Inicio Rápido** en el menú principal, con o sin partida guardada y t
 
 - **Odella** lanza una botella por ataque. La ronda apunta a rivales visibles por turnos cada 0,12 s y fija el lugar de caída al soltar cada botella. Cada una hace 8 de daño en un radio de 54. La animación termina al despejar la sala y se corta al salir.
 - **Mautone** dispara cada 0,29 s. La munición real atraviesa enemigos y se detiene en las paredes. **Fede S** tira cartas cada 0,216 s y conserva su carga si intenta curarse con la vida completa. **Belén** lanza un ovillo cada 0,32 s.
-- **Fahrmut** grita cada 0,30 s con un alcance de 88 que pasa a 176 con la especial. **Andy** alcanza 144 con los dos cables. Pasa de 0,32 s por ataque a 0,16 s. Ambos pueden alcanzar varios blancos, una sola vez a cada uno por ataque.
+- **Fahrmut** grita cada 0,30 s con un alcance de 88 que pasa a 176 con la especial. **Andy** alcanza 144 con cada barrido y 176 con el remate. Pasa de 0,32 s por ataque a 0,16 s. Ambos pueden alcanzar varios blancos, una sola vez a cada uno por ataque.
 
 ## Colo · tres dados distintos
 

@@ -15,6 +15,33 @@ function fitCanvas() {
 }
 fitCanvas()
 
+const reported = new Set()
+function reportOnce(error) {
+  if (reported.has(error.message)) return
+  reported.add(error.message)
+  console.error(error)
+}
+
+// Descarta los estados que un error dejó abiertos, sin borrar la imagen.
+function resetCanvas() {
+  for (let i = 0; i < 50; i++) g.restore()
+  g.setTransform(fitted / 640, 0, 0, fitted / 640, 0, 0)
+  g.globalAlpha = 1
+  g.globalCompositeOperation = 'source-over'
+}
+
+// Si una pieza falla, el resto de la escena se dibuja igual.
+function drawSafely(draw) {
+  const place = g.getTransform?.()
+  try {
+    draw()
+  } catch (error) {
+    reportOnce(error)
+    resetCanvas()
+    if (place) g.setTransform(place)
+  }
+}
+
 const textures = []
 // `scale` permite achicar un archivo sin tocar las tablas de recortes, que usan el original.
 function texture(src, scale = 1) {

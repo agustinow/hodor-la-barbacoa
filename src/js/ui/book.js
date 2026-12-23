@@ -93,7 +93,7 @@ function book() {
     ids.slice(sheet * 18, sheet * 18 + 18).forEach((i, j) => {
       let x = 26 + (j % 6) * 56,
         y = 158 + Math.floor(j / 6) * 60,
-        seen = db.seen[i],
+        seen = allItems || db.seen[i],
         on = hot(x, y, 51, 54, () => (inspect = i))
       plate(x, y, 51, 54, on ? '#342747' : '#19152c', inspect === i ? gold : edge)
       if (seen) {
@@ -102,7 +102,7 @@ function book() {
       } else head('?', x + 25, y + 26, 21, dim, 'center')
     })
     plate(376, 158, 238, 174)
-    const known = db.seen[inspect],
+    const known = allItems || db.seen[inspect],
       q = loot[inspect],
       c = tiers[q.tier].color
     if (known) {

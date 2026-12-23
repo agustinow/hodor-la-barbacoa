@@ -16,6 +16,25 @@ function icon(i, x, y, s) {
   drawFit(objects, u, v, end - u, b - v, x, y, s)
 }
 
+function coinIcon(x, y, size) {
+  g.save()
+  g.translate(x, y)
+  g.scale(size, size)
+  dot(0, 1, 6, '#af5736')
+  dot(0, 0, 5.4, gold)
+  dot(0, 0, 3.7, '#bc6929')
+  poly(
+    [
+      [-1, -3],
+      [1, -3],
+      [1, 3],
+      [-1, 3],
+    ],
+    cream,
+  )
+  g.restore()
+}
+
 const photoItems = [ITEM.chumbera, ITEM.raid, ITEM.cuadro, ITEM.barraOdella, ITEM.escudoHyliano]
 const gearTiles = {
   [ITEM.linterna]: 0,

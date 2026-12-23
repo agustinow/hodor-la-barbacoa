@@ -10,7 +10,7 @@ for (const [k, type] of rivals.entries()) {
   p.power = 0
   const hp = e.hp
   hit(e, 3.71)
-  check(e.hp === hp - 3.71 && p.power === 3.71 * 0.16, 'daño de referencia')
+  check(e.hp === hp - 3.71 && p.power === (3.71 * 0.16) / heroes[hero].cost, 'daño de referencia')
   if (k === FOE.murcielago) {
     hit(e, 100)
     check(

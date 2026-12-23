@@ -40,7 +40,7 @@ const context = {
     },
   },
   document: { hidden: false },
-  db: { sound: true },
+  db: { sound: true, classicAudio: true },
   state: 'title',
   run: { z: 0 },
   r: { clear: true },
@@ -48,7 +48,8 @@ const context = {
   console,
   save() {},
   clamp: (x, a, b) => Math.min(b, Math.max(a, x)),
-  isBossFight: () => context.r.kind === 'boss',
+  isBossFight: () => context.r.kind === 'boss' || context.r.duel === 'on',
+  isDuel: () => context.r.duel === 'on',
   mode(s) {
     context.state = s
   },
@@ -110,7 +111,39 @@ const frame = async () => {
   await frame()
   assert(run('mixer.gain.value') > 0)
   assert.equal(new Set(requests).size, 6)
-  console.log('OK · seis pistas, jefes, volumen, pausa, cambio rápido y pestaña oculta')
+
+  // Cambiar de banda en medio de un tema carga la otra versión, y volver recupera la anterior.
+  const heard = () => run('playing.source.buffer.id')
+  run('setClassic(false)')
+  await frame()
+  await frame()
+  assert.equal(heard(), 'assets/music/nueva/4.mp3')
+  assert.equal(active.size, 1)
+  context.state = 'play'
+  for (let z = 0; z < 5; z++) {
+    context.run.z = z
+    context.r = { clear: false, kind: 'fight' }
+    await frame()
+    assert.equal(heard(), 'assets/music/nueva/' + (z + 1) + '.mp3')
+    context.r.kind = 'boss'
+    await frame()
+    assert(Math.abs(run('playing.source.offset') - 56) < 1e-9 && run('playing.source.loopStart') === 56)
+  }
+  context.run.z = 1
+  context.r = { clear: false, kind: 'faces', duel: 'on' }
+  await frame()
+  await frame()
+  assert.equal(heard(), 'assets/music/nueva/6.mp3')
+  run('setClassic(true)')
+  await frame()
+  await frame()
+  assert.equal(heard(), 'assets/music/2.mp3')
+  assert.equal(run('playing.source.offset'), 60)
+  run("setClassic(false);mode('album');playSong(6);setClassic(true)")
+  await frame()
+  assert.equal(run('listening'), 5)
+  assert.equal(active.size, 1)
+  console.log('OK · dos bandas, jefes, duelo, volumen, pausa, cambio rápido y pestaña oculta')
 })().catch(e => {
   console.error(e)
   process.exitCode = 1

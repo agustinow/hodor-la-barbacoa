@@ -32,7 +32,7 @@ const powers = {
   [HERO.fedeC]() {
     p.special = 5
     p.cd = Math.min(0, p.cd)
-    toast('RÁFAGA · Doble cadencia de fotos durante 5 s')
+    toast('RÁFAGA · Fotos y carga al doble por 5 s')
   },
   [HERO.andy]() {
     p.special = 5

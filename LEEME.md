@@ -7,7 +7,7 @@ Roguelite de navegador en Canvas y JavaScript, sin dependencias. Hodor apela su 
 ## Jugar
 
 - **Desde las fuentes:** `npm run serve` y abrí http://localhost:8000. También podés abrir `src/index.html` directamente, pero algunos navegadores bloquean la música.
-- **Sin servidor:** `npm run build` genera `Hodor-Contraataque.html`, un único archivo de unos 29 MB que funciona sin conexión.
+- **Sin servidor:** `npm run build` genera `Hodor-Contraataque.html`, un único archivo de unos 58 MB que funciona sin conexión.
 
 El guardado queda en el navegador, en `barbacoa.v1`. Depende del perfil y de la dirección desde la que abrís el juego.
 
@@ -49,10 +49,11 @@ Las listas de `js/data` definen los identificadores del guardado. Agregá siempr
 - **Imágenes:** editá el PNG en `art/originales`, después `npm install --no-save sharp` y `npm run images`. Las que se dibujan chicas se achican según el número de `src/js/render/textures.js`.
 - **Fondo de la casa:** `npm install --no-save @napi-rs/canvas` y `node tools/house.cjs`. Regenera el PNG original y sus obstáculos. Después convertilo con el paso anterior.
 - **Fondos:** los de `art/originales/baja` se ampliaron con Real-ESRGAN (modelo `realesrgan-x4plus`) y se guardaron a 2560 × 1440. El de la casa se dibuja directo a esa calidad. Las escenas generadas en `generadas` siguen el mismo camino. El centro de la pared del fondo queda libre para la puerta, y los muros laterales ocupan los 34 puntos que nadie pisa. Las Caras se dibuja por código en `fountain.js`.
-- **Puertas:** `puertas.png` trae una por ambiente, de frente. `src/js/render/doors.js` la apoya en los muros laterales y la abre al habilitarse la salida. Si cambiás la hoja, actualizá los recortes de `doorTiles`.
+- **Puertas:** `puertas.png` trae una por ambiente, de frente. `puertas-lado.png` trae las de los costados, anchas y bajas, en el mismo orden. Se rebaten con el muro, sin estirarlas. `src/js/render/doors.js` las dibuja y las abre al habilitarse la salida. Si cambiás la hoja, actualizá los recortes de `doorTiles`.
 - **Resolución:** el lienzo usa los píxeles reales de la pantalla, hasta 3024 de ancho. Si el equipo no llega, baja solo (`watchPace` en `main.js`).
 - **Animaciones:** `src/js/render/anim.js` observa la partida y guarda el estado visual. No cambia reglas ni se guarda. Los movimientos de cada enemigo están en `foes.js`.
-- **Música:** `python3 tools/music/producir.py`, con NumPy, SciPy y FFmpeg. Acepta números de tema del 0 al 5. La composición está en `partitura.py`.
+- **Música:** `python3 tools/music/producir.py`, con NumPy, SciPy y FFmpeg. Acepta números de tema del 0 al 5. La composición está en `partitura.py`. La banda nueva sale de `producir_nueva.py` y `partitura_nueva.py`, con temas del 0 al 6, y se guarda en `src/assets/music/nueva`.
+- **Efectos:** `src/js/core/sfx.js` los sintetiza al sonar por primera vez y `listen.js` decide cuándo, mirando la partida sin tocar las reglas. En Banda sonora, «Clásica» vuelve a la música y los efectos de antes.
 
 ## Controles
 
@@ -82,6 +83,7 @@ En iPhone, si Safari no permite pantalla completa, usá Compartir → Agregar a 
 ### Combate
 
 - El dash se recarga en 1,05 s y podés girar durante el movimiento. Atravesar una bala o un rival es una contra: devuelve tres tiros, da energía y acelera la cadencia.
+- Con las flechas, los proyectiles heredan parte de tu movimiento: si subís mientras tirás a la derecha, salen un poco hacia arriba. Con mouse o táctil van a donde apuntaste.
 - Las paredes frenan los disparos. Los rombos son balas rápidas y los círculos, lentas.
 - Las flechas en el piso marcan una carga. Si el rival choca, queda aturdido. Las franjas y los círculos se cierran antes del impacto.
 - Al perder la mitad de la vida, el jefe cambia de fase y puede anunciar una descarga radial con una corona de luces.
@@ -106,6 +108,7 @@ En iPhone, si Safari no permite pantalla completa, usá Compartir → Agregar a 
 - Espermatrago se consume al recogerlo. Tiene 50 % de dar dos pasivos y 50 % de sacarte una copia al azar.
 - La Multiherramienta de Mautone comparte el sorteo Legendario. R alterna entre tijera, tornillo y pinza con un segundo de espera. El modo aparece en la ranura y se conserva al continuar.
 - Acercate a las monedas que sueltan los enemigos para juntarlas. Podés volver a buscarlas hasta que cambies de piso. Los jefes sueltan tres. Partner de Twitch reduce a la mitad los precios de objetos y servicios, redondeando hacia arriba. Se aplica después del Emulador.
+- Mientras dure la etapa de pruebas, todos los objetos están disponibles desde el principio. Se cambia con `allItems` en `goals.js`.
 - Munchkin cambia una oferta por piso, con R o su botón.
 
 ### Personajes
@@ -118,18 +121,22 @@ En iPhone, si Safari no permite pantalla completa, usá Compartir → Agregar a 
 | Fahrmut | 4 | A todo pulmón · doble alcance del grito por 5 s | Vencé al jefe de Mafia |
 | Fede S | 6 | Curación · recupera hasta tres vidas | Comprá en tres pisos |
 | Colo | 5 | 20 natural · todos los dados de ataque dan 20 por 5 s | Superá tres desafíos |
-| Fede C | 5 | Ráfaga · el doble de fotos por 5 s | Desde el comienzo |
-| Andy | 6 | Turbo · los dos joysticks atacan al doble de velocidad por 5 s | Desde el comienzo |
+| Fede C | 5 | Ráfaga · el doble de fotos y de carga por 5 s | Desde el comienzo |
+| Andy | 8 | Turbo · los dos joysticks atacan al doble de velocidad por 5 s | Desde el comienzo |
 | Belén | 5 | Tres ovillos frenan balas por 6 s | Desde el comienzo |
 | Facu | 6 | Llama la pelota en vuelo o desde el piso | Desde el comienzo |
 
 Si a Hodor le pegan durante el gesto pierde la carga, aunque el escudo absorba el golpe.
 
-Colo tira un D20 cada cuatro ataques. Del 1 al 4 suma un rebote, del 5 al 9 atraviesa un rival más, del 10 al 14 suma 50 % de daño y del 15 al 19 hace el doble. Con un 20 duplica el daño y alcanza también a los rivales cercanos. El objeto Dados del Colo y la mesa de la sala de amigo conservan sus propias tiradas.
+Colo tira un D20 cada cuatro ataques. Del 1 al 4 suma un rebote, del 5 al 9 atraviesa un rival más, del 10 al 14 suma 50 % de daño y del 15 al 19 hace el doble. Con un 20 duplica el daño y alcanza también a los rivales cercanos. Los tiros comunes son D6 y el cuarto es un D20 con su número, con color y estela según el resultado. El objeto Dados del Colo y la mesa de la sala de amigo conservan sus propias tiradas.
 
-Fede C hace daño en cono con el ataque básico. Su especial acelera las fotos. Cualquier personaje puede equiparse la Cámara Full Frame y usar R para congelar a los enemigos de toda la sala 3 s y a los jefes 1 s. Recarga en 3 salas o en 2 con Overclock. Se puede volver a usar cada vez que se recarga.
+Andy revolea dos joysticks del cable en un combo: un brazo, el otro y los dos en línea, con más alcance y 75 % más de daño. Si para un segundo, vuelve a empezar.
 
-Facu carga la patada en 1,4 s, o 1,12 s con la M4. Hace 5 de daño con un toque y 28 a carga completa. Si erra, tiene que recoger la pelota o llamarla.
+Cada poder carga a su ritmo según lo que vale (`cost` en `heroes.js`). Curación es el más lento, con el doble de lo normal, y Crochet el más rápido.
+
+Fede C hace daño en cono con el ataque básico. Si dejás de disparar, la cámara carga: en un segundo la foto pega casi cinco veces más y a los tres llega al tope, seis veces, y congela medio segundo a los enemigos comunes. Su especial acelera las fotos y la carga al doble. Cualquier personaje puede equiparse la Cámara Full Frame y usar R para congelar a los enemigos de toda la sala 3 s y a los jefes 1 s. Recarga en 3 salas o en 2 con Overclock. Se puede volver a usar cada vez que se recarga.
+
+Facu carga la patada en 1,4 s, o 1,12 s con la M4. Hace 5 de daño con un toque y 28 a carga completa. Si erra, tiene que recoger la pelota o llamarla. Al llamarla golpea a los rivales del camino con toda la fuerza de la patada, y se recarga en 8 s.
 
 ## Publicar
 

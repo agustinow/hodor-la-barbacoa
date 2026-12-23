@@ -133,11 +133,11 @@ function resume() {
 const roomState = {
   zero: [
     'cast', 'cd', 'dc', 'yarn', 'shutter', 'vx', 'vy', 'kick', 'buffered',
-    'riposte', 'focused', 'stride', 'pulse', 'dash', 'cycle', 'blend', 'charge', 'wallCount',
+    'riposte', 'focused', 'stride', 'pulse', 'dash', 'cycle', 'blend', 'charge', 'wallCount', 'drift', 'lens', 'keyAge', 'rest',
     'quest', 'remote', 'dice', 'solo', 'streak', 'aimTime', 'fan', 'fanRest',
     'walkCharge', 'safeDash', 'seeds', 'hitCount', 'echo', 'special', 'burst', 'move',
   ],
-  none: ['waitingAt', 'lamp', 'round', 'throwPose', 'rollResult', 'hand', 'snapshot', 'aimed', 'sight', 'bearing', 'kickAim', 'sword', 'zone', 'smoke', 'puddle'],
+  none: ['waitingAt', 'lamp', 'round', 'throwPose', 'rollResult', 'hand', 'snapshot', 'aimed', 'sight', 'bearing', 'kickAim', 'diagonal', 'pendingAim', 'sword', 'zone', 'smoke', 'puddle'],
   off: ['meal', 'boots', 'dm', 'powered', 'decoy', 'oguri', 'guard', 'rolled'],
 }
 

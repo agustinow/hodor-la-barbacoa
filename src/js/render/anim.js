@@ -13,6 +13,8 @@ const anim = {
   land: 0,
   recoil: 0,
   power: 0,
+  shieldUp: 0,
+  shieldDown: 0,
   coin: 0,
   stance: 0,
   slide: 0,
@@ -22,7 +24,19 @@ const anim = {
   hearts: [],
 }
 const ages = ['screen', 'notice', 'banner', 'cleared', 'cards']
-const timers = ['hurt', 'blink', 'heal', 'land', 'recoil', 'power', 'coin', 'stance', 'slide']
+const timers = [
+  'hurt',
+  'blink',
+  'heal',
+  'land',
+  'recoil',
+  'power',
+  'shieldUp',
+  'shieldDown',
+  'coin',
+  'stance',
+  'slide',
+]
 const slideTime = 0.36
 const before = {}
 let ghosts = []
@@ -63,13 +77,22 @@ function newRoom() {
   pops = []
   anim.hearts = []
   anim.look = anim.aim = null
-  anim.stance = anim.hurt = anim.blink = 0
+  anim.stance = anim.hurt = anim.blink = anim.shieldUp = anim.shieldDown = 0
   anim.banner = 0
   anim.cleared = exitsOpen() ? 9 : 0
 }
 
 function remember() {
-  Object.assign(before, { p, r, hp: p.hp, money: p.money, shots: p.shots, dash: p.dash, power: p.power })
+  Object.assign(before, {
+    p,
+    r,
+    hp: p.hp,
+    shield: p.shield || 0,
+    money: p.money,
+    shots: p.shots,
+    dash: p.dash,
+    power: p.power,
+  })
   Object.assign(before, { open: exitsOpen(), pending: r.pending, step: footstep() })
 }
 
@@ -84,6 +107,8 @@ function watchPlayer(dt) {
     for (let i = Math.max(0, p.hp); i < before.hp; i++) anim.hearts.push({ i, age: 0, life: 0.5 })
   } else if (p.hp > before.hp) anim.heal = 0.45
   if (p.money > before.money) anim.coin = 0.3
+  if (p.shield > before.shield) anim.shieldUp = 0.4
+  if (p.shield < before.shield) anim.shieldDown = 0.45
   if (p.shots > before.shots) anim.recoil = 0.12
   if (before.power >= 100 && p.power < 50 && hero !== HERO.facu && !p.cast) {
     anim.power = 0.55
@@ -182,6 +207,7 @@ function dust(n, vx, vy) {
 
 // Un rival derrotado deja una silueta que sale despedida. Los jefes estallan por partes.
 function farewell(e) {
+  deathSound(e)
   const isBoss = e.k === FOE.jefe
   ghosts.push({
     boss: isBoss,

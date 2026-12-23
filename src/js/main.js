@@ -33,6 +33,11 @@ function frame(now) {
   wait -= dt
   music()
   animate(dt)
+  try {
+    listen()
+  } catch (error) {
+    reportOnce(error)
+  }
   if (anim.freeze > 0) {
     anim.freeze -= dt
     dt = 0
@@ -46,9 +51,9 @@ function frame(now) {
   try {
     draw()
   } catch (error) {
-    console.error(error)
-    fitted = 0
-    fitCanvas()
+    // Conserva lo que se llegó a dibujar en lugar de dejar la pantalla negra.
+    reportOnce(error)
+    resetCanvas()
   }
 }
 

@@ -1,9 +1,13 @@
+// Para las pruebas, todos los objetos están disponibles desde el principio. En `false` vuelven
+// los tres que se desbloquean con logros y el Archivo oculta lo que no viste.
+let allItems = true
+const newItem = name => (allItems ? name + ' disponible' : 'Nuevo objeto: ' + name)
 // El orden es el del guardado.
 // prettier-ignore
 const goals = [
-  ['bienvenido', 'Bienvenido', 'Limpiá tu primera sala.', 'Desbloquea Visto'],
-  ['cardio', 'Cardio por contrato', 'Aceptá la caminata y cumplí la cuota.', 'Desbloquea Cable auxiliar'],
-  ['sinTocar', 'Sin tocar', 'Ganale a un jefe sin recibir daño.', 'Desbloquea Púa de Odella'],
+  ['bienvenido', 'Bienvenido', 'Limpiá tu primera sala.', newItem('Visto')],
+  ['cardio', 'Cardio por contrato', 'Aceptá la caminata y cumplí la cuota.', newItem('Cable auxiliar')],
+  ['sinTocar', 'Sin tocar', 'Ganale a un jefe sin recibir daño.', newItem('Púa de Odella')],
   ['banda', 'La banda', 'Reuní a los tres gatos.', 'Final especial disponible'],
   ['sinAntecedentes', 'Sin antecedentes', 'Derrotá al tribunal.', 'Odella y modo Pesadilla'],
   ['unaMas', 'Una más y cierro', 'Ganale al tribunal con Odella.', 'Mautone'],
@@ -23,7 +27,7 @@ const goals = [
   ['inventarioLleno', 'Inventario lleno', `Descubrí los ${activeIds.length} objetos.`, 'Archivo completo'],
 ].map(([key, name, task, reward]) => ({ key, name, task, reward }))
 const GOAL = Object.fromEntries(goals.map((q, i) => [q.key, i]))
-// Objetos que aparecen en las ofertas después de cada logro.
+// Objetos que aparecen en las ofertas después de cada logro, salvo que `allItems` los libere.
 const locks = {
   [ITEM.visto]: GOAL.bienvenido,
   [ITEM.cableAuxiliar]: GOAL.cardio,

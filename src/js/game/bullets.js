@@ -137,9 +137,14 @@ function intercepted(b) {
     for (let j = 0; j < 3; j++)
       if (dist(b, yarnBall(j)) < 9 + b.size) {
         sparks(b.x, b.y, ice, 5)
+        sfx('clang', b, 1.3, 0.6)
         return true
       }
-  for (let i = 0; i < has(ITEM.escudoHyliano); i++) if (dist(b, orbit(i)) < 18) return true
+  for (let i = 0; i < has(ITEM.escudoHyliano); i++)
+    if (dist(b, orbit(i)) < 18) {
+      sfx('clang', b)
+      return true
+    }
   return false
 }
 
@@ -220,6 +225,7 @@ function hitWall(b, from) {
   }
   if (b.bounce-- <= 0) {
     if (block) sparks(b.x, b.y, b.c, 2)
+    if (block && !b.back) sfx('wall', b)
     return 'fin'
   }
   if (block) {
@@ -237,6 +243,8 @@ function resolveImpact(b, e) {
   const counts = b.main && !(e.gate > 0),
     d = rangedDamage(e, b) * (b.main ? mainBoost(b, e, counts) : 1)
   hit(e, d)
+  if (b.crit) sfx('crit', e)
+  if (b.roll) dieImpact(b, e)
   if (counts) {
     mainImpact(b, e, d, e.hp <= 0)
     if (b.roll === 20 && !b.detonated) {

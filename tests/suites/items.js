@@ -30,6 +30,10 @@
     db.ach = {}
     db.seen = {}
     fresh(0)
+    const locked = Object.keys(locks).map(Number)
+    ok(allItems && locked.every(i => pool().includes(i)), 'todo disponible para probar')
+    allItems = false
+    ok(!locked.some(i => pool().includes(i)), 'desbloqueos por logro')
     for (let i = 0; i < 300; i++) {
       const ids = offer()
       ok(
@@ -37,6 +41,7 @@
         'oferta única y habilitada',
       )
     }
+    allItems = true
     ok(activeIds.length === new Set(activeIds).size && activeIds.every(i => tiers[loot[i].tier]), 'catálogo')
     ok(price(0) === 3 && price(3) === 5 && price(4) === 7 && price(5) === 10, 'precios')
     give(13)

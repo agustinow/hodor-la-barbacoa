@@ -119,3 +119,34 @@ act()
 check(state === 'dice', 'dados disponibles después del gato')
 goBack()
 check(state === 'play' && hasDiceTable(), 'cancelar sin gastar')
+
+// La tienda avisa lo que no alcanza antes de tocar, y cuánto queda después de comprar.
+{
+  const texts = []
+  const real = label
+  label = (s, ...rest) => {
+    texts.push(String(s))
+    real(s, ...rest)
+  }
+  hero = 0
+  start()
+  choose(0)
+  enter(run.rooms.findIndex(q => q.kind === 'shop'))
+  act()
+  choices = r.stock = [ITEM.boletera, ITEM.chumbera, ITEM.guitarra]
+  const read = (money, at) => {
+    p.money = money
+    cursor = at
+    texts.length = 0
+    draw()
+    return texts.join(' | ')
+  }
+  let seen = read(6, 0)
+  check(seen.includes('TUS MONEDAS') && seen.includes('TE QUEDAN 3'), 'monedas y vuelto')
+  check(seen.includes('TE FALTAN 1') && seen.includes('TE FALTAN 4'), 'aviso antes de tocar')
+  seen = read(6, 2)
+  check(seen.split('TE FALTAN 4').length === 3, 'aviso también en la billetera')
+  seen = read(20, 1)
+  check(!seen.includes('TE FALTAN') && seen.includes('TE QUEDAN 13'), 'alcanza para todo')
+  label = real
+}

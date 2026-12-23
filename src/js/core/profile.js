@@ -77,7 +77,7 @@ function toast(s) {
 function award(i) {
   if (!db.ach[i]) {
     db.ach[i] = 1
-    toast('★ ' + goals[i].name + '  ·  ' + goals[i].reward)
+    toast('★ Logro «' + goals[i].name + '»  ·  ' + goals[i].reward)
     tone(660, 0.24)
     save()
   }

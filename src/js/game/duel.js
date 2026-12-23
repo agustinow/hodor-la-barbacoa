@@ -41,7 +41,7 @@ function snapBack(e) {
   sparks(e.x, e.y, ice, 10)
   Object.assign(e, { x, y, lag: null, dash: 0, tell: 0, range: null, stun: 0.35 })
   ring(e, e.hp < e.max / 2 ? 14 : 10, angle(e, p) + 0.2, 108)
-  tone(720, 0.12, 'square', 0.04, 180)
+  if (!modernAudio()) tone(720, 0.12, 'square', 0.04, 180)
 }
 
 // Una columna de mensajes cruza la sala y deja un solo hueco. Pasa por encima de la fuente.
@@ -65,7 +65,7 @@ function chatWave(dt) {
       const from = { x: c.side > 0 ? 36 : 604, y }
       bullet(bad, from, c.side > 0 ? 0 : pi, 122, 1, red, 4, 6).chat = chatWords[i++ % chatWords.length]
     }
-  tone(520, 0.07, 'square', 0.03, 640)
+  if (!modernAudio()) tone(520, 0.07, 'square', 0.03, 640)
 }
 
 function winDuel() {

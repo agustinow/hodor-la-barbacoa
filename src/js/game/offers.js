@@ -1,7 +1,7 @@
 function pool() {
   return activeIds.filter(
     i =>
-      (!(i in locks) || db.ach[locks[i]]) &&
+      (allItems || !(i in locks) || db.ach[locks[i]]) &&
       (!has(i) || (stackable.includes(i) && has(i) < 2)) &&
       (i !== ITEM.pirateria || copies().length) &&
       (i !== ITEM.barrita || !p.bar) &&
