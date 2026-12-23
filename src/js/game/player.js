@@ -73,7 +73,7 @@ function movePlayer(dt) {
   let { x, y } = walk(),
     l = Math.hypot(x, y)
   const gear = Math.min(1.3, 1 + 0.08 * has(ITEM.championes) + 0.15 * has(ITEM.chancletas))
-  let speed = walkSpeed * gear * Math.min(1, l)
+  let speed = walkSpeed * gear * (has(ITEM.cafe) ? 1.1 : 1) * Math.min(1, l)
   if (p.dash > 0) {
     if (l) {
       // El dash gira hacia donde apunta la marcha.

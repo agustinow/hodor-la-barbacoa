@@ -1,4 +1,5 @@
 const airsoftRate = () => (has(ITEM.m4) ? 1.25 : 1)
+const coffeeRate = () => (has(ITEM.cafe) ? 1.15 : 1)
 const ballInPlay = () => shots.some(b => b.ball)
 
 function shoot(dt) {
@@ -23,7 +24,9 @@ function shoot(dt) {
   p.charge = 0
   // Conservar la fracción de cuadro sobrante en las ráfagas de la M4.
   const carry =
-    !kicking && (has(ITEM.m4) || hero === HERO.fedeC || hero === HERO.andy) && p.cd > -dt ? p.cd : 0
+    !kicking && (has(ITEM.m4) || has(ITEM.cafe) || hero === HERO.fedeC || hero === HERO.andy) && p.cd > -dt
+      ? p.cd
+      : 0
   p.cd = carry + shotDelay()
   if (has(ITEM.visto)) {
     p.burst = 0.06
@@ -35,7 +38,10 @@ function shotDelay() {
   const fast = p.special > 0 && (hero === HERO.fedeC || hero === HERO.andy),
     tempo = (fast ? 0.5 : 1) * (p.riposte > 0 && !(fast && hero === HERO.fedeC) ? 0.63 : 1),
     base = weaponDelay[hero] ?? 0.216,
-    rate = (1 + 0.2 * has(ITEM.rtx3080)) * (p.solo > 0 ? 1.25 : 1) * (hero === HERO.facu ? 1 : airsoftRate())
+    rate =
+      (1 + 0.2 * has(ITEM.rtx3080)) *
+      (p.solo > 0 ? 1.25 : 1) *
+      (hero === HERO.facu ? 1 : airsoftRate() * coffeeRate())
   return (tempo * base) / rate
 }
 
@@ -79,7 +85,16 @@ function fire(a, charge = 0) {
     volley = { hit: false, a, crits: new Set(), remaining: 1 },
     origin = { x: p.x, y: p.y }
   if (wide) p.aimTime = 0
-  const main = { main: true, crit, boom, origin, base, volley, d: damage }
+  const main = {
+    main: true,
+    tool: has(ITEM.herramienta) ? p.tool : null,
+    crit,
+    boom,
+    origin,
+    base,
+    volley,
+    d: damage,
+  }
   if (hero === HERO.fedeC) takePhoto(main, wide)
   else {
     const b = bullet(shots, p, a, speed, damage, color, size, 1.55)
@@ -95,6 +110,8 @@ function fire(a, charge = 0) {
       releaseAt(b, { x: p.x + hand.x, y: p.y + hand.y })
     } else if (kicking) launchBall(b, a, charge, power, wide)
     else armAttack(b, a, wide)
+    // Dos blancos aun en el disparo de precisión. Munición real conserva su especial.
+    if (b.tool === 1 && !b.live && !b.swing) b.through = 1
   }
   if (p.quest > 0) bullet(shots, sideOf(p, a, 1), a, speed, damage * 0.55, ice)
   p.safeDash = 0

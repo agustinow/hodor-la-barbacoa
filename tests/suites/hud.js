@@ -95,7 +95,7 @@
   draw()
   ok(!filteredIds().length, 'Sin coincidencias')
   tap(576, 130)
-  ok(filteredIds().length === 64, 'Limpiar')
+  ok(filteredIds().length === 69, 'Limpiar')
   mode('play')
   r.mobs = [
     { k: 6, hp: 50, max: 100 },

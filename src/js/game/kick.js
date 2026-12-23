@@ -19,7 +19,7 @@ function holdKick(a, dt) {
 
 function chargeKick(dt) {
   if (p.charge >= 1) return
-  p.charge = Math.min(1, p.charge + (dt * airsoftRate()) / kickDuration)
+  p.charge = Math.min(1, p.charge + (dt * airsoftRate() * coffeeRate()) / kickDuration)
   if (p.charge >= 1 - 1e-9) {
     p.charge = 1
     tone(540, 0.105, 'triangle', 0.038, 1040)

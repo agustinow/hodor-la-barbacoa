@@ -64,7 +64,12 @@ const catalog = [
   [70, 'smashBurger', "Smash Burger", "Tus bajas con disparos causan daño alrededor.", "Raro", "Comida", "Fede C", "Pasivo"],
   [71, 'pechuga', "Pechuga de Pollo", "Tras una baja, tu próximo impacto pega +30%.", "Raro", "Comida", "Facu", "Pasivo"],
   [72, 'botines', "Botas de F5", "Tras esquivar, tu próximo impacto pega +25%.", "Raro", "Indumentaria", "Facu", "Pasivo"],
-  [73, 'm4', "M4 de Airsoft", "+25% de cadencia. Facu carga la patada un 25% más rápido.", "Raro", "Tecnología", "Mautone", "Pasivo"]
+  [73, 'm4', "M4 de Airsoft", "+25% de cadencia. Facu carga la patada un 25% más rápido.", "Raro", "Tecnología", "Mautone", "Pasivo"],
+  [74, 'linterna', "Linterna de Mautone", "El haz de luz ralentiza enemigos y balas.", "Épico", "Tecnología", "Mautone", "Pasivo"],
+  [75, 'cafe', "Café", "+10% al caminar y +15% de cadencia o carga.", "Común", "Bebida", "—", "Pasivo"],
+  [76, 'gotita', "La Gotita", "Tus ataques frenan al blanco por 1,5 s.", "Raro", "Estilo", "—", "Pasivo"],
+  [77, 'partner', "Partner de Twitch", "Tienda a mitad de precio. Redondea hacia arriba.", "Épico", "Chat", "—", "Pasivo"],
+  [78, 'herramienta', "Multiherramienta de Mautone", "R cada 1 s. Tijera divide, tornillo perfora y pinza empuja.", "Dorado", "Tecnología", "Mautone", "Activable"]
 ].map(([id, key, name, text, tier, type, owner, kind]) => ({ id, key, name, text, tier, type, owner, kind }))
 const ITEM = Object.fromEntries(catalog.map(q => [q.key, q.id]))
 const loot = Object.fromEntries(catalog.map(q => [q.id, q]))

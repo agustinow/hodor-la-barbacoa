@@ -10,6 +10,8 @@ function update(dt) {
     fromY = p.y
   player(dt)
   travel(p, p.x - fromX, p.y - fromY, playerHeight(), dt)
+  updateLamp()
+  collectCoins(dt)
   const shooting = p.sight != null || ballInPlay()
   p.idleAge = !p.walk && !p.dash && r.clear && !shooting ? (p.idleAge || 0) + dt : 0
   const resting = r.clear && !p.move && !p.dash && !held && !sticks.right && !shooting

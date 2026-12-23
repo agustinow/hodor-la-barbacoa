@@ -28,16 +28,21 @@ function spawn(k, x, y) {
   })
 }
 
+function waveSize() {
+  return 3 + Math.floor(run.z * 0.75) + (run.z === 1) + (r.kind === 'trial') + hard
+}
+
 function wave() {
   r.pending = false
   r.wave++
   p.chain = 0
   p.finishBonus = false
   p.waveHit = false
+  const first = r.mobs.length
   if (r.kind === 'boss') spawn(FOE.jefe, 320, p.y < 160 ? 255 : 121)
   else {
     const allowed = roster(),
-      count = 3 + Math.floor(run.z * 0.75) + (run.z === 1) + (r.kind === 'trial') + hard
+      count = waveSize()
     for (let j = 0; j < count; j++) {
       const at = {}
       do {
@@ -49,6 +54,8 @@ function wave() {
       sparks(at.x, at.y, red)
     }
   }
+  // Las crías e invocaciones usan spawn fuera de la oleada.
+  for (let i = first; i < r.mobs.length; i++) r.mobs[i].original = true
   tone(125, 0.35, 'triangle', 0.12, 48)
 }
 
@@ -71,6 +78,7 @@ function hit(e, d, dashKill = false) {
     if (e.k === FOE.murcielago && !e.pup && !dashKill) splitBat(e)
     run.score += e.k === FOE.jefe ? 500 : e.pup ? 5 : 25
     p.kills++
+    if (e.original) dropCoins(e)
     if (has(ITEM.pechuga)) p.meal = true
     if (linked('Gaming') && ++p.gameKills % 10 === 0) p.money++
     tone(90, 0.09, 'triangle', 0.06, 280)

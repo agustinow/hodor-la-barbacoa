@@ -5,6 +5,13 @@ const cancelUse = text => {
 
 // `use` devuelve false si no se gasta, o un texto para reemplazar el nombre en el aviso.
 const itemUses = {
+  [ITEM.herramienta]: {
+    seconds: 1,
+    use() {
+      p.tool = (p.tool + 1) % toolModes.length
+      return toolModes[p.tool].detail
+    },
+  },
   [ITEM.lamen]: { heals: true, use: () => heal(3) },
   [ITEM.metaQuest]: { combat: true, use: () => void (p.quest = 6) },
   [ITEM.muteAll]: { combat: true, cooldown: 2, use: () => void p.shield++ },
@@ -66,7 +73,8 @@ function useItem(consumable = false) {
   const id = slot(consumable ? 'Consumible' : 'Activable')
   if (id == null) return
   if (id === ITEM.munchkin) return toast('Usá Munchkin al elegir una recompensa')
-  const { heals, combat, cooldown = 3, use } = itemUses[id]
+  const { heals, combat, cooldown = 3, seconds, use } = itemUses[id]
+  if (seconds && p.toolWait > 0) return
   if (!consumable && p.cool[id]) return toast('Recarga · ' + p.cool[id] + ' salas')
   if (heals && p.hp >= p.max) return toast('Vida completa')
   if (combat && (r.clear || r.pending)) return toast('Usalo durante el combate')
@@ -75,7 +83,8 @@ function useItem(consumable = false) {
   if (consumable) {
     delete p.bag[id]
     refreshLinks()
-  } else p.cool[id] = cooldown - (linked('Tecnología') ? 1 : 0)
+  } else if (seconds) p.toolWait = seconds
+  else p.cool[id] = cooldown - (linked('Tecnología') ? 1 : 0)
   tone(690, 0.15)
   toast(message || items[id][0])
   if (r.clear) checkpoint()
@@ -104,6 +113,7 @@ function pushAway(radius, interrupt) {
 }
 
 function itemTick(dt) {
+  if (p.toolWait > 0) p.toolWait = p.toolWait - dt < 1e-9 ? 0 : p.toolWait - dt
   if (r.egg && p.hp < p.max && dist(r.egg, p) < 16) {
     heal(1)
     delete r.egg
@@ -140,6 +150,7 @@ function finishItems() {
 }
 
 function mainImpact(b, e, base, killed) {
+  gearImpact(b, e, base, killed)
   if (linked('Facu') && ++p.wallCount % 4 === 0) {
     const back = bullet(shots, e, angle(e, p), 460, base * 0.5, ice, 4, 1.2)
     back.touched.add(e)

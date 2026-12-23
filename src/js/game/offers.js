@@ -86,10 +86,10 @@ function leaveOffer() {
 }
 
 // El servicio se paga aparte y no consume la compra del objeto.
-const serviceCost = 5
+const serviceCost = () => shopPrice(5)
 function shopService(kind) {
   if (state !== 'choice' || eventType !== 'shop' || r.paid || r.service) return
-  if (p.money < serviceCost) return toast('Te faltan monedas')
+  if (p.money < serviceCost()) return toast('Te faltan monedas')
   if (kind === 'heal') {
     if (p.hp >= p.max) return toast('Ya tenés toda la vida')
     heal(2)
@@ -103,7 +103,7 @@ function shopService(kind) {
   swapId = null
   cursor = 0
   wait = 0.18
-  p.money -= serviceCost
+  p.money -= serviceCost()
   r.service = kind
   run.offer = { type: 'shop', ids: choices }
   checkpoint()

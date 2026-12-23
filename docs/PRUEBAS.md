@@ -106,3 +106,8 @@ Para revisar el paquete, ejecutar `npm test` y `npm run build:site`. Comprobar q
 - `node tests/run.cjs weapons` comprueba salida y gesto en los cuatro ejes, obstáculos y corto alcance, municiones, curación, Crochet, los veinte resultados del dado y la separación entre ecos y ataques principales. A 30, 60 y 120 Hz verifica la ronda de ocho botellas, el frente de voz y el barrido de los dos joysticks. Cubre teclado, mouse y palanca táctil simulados.
 - `npm test` pasó las 29 suites, la prueba de música y el arranque del sitio. Luego de `npm run build:site` se comprobó en Canvas el recorrido desde el título por el hub y el acceso a un jefe desde Inicio Rápido. Se revisaron secuencias de los siete personajes en combate con los sprites del juego. Queda la prueba en un teléfono físico.
 - En una muestra de desarrollo de tres semillas (2077, 2778 y 3479), el bot con Fede S ganó las tres partidas en Normal y dos de tres en Pesadilla. Ninguno de los otros nueve ganó en esa muestra. Se conserva la curación de tres vidas. El bot se aleja de enemigos cercanos y activa el poder en cuanto puede, lo que favorece la curación y perjudica al grito. Comprobar el balance con jugadores antes de ajustar números.
+
+## Objetos y economía
+
+- `gear.js` verifica descuentos y servicios, Café con Facu, dirección y obstáculos de la linterna, frenado sin acumulación, tres modos de herramienta, impactos y guardado. Prueba la recarga a 30, 60 y 120 Hz.
+- `coins.js` prueba umbrales en los cinco pisos y las dos dificultades, cambios de fase, invocaciones, premios, saldo en vuelo y reanudación de sala. En una simulación de 2.000 pisos completos por combinación con semilla inicial 2077, la media de oro base por piso fue de 14,91 a 15,17 frente a las 15 monedas fijas anteriores.

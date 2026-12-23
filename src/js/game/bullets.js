@@ -86,8 +86,9 @@ function endBullet(b) {
 function projectiles(dt) {
   bad = bad.filter(b => {
     if (b.muted) return false
-    moveHostile(b, dt)
-    b.life -= dt
+    const step = litByLamp(b) ? dt * 0.55 : dt
+    moveHostile(b, step)
+    b.life -= step
     if (solid(b.x, b.y, b.size) || intercepted(b)) return false
     if (dist(b, p) < (p.dash > 0 ? 16 : 10)) {
       takeBullet()

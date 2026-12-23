@@ -153,6 +153,7 @@ function drawWorld() {
   hazardFX()
   fieldThreats()
   drawGroundItems()
+  if (p.lamp) drawLamp()
   if (hero === HERO.fedeC) drawViewfinder()
   drawMobGround()
   drawPuffs()
@@ -174,6 +175,7 @@ function drawWorld() {
   ]
   scene.sort((a, b) => a[0] - b[0])
   for (const [, draw] of scene) draw()
+  drawCoins()
   drawPlayerFront(foot, height)
   shots.forEach(friendlyShot)
   for (const q of fx)

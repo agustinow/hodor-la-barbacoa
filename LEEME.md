@@ -96,9 +96,11 @@ En iPhone, si Safari no permite pantalla completa, usá Compartir → Agregar a 
 
 ### Objetos
 
-- Hay 48 pasivos, 9 activables, 6 consumibles y Espermatrago. Los pesos de Común, Raro, Épico y Dorado son 52, 30, 14 y 4. Cuestan 3, 5, 7 y 10 monedas.
+- Hay 52 pasivos, 10 activables, 6 consumibles y Espermatrago. Los pesos de Común, Raro, Épico y Dorado son 52, 30, 14 y 4. Cuestan 3, 5, 7 y 10 monedas.
 - Tres piezas distintas de la misma afinidad o tema activan una sinergia. Los consumibles y las copias no cuentan. Los cuatro combos funcionan aparte: Prueba de sonido, Zarpazo, Doble página y Doble abrigo.
 - Espermatrago se consume al recogerlo. Tiene 50 % de dar dos pasivos y 50 % de sacarte una copia al azar.
+- La Multiherramienta de Mautone comparte el sorteo Dorado. R alterna entre tijera, tornillo y pinza con un segundo de espera. El modo aparece en la ranura y se conserva al continuar.
+- Los enemigos sueltan monedas que vienen hacia vos. Los jefes dan tres. Partner de Twitch reduce a la mitad los precios de objetos y servicios, redondeando hacia arriba. Se aplica después del Emulador.
 - Munchkin cambia una oferta por piso, con R o su botón.
 
 ### Personajes

@@ -116,7 +116,7 @@ const roomState = {
     'quest', 'rgb', 'remote', 'dice', 'solo', 'streak', 'aimTime', 'fan', 'fanRest',
     'walkCharge', 'safeDash', 'seeds', 'hitCount', 'echo', 'special', 'burst', 'move',
   ],
-  none: ['round', 'throwPose', 'rollResult', 'hand', 'snapshot', 'aimed', 'lastArrow', 'sight', 'bearing', 'kickAim', 'sword', 'zone', 'smoke', 'puddle'],
+  none: ['lamp', 'round', 'throwPose', 'rollResult', 'hand', 'snapshot', 'aimed', 'lastArrow', 'sight', 'bearing', 'kickAim', 'sword', 'zone', 'smoke', 'puddle'],
   off: ['meal', 'boots', 'dm', 'powered', 'decoy', 'oguri', 'guard', 'rolled'],
 }
 
@@ -171,6 +171,7 @@ function enter(i, dir = -1, loading = false) {
   shots = []
   bad = []
   fx = []
+  floorCoins = []
   shake = 0
   const visiting = !!who && !inHub()
   let [x, y] = dir < 0 ? [320, 227] : gates[(dir + 2) % 4].map((v, j) => v + dirs[dir][j] * 39)
@@ -194,6 +195,7 @@ function enter(i, dir = -1, loading = false) {
 
 function clearRoom() {
   finishItems()
+  p.lamp = null
   p.yarn = 0
   r.clear = true
   r.traps = []
@@ -201,7 +203,9 @@ function clearRoom() {
   // La ronda de Jäger termina de caer aunque ya no queden blancos.
   shots = shots.filter(b => b.landing)
   run.score += 100
-  p.money += 3 + has(ITEM.emulador) * 2
+  // Cerrar el saldo antes del guardado, aunque la animación siga en vuelo.
+  for (const coin of floorCoins) bankCoin(coin)
+  p.money += has(ITEM.emulador) * 2
   award(GOAL.bienvenido)
   tone(440, 0.35, 'triangle', 0.08, 880)
   if (r.kind === 'boss') {

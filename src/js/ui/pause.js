@@ -94,10 +94,23 @@ function gearDetail(id) {
     use = id === ITEM.espermatrago ? 'Marca' : q.kind,
     left = q.kind === 'Activable' ? slotWait(id) : 0
   head(q.name, 190, 282, 15, c, 'left', 195)
-  label(q.tier + ' · ' + q.type + ' · ' + use, 597, 282, 10, c, 'right', 201)
-  label(q.text, 190, 300, 11, white, 'left', left ? 314 : 405)
+  label(tierName(q) + ' · ' + q.type + ' · ' + use, 597, 282, 10, c, 'right', 201)
+  label(
+    id === ITEM.herramienta ? toolModes[p.tool].detail : q.text,
+    190,
+    300,
+    11,
+    white,
+    'left',
+    left ? 314 : 405,
+  )
   if (left) {
-    const text = left === 'PISO' ? 'Próximo piso' : left + ' sala' + (left === 1 ? '' : 's')
+    const text =
+      id === ITEM.herramienta
+        ? left + ' s'
+        : left === 'PISO'
+          ? 'Próximo piso'
+          : left + ' sala' + (left === 1 ? '' : 's')
     head(text, 595, 300, 11, gold, 'right')
   }
   const details = [q.owner, q.type]

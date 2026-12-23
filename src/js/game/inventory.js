@@ -1,6 +1,7 @@
 const has = id => p.bag[id] || 0
 const copies = () => stackable.filter(id => has(id) === 1)
-const price = id => Math.max(1, tiers[loot[id].tier].cost - 2 * has(ITEM.emulador))
+const shopPrice = cost => (has(ITEM.partner) ? Math.ceil(cost / 2) : cost)
+const price = id => shopPrice(Math.max(1, tiers[loot[id].tier].cost - 2 * has(ITEM.emulador)))
 const equipment = () =>
   Object.keys(p.bag)
     .map(Number)
@@ -46,6 +47,10 @@ function equip(i) {
   if (kind === 'Activable' || kind === 'Consumible') {
     const prev = slot(kind)
     if (prev != null) delete p.bag[prev]
+  }
+  if (i === ITEM.herramienta) {
+    p.tool = 0
+    p.toolWait = 0
   }
   db.seen[i] = 1
   p.bag[i] = has(i) + 1
@@ -108,5 +113,6 @@ function gamble() {
 }
 
 function slotWait(id) {
+  if (id === ITEM.herramienta) return Math.ceil(p.toolWait * 10) / 10 || 0
   return id === ITEM.munchkin && p.reroll === run.z ? 'PISO' : p.cool[id] || 0
 }

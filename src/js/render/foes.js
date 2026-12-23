@@ -151,6 +151,11 @@ function drawEnemy(e) {
     y = e.y + q.y
   // La sombra queda en el piso y se achica cuando el cuerpo sube.
   shadow(e.x, e.y + s * 0.4, s * 0.39 * clamp(q.sx, 0, 1.2) * (1 + Math.min(0, q.y) * 0.03))
+  if (e.glue > 0) {
+    ringAt(e.x, e.y + s * 0.36, s * 0.3, '#86e9ff', 1.5, e.glue / 1.5)
+    for (const n of [-1, 0, 1])
+      dot(e.x + n * s * 0.18, e.y + s * 0.33 + Math.sin(t * 6 + n) * 2, 1.6, '#cdfaff')
+  }
   if (isBoss || e.flash > 0) {
     const pulse = e.awake ? 0.95 + 0.12 * Math.sin(t * 7) : 0.85
     glow(e.x, y, s * pulse, e.flash > 0 ? '#ffd75399' : zones[run.z].glow + '77')

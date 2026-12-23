@@ -89,7 +89,7 @@ function reward() {
         c,
       )
     }
-    tag(q.tier, x + 14 + tier.marks * 8, y + 14, c, 'left', 60)
+    tag(tierName(q), x + 14 + tier.marks * 8, y + 14, c, 'left', 60)
     head(q.kind, x + 179, y + 14, 11, c, 'right', 77)
     let cx = x + 94,
       cy = y + 49
@@ -134,14 +134,20 @@ function reward() {
       head(used + '   ·   Elegí un objeto', 613, 52, 15, ice, 'right')
     } else {
       tag('Opcional   /   Un servicio por piso', 306, 22, gold)
-      const rich = p.money >= serviceCost
+      const servicePrice = serviceCost(),
+        rich = p.money >= servicePrice
       btn(
-        'Botiquín  +2 vida   ·   ' + serviceCost,
-        306, 37, 157, 29,
+        'Botiquín  +2 vida   ·   ' + servicePrice,
+        306,
+        37,
+        157,
+        29,
         () => shopService('heal'),
-        rich && p.hp < p.max, ice, medkitIcon,
+        rich && p.hp < p.max,
+        ice,
+        medkitIcon,
       )
-      btn('Reroll   ·   ' + serviceCost, 471, 37, 143, 29, () => shopService('roll'), rich, gold, rerollIcon)
+      btn('Reroll   ·   ' + servicePrice, 471, 37, 143, 29, () => shopService('roll'), rich, gold, rerollIcon)
     }
   }
   if (canRoll) btn('R  /  Munchkin', 26, 311, 132, 30, reroll, true, ice)

@@ -106,7 +106,7 @@ function book() {
       q = loot[inspect],
       c = tiers[q.tier].color
     if (known) {
-      tag(q.tier + ' · ' + q.kind, 495, 174, c, 'center', 211)
+      tag(tierName(q) + ' · ' + q.kind, 495, 174, c, 'center', 211)
       glow(495, 213, 44, c + '44')
       icon(inspect, 495, 213, 60)
       head(q.name, 495, 255, 19, cream, 'center', 211)

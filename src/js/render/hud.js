@@ -201,13 +201,28 @@ function itemHUD() {
     if (!r.clear && hudDanger(x, y)) g.globalAlpha = 0.32
     frameHUD(x - 22, y - 22, 44, 44, c)
     icon(id, x, y - 3, 32)
-    if (cd) {
+    if (id === ITEM.herramienta) {
+      rect(x - 19, y + 7, 38, 2, ink)
+      rect(x - 19, y + 7, 38 * (1 - p.toolWait), 2, ice)
+    } else if (cd) {
       rect(x - 19, y - 19, 38, 32, '#0a0719ca')
       head(String(cd), x, y - 4, 17, cream, 'center')
     }
     plate(x - 20, y + 10, 40, 11, cd ? edge : c, null, 3)
     head(
-      cd ? (cd === 'PISO' ? 'SIG.' : 'SALAS') : touch ? (i ? 'USAR' : 'ACTIVAR') : i ? 'X' : 'R',
+      id === ITEM.herramienta
+        ? (touch ? '' : 'R · ') + toolModes[p.tool].name
+        : cd
+          ? cd === 'PISO'
+            ? 'SIG.'
+            : 'SALAS'
+          : touch
+            ? i
+              ? 'USAR'
+              : 'ACTIVAR'
+            : i
+              ? 'X'
+              : 'R',
       x,
       y + 16,
       10,

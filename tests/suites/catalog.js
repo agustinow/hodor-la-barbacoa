@@ -1,7 +1,7 @@
 // Perfil v1, rutas, jefes, enemigos, poderes, efecto de cada objeto y combos.
 {
   check(
-    activeIds.length === 64 && goals.length === 20 && heroes.length === 10 && layouts.length === 16,
+    activeIds.length === 69 && goals.length === 20 && heroes.length === 10 && layouts.length === 16,
     'catálogos',
   )
   check(Object.values(lines).flat().length === 77, 'diálogos')
@@ -219,6 +219,11 @@
       return r.mobs[0].hp === 195
     },
     () => {
+      enter(3)
+      wave()
+      hit(r.mobs[0], 999)
+      r.mobs[0].gate = 0
+      hit(r.mobs[0], 999)
       clearRoom()
       return p.money === 5
     },
@@ -512,6 +517,21 @@
       return p.boots
     },
     () => airsoftRate() === 1.25,
+    () => {
+      p.sight = 0
+      updateLamp()
+      return litByLamp(r.mobs[0])
+    },
+    () => coffeeRate() === 1.15,
+    () => {
+      shoot()
+      return r.mobs[0].glue > 0
+    },
+    () => price(5) === 5,
+    () => {
+      useItem()
+      return p.tool === 1 && p.toolWait === 1
+    },
   )
   const random = Math.random
   for (const i of activeIds) {

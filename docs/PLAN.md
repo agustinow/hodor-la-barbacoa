@@ -4,13 +4,14 @@
 
 La versión 0.10 describía la v26. Esta revisión parte de la [versión 33 publicada](https://hodor-la-barbacoa.juicyazure128.chatgpt.site) y del [código 05190e9](https://github.com/agustinow/hodor-la-barbacoa/tree/05190e9). La v33 es la línea de base para comparar. El avance posterior figura a continuación.
 
-## Versiones previas al segundo bloque de combate
+## Versiones publicadas
 
 | Producción | Código en main | Cambio |
 | --- | --- | --- |
 | v34 | [ccce65a](https://github.com/agustinow/hodor-la-barbacoa/commit/ccce65a) | Inicio Rápido en debug, armadura, Hodor, Fede C, Cámara Full Frame y Facu |
 | v35 | [e878dcf](https://github.com/agustinow/hodor-la-barbacoa/commit/e878dcf) | Menú de sinergias en tres páginas |
 | v36 | [db358ad](https://github.com/agustinow/hodor-la-barbacoa/commit/db358ad) | Inicio Rápido siempre visible con perfil de práctica aislado |
+| v37 | [d61f9bb](https://github.com/agustinow/hodor-la-barbacoa/commit/d61f9bb) | Ataques y poderes de los siete personajes pendientes |
 
 La v36 es la referencia para comparar los próximos ataques, los objetos y las partidas guardadas. Para la validación aislada de armadura se conserva la referencia v33.
 
@@ -23,7 +24,7 @@ La v36 es la referencia para comparar los próximos ataques, los objetos y las p
 - [x] **Cámara Full Frame.** Activable independiente, reutilizable. Congela toda la sala, incluidos los ataques pendientes de los jefes. Los proyectiles en vuelo siguen activos.
 - [x] **Facu.** La pelota vuelve al pie en un arco de 0,18 a 0,55 s. La llamada cruza obstáculos y no causa daño. Un rebote natural conserva su medio daño.
 - [x] **Segundo bloque de combate.** Odella, Mautone, Fahrmut, Fede S, Colo, Andy y el básico de Belén. Crochet se conserva. Se probaron los diez personajes. Queda ajustar el balance con partidas de personas.
-- [ ] **Objetos y economía.** Linterna, Café, La Gotita, Partner de Twitch, Multiherramienta y monedas por baja.
+- [x] **Objetos y economía.** Linterna, Café, La Gotita, Partner de Twitch, Multiherramienta y monedas por baja.
 - [ ] **Escenarios.** Cuatro ambientes alternativos y Las Caras.
 
 Los tiempos, el daño, el alcance y las reglas de interrupción sin valor previo son ajustes iniciales para probar. Las secciones siguientes distinguen la base v33 del alcance total pedido.
@@ -31,7 +32,7 @@ Los tiempos, el daño, el alcance y las reglas de interrupción sin valor previo
 ## Qué cambia
 
 - **Combate.** Los diez personajes pasan a tener ataques y poderes definidos. Se conservan los cuatro ejes, la excepción de Facu, la contra y el poder de Belén.
-- **Objetos.** Cinco altas y una modificación. El catálogo pasaría de 64 a 69 objetos. El ataque y el especial de Fede C son independientes de la Cámara Full Frame.
+- **Objetos.** Cinco altas y una modificación. El catálogo pasó de 64 a 69 objetos. El ataque y el especial de Fede C son independientes de la Cámara Full Frame.
 - **Recorrido.** Cuatro ambientes alternativos, una sala lateral en el segundo piso y monedas al derrotar enemigos. La armadura entra sin alterar el balance inicial.
 
 ## Orden de trabajo propuesto
@@ -85,7 +86,9 @@ Los tiempos, el daño, el alcance y las reglas de interrupción sin valor previo
 
 **Propuesta.** Seguir el orden de la tabla y conservar el modo al cambiar de sala y al continuar la partida. Mostrar el sprite del modo activo en la ranura R. La recarga por segundos queda separada de las recargas por sala y del descuento de Overclock.
 
-**Rareza pendiente.** Hoy existen Común, Raro, Épico y Dorado, con pesos 52/30/14/4. El pedido dice «legendario». Probar primero la equivalencia con Dorado. Crear un quinto nivel requiere decidir color, precio, probabilidad y reglas de oferta.
+**Implementado.** La herramienta aparece como legendaria y comparte precio, color y sorteo con Dorado. El ataque conserva el modo con que salió. Tijera se activa una vez por ataque principal, incluso en conos y barridos. Tornillo limita el proyectil de ida a dos blancos, incluida la precisión, salvo la munición real de Mautone. No recorta el alcance de los ataques en área. Pinza desplaza 14 unidades en 0,1 s, o 4 a los jefes.
+
+**Pasivos nuevos.** La linterna ilumina un cono de 60° y 175 unidades hasta las paredes. Reduce la velocidad enemiga un 35 % y la de las balas un 45 %. La Gotita reduce un 40 % el ritmo del blanco durante 1,5 s al acertar un ataque principal. Se toma el frenado más fuerte. Café agrega 10 % al caminar y 15 % a la cadencia o carga. Partner descuenta también los servicios, después de descontar el Emulador solo del objeto.
 
 ## Partner de Twitch
 
@@ -268,7 +271,7 @@ El Blindado usa 20 de armadura. El redondeo solo aparece en la tabla. La compens
 
 Cada combate, desafío y jefe entrega 3 monedas al limpiar. Tres combates, un desafío y un jefe suman **15 por piso completo**. El Emulador de PS6 agrega 2 por sala, hasta **25** en un piso completo. Gaming suma otra moneda cada diez bajas y se calcula aparte. Una ruta corta de dos combates y jefe paga 9 de base.
 
-## Propuesta de distribución
+## Distribución implementada
 
 Sea N el número de enemigos originales de todas las oleadas de la sala. Al morir cada uno, sortear una moneda con probabilidad 3 / N. Así una sala con muchas oleadas da más ocasiones de cobrar, sin multiplicar el ingreso medio. Calcular N para la dificultad elegida.
 
@@ -281,7 +284,7 @@ Sea N el número de enemigos originales de todas las oleadas de la sala. Al mori
 
 **Casos especiales.** Excluir crías e invocaciones del reparto base para evitar que los jefes sean una fuente ilimitada. Conservar el bono del Emulador una sola vez por sala y el contador de Gaming. Mantener intactos el botiquín, el reroll y la tirada del Colo salvo los descuentos que correspondan.
 
-**Recogida propuesta.** Caer en suelo accesible y atraer las monedas restantes antes de salir. Una baja junto a una pared no debería costar dinero. Al reanudar el combate, impedir duplicaciones por reinicio. Separar la recogida del segundo de espera previo al premio de desafío.
+**Recogida.** Las monedas dan un salto y se acercan al jugador. Al limpiar la sala, el saldo incluye todas las que siguen en vuelo antes del guardado. El desafío conserva su segundo de espera.
 
 **Simulación del modelo.** En 100.000 sorteos de piso, 10.000 por piso y dificultad, las medias por grupo quedaron entre 14,95 y 15,04 monedas base. Con Emulador, entre 24,95 y 25,04. La ruta corta promedió entre 8,96 y 9,04. Se usaron las oleadas de la v33 y la semilla 1122, sin gastos ni Gaming y suponiendo recogida completa.
 
@@ -328,9 +331,8 @@ Se conserva la meta de al menos 15 encuentros diferentes y exactamente tres fina
 | Tema | Propuesta para probar |
 |---|---|
 | Balance | Revisar con jugadores la tabla inicial del D20, el riesgo de acercarse con Fahrmut y la frecuencia con que Fede S vuelve a curarse. |
-| Rareza y tienda | Equiparar legendario a Dorado, aplicar Partner a servicios y descontar primero el Emulador. |
 | Cadencias y alcance | Medir fotos y ovillos frente al ritmo normal. Probar duración de ráfaga, alcance del grito y los joysticks, y superposición de áreas de Jäger. |
-| Objetos | Ajustar Café, Linterna y La Gotita. Aclarar si sus efectos alcanzan a los golpes de área y cuerpo a cuerpo. Probar el frenado más fuerte sin multiplicar ralentizaciones. |
+| Objetos | Revisar con jugadores los porcentajes del Café y de los dos efectos de ralentización. |
 | Pisos | Probar ambientes equiprobables y ruta lateral de ida y vuelta para Las Caras. |
 
 ## Dónde revisar el código

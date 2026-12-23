@@ -16,6 +16,7 @@ const freezeTime = e => (e.k === FOE.jefe ? 1 : 3)
 
 function brain(e, dt) {
   if (e.hp <= 0) return
+  if (e.glue > 0) e.glue = Math.max(0, e.glue - dt)
   // Suspender también la transición de fase y su anillo pendiente.
   if (e.frozen > 0) {
     const paused = Math.min(dt, e.frozen)
@@ -30,6 +31,7 @@ function brain(e, dt) {
     if (e.gate <= 0) ring(e, 9 + run.z, angle(e, p) + 0.22, 78)
     return
   }
+  if (e.push) movePush(e, dt)
   e.flash -= dt
   if (e.stun > 0) {
     e.stun -= dt
@@ -53,6 +55,8 @@ function brain(e, dt) {
 
 function slowdown(e) {
   return Math.min(
+    litByLamp(e) ? 0.65 : 1,
+    e.glue > 0 ? 0.6 : 1,
     p.remote > 0 ? 0.7 : 1,
     p.zone && dist(p.zone, e) < 48 ? 0.8 : 1,
     p.puddle && dist(p.puddle, e) < 62 ? 0.65 : 1,

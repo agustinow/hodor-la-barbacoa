@@ -42,6 +42,7 @@ function miniature(x, y, s, f, paint) {
 }
 
 function icon(i, x, y, s) {
+  if (gearArt[i]) return gearIcon(i, x, y, s)
   const special = specialIcons.indexOf(i)
   if (special >= 0)
     return drawFit(specials, (special % 5) * 320, Math.floor(special / 5) * 320, 320, 320, x, y, s)
@@ -72,7 +73,14 @@ function rerollIcon(x, y, color) {
     g.beginPath()
     g.arc(0, 0, 8, pi + 0.09, T - 0.65)
     g.stroke()
-    poly([[2, -4], [9, -1], [9, -9]], color)
+    poly(
+      [
+        [2, -4],
+        [9, -1],
+        [9, -9],
+      ],
+      color,
+    )
     g.rotate(pi)
   }
   g.restore()
