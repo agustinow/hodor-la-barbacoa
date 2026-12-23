@@ -84,7 +84,7 @@ function title() {
 
 // Las opciones son temporales. Repetir una prueba conserva la selección,
 // pero nunca escribe sobre la partida real ni cambia el sorteo del piso siguiente.
-const quick = { id: 0, z: 0, alt: false }
+const quick = { id: 0, z: 0, alt: false, variant: null }
 
 function openQuick() {
   mode('quick')
@@ -96,7 +96,7 @@ function launchQuick(direct) {
   beginPractice()
   hero = quick.id
   hard = false
-  beginRun(quick.z, quick.alt, direct)
+  beginRun(quick.z, quick.alt, direct, quick.variant)
 }
 
 function quickScreen() {
@@ -128,7 +128,7 @@ function quickScreen() {
   zones.forEach(({ name }, i) => {
     const y = 106 + 34 * i,
       c = card(340, y, 126, 30, z === i, () => {
-        if (quick.z !== i) Object.assign(quick, { z: i, alt: false })
+        if (quick.z !== i) Object.assign(quick, { z: i, alt: false, variant: null })
       })
     head(String(i + 1), 353, y + 15, 14, zones[i].glow, 'center')
     head(name, 367, y + 15, 12, c, 'left', 93)
@@ -143,7 +143,23 @@ function quickScreen() {
   }
   line(26, 286, 614, 286, edge, 0.7)
   head(heroes[id].name, 26, 306, 17)
-  label(heroes[id].lives + ' vidas   /   ' + heroes[id].power, 26, 325, 11, dim)
+  label(heroes[id].lives + ' vidas   /   ' + heroes[id].power, 26, 325, 11, dim, 'left', 158)
+  if (variants[z]) {
+    tag('Ambiente', 194, 295, ice)
+    const place = quick.variant == null ? 'Al azar' : quick.variant ? variants[z] : zone.name
+    btn(
+      place + '   ›',
+      194,
+      304,
+      132,
+      30,
+      () => {
+        quick.variant = quick.variant == null ? false : quick.variant ? null : true
+      },
+      true,
+      ice,
+    )
+  }
   btn('Desde la base', 340, 301, 126, 33, () => launchQuick(false))
   btn('Ir al jefe', 481, 301, 133, 33, () => launchQuick(true), true)
   btn('Volver', 532, 24, 81, 26, enterTitle)

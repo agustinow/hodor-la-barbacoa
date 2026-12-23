@@ -20,10 +20,22 @@ function nocturna() {
 }
 
 function field(z) {
-  if (floorArt[z].naturalWidth) g.drawImage(floorArt[z], 0, 0, 640, 360)
+  if (r.kind === 'faces') return courtyard()
+  if (run.variant && variantArt.naturalWidth) {
+    // El borde de la pared queda por encima del primer punto transitable.
+    const x = z % 2 ? 838 : 1,
+      y = z < 2 ? 1 : 472,
+      wall = z < 2 ? 154 : 112
+    g.drawImage(variantArt, x, y, 833, wall, 0, 0, 640, 78)
+    g.drawImage(variantArt, x, y + wall, 833, 468 - wall, 0, 78, 640, 282)
+  } else if (floorArt[z].naturalWidth) g.drawImage(floorArt[z], 0, 0, 640, 360)
   else rect(0, 0, 640, 360, night)
-  if (z === 0) glow(320, 70, 110, '#ff8e2630')
-  if (z === 1) {
+  if (z === 0 && !run.variant) glow(320, 70, 110, '#ff8e2630')
+  if (run.variant) {
+    if (z === 3) {
+      for (const x of [84, 190, 450, 556]) glow(x, 48, 44 + Math.sin(3 * t + x) * 8, '#4afaff35')
+    } else motes(['#e8ffa5', '#ffdd88', '#ffd8a8'][z])
+  } else if (z === 1) {
     g.save()
     g.globalAlpha = 0.16
     for (let i = 0; i < 80; i++) {

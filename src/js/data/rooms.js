@@ -5,6 +5,7 @@ const kinds = {
   friend: 'AMIGO',
   fight: 'COMBATE',
   boss: 'JEFE',
+  faces: 'LAS CARAS',
 }
 const dirs = [
   [1, 0],

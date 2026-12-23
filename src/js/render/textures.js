@@ -34,6 +34,8 @@ const floorArt = [
     'assets/img/fondo4.webp',
   ].map(lateTexture),
 ]
+const variantArt = lateTexture('assets/img/ambientes.webp')
+const newItemsArt = texture('assets/img/objetos38.webp', 1 / 2)
 const crew = texture('assets/img/gatos.webp', 1 / 2)
 const banda = texture('assets/img/banda.webp')
 // Cinco vistas ilustradas. Las diagonales izquierdas usan la pareja derecha.

@@ -19,7 +19,7 @@ function openPauseTab(i) {
 }
 
 function pause() {
-  pageHead('En pausa', zones[run.z].name + '   /   ' + clock())
+  pageHead('En pausa', zoneName() + '   /   ' + clock())
   btn('Continuar', 465, 25, 148, 31, () => mode('play'), true)
   btn(screenLabel(), 265, 25, 185, 31, fullscreen)
   pauseTabs.forEach((s, i) =>

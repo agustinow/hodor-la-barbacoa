@@ -42,7 +42,10 @@ function miniature(x, y, s, f, paint) {
 }
 
 function icon(i, x, y, s) {
-  if (gearArt[i]) return gearIcon(i, x, y, s)
+  if (gearTiles[i] != null) {
+    const mode = i === ITEM.herramienta && p?.bag?.[i] ? p.tool : 0
+    return detailIcon(gearTiles[i] + mode, x, y, s)
+  }
   const special = specialIcons.indexOf(i)
   if (special >= 0)
     return drawFit(specials, (special % 5) * 320, Math.floor(special / 5) * 320, 320, 320, x, y, s)
@@ -54,34 +57,32 @@ function icon(i, x, y, s) {
   drawFit(objects, u, v, end - u, b - v, x, y, s)
 }
 
-function medkitIcon(x, y) {
-  miniature(x, y, 24, 1, box => {
-    box(10, 3, 12, 9, '#655979')
-    rect(13, 6, 6, 4, ink)
-    box(2, 9, 28, 20, '#eb3854')
-    rect(14, 12, 4, 13, cream)
-    rect(10, 16, 12, 5, cream)
-  })
+const gearTiles = {
+  [ITEM.linterna]: 0,
+  [ITEM.cafe]: 1,
+  [ITEM.gotita]: 2,
+  [ITEM.partner]: 3,
+  [ITEM.herramienta]: 6,
 }
-
-function rerollIcon(x, y, color) {
-  g.save()
-  g.translate(x, y)
-  g.strokeStyle = color
-  g.lineWidth = 2.5
-  for (let i = 0; i < 2; i++) {
-    g.beginPath()
-    g.arc(0, 0, 8, pi + 0.09, T - 0.65)
-    g.stroke()
-    poly(
-      [
-        [2, -4],
-        [9, -1],
-        [9, -9],
-      ],
-      color,
-    )
-    g.rotate(pi)
-  }
-  g.restore()
+// Las filas de la hoja no tienen exactamente la misma altura.
+// El margen transparente de cada pieza evita recortar los filos.
+const gearBounds = [
+  [24, 0, 388, 410],
+  [434, 0, 380, 410],
+  [892, 0, 264, 424],
+  [24, 442, 370, 366],
+  [428, 438, 398, 362],
+  [860, 428, 360, 381],
+  [27, 814, 358, 426],
+  [514, 811, 238, 434],
+  [858, 812, 370, 432],
+]
+function detailIcon(tile, x, y, size) {
+  drawFit(newItemsArt, ...gearBounds[tile], x, y, size)
+}
+function medkitIcon(x, y) {
+  detailIcon(4, x, y, 24)
+}
+function rerollIcon(x, y) {
+  detailIcon(5, x, y, 24)
 }

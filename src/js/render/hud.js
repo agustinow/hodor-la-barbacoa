@@ -152,7 +152,7 @@ function stageHUD() {
   line(261, 41, 379, 41, gold, 1.3)
   head(num(z + 1), 249, 16, 20, gold, 'center')
   line(264, 7, 260, 24, edge, 1.5)
-  head(zones[z].name, 331, 15, 16, cream, 'center', 132)
+  head(zoneName(), 331, 15, 16, cream, 'center', 132)
   const what = r.clear
     ? inHub()
       ? 'Base'
@@ -307,6 +307,8 @@ function bossHUD(list) {
 const showsPower = () => !r.clear || (hero === HERO.facu && ballInPlay())
 
 function hint() {
+  if (r.kind === 'faces')
+    return touch ? 'Tocá la salida para volver' : 'Volvé por la puerta del jefe       Tab   Mapa'
   if (hero === HERO.facu && showsPower()) {
     if (shots.some(b => b.loose)) return 'Recogé la pelota o ' + (touch ? 'tocá Llamar' : 'apretá Q')
     return touch ? 'Mantené a la derecha y soltá para patear' : 'Mantené clic o flechas y soltá para patear'

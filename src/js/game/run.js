@@ -10,7 +10,7 @@ function start() {
   beginRun(0)
 }
 
-function beginRun(z, forcedAlt, direct = false) {
+function beginRun(z, forcedAlt, direct = false, variant = null) {
   let hp = heroes[hero].lives
   p = {
     hero,
@@ -34,12 +34,12 @@ function beginRun(z, forcedAlt, direct = false) {
     revives: 0,
   }
   run = { lootVersion: 2, p, z, hard, time: 0, score: 0, floorHit: false }
-  floor(forcedAlt, direct)
+  floor(forcedAlt, direct, variant)
   mode('play')
   if (!direct) draft('starter')
 }
 
-function floor(forcedAlt, direct = false) {
+function floor(forcedAlt, direct = false, variant = null) {
   let rooms = [],
     add = (x, y, kind) => rooms.push({ x, y, kind, clear: false, paid: false, seen: false })
   add(0, 0, 'home')
@@ -68,6 +68,7 @@ function floor(forcedAlt, direct = false) {
   friend.guest = run.z % 2 === 0 ? 'Fede C' : 'Mautone'
   friend.d20 = Math.random() < 0.2
   run.alt = !!zones[run.z].alt && (forcedAlt ?? Math.random() < 0.5)
+  run.variant = !!variants[run.z] && (variant ?? Math.random() < 0.5)
   run.rooms = rooms
   run.floorHit = false
   enter(direct ? rooms.findIndex(q => q.kind === 'boss') : 0)
@@ -87,6 +88,9 @@ function resume() {
   // El último piso tuvo un segundo jefe hasta la v28.
   run.alt &&= !!zones[run.z].alt
 
+  // Las partidas anteriores conservan el escenario que ya tenían.
+  run.variant = !!(run.variant && variants[run.z])
+  openFaces()
   p = run.p
   p.armorPen ??= 0
   hard = run.hard
@@ -193,6 +197,31 @@ function enter(i, dir = -1, loading = false) {
   else if (!untouched) checkpoint()
 }
 
+// Continuación del eje de la sala del jefe, incluso con el mapa girado.
+// Solo se añade al derrotarlo. No hay encuentro, premio ni portal propio.
+function openFaces() {
+  if (run.z !== 1 || run.rooms.some(room => room.kind === 'faces')) return
+  const idx = run.rooms.findIndex(room => room.kind === 'boss')
+  const boss = run.rooms[idx]
+  if (!boss?.clear) return
+  const out = (boss.links.findIndex(j => j >= 0) + 2) % 4
+  const [dx, dy] = dirs[out]
+  const links = [-1, -1, -1, -1]
+  links[(out + 2) % 4] = idx
+  boss.links[out] = run.rooms.length
+  run.rooms.push({
+    x: boss.x + dx,
+    y: boss.y + dy,
+    links,
+    kind: 'faces',
+    clear: true,
+    paid: true,
+    seen: false,
+    mobs: [],
+    traps: [],
+  })
+}
+
 function clearRoom() {
   finishItems()
   p.lamp = null
@@ -209,6 +238,7 @@ function clearRoom() {
   award(GOAL.bienvenido)
   tone(440, 0.35, 'triangle', 0.08, 880)
   if (r.kind === 'boss') {
+    openFaces()
     if (run.z === 3) award(GOAL.teEscucho)
     db.bosses = (db.bosses || 0) | (1 << (run.z + (run.alt ? 5 : 0)))
     if ((db.bosses & 511) === 511) award(GOAL.dobleTurno)
@@ -232,7 +262,7 @@ function nextFloor() {
   p.ball = false
   heal(1)
   floor()
-  toast(zones[run.z].name + ' · +1 vida')
+  toast(zoneName() + ' · +1 vida')
 }
 
 function finish(win) {

@@ -1,0 +1,29 @@
+// La elección del escenario es independiente del jefe. El desvío del segundo piso
+// se crea al ganar y conserva el portal de la sala anterior.
+for (const variant of [false, true])
+  for (const alt of [false, true]) {
+    hero = HERO.fedeC
+    beginRun(1, alt, true, variant)
+    check(zoneName() === (variant ? 'Fortín' : 'Ciudad de la Costa') && run.alt === alt, 'ambiente y jefe')
+    check(run.rooms.length === 8, 'sin acceso temprano')
+    wave()
+    const boss = r.mobs[0]
+    hit(boss, 9999)
+    boss.gate = 0
+    hit(boss, 9999)
+    update(0.01)
+    const reward = p.money
+    check(r.clear && reward === 3 && run.rooms.length === 9, 'desvío abierto y oro del jefe')
+    walkTo(8)
+    check(
+      r.kind === 'faces' && !r.mobs.length && !speaker() && walls.length === 1 && walls[0].fountain,
+      'solo la fuente',
+    )
+    resume()
+    check(run.variant === variant && r.kind === 'faces' && run.rooms.length === 9, 'reanudar sin duplicar')
+    walkTo(3)
+    check(r.clear && p.money === reward, 'volver sin cobrar')
+    Object.assign(p, portal)
+    act()
+    check(run.z === 2 && run.rooms.length === 8, 'portal al piso 3')
+  }

@@ -25,7 +25,7 @@ La v36 es la referencia para comparar los próximos ataques, los objetos y las p
 - [x] **Facu.** La pelota vuelve al pie en un arco de 0,18 a 0,55 s. La llamada cruza obstáculos y no causa daño. Un rebote natural conserva su medio daño.
 - [x] **Segundo bloque de combate.** Odella, Mautone, Fahrmut, Fede S, Colo, Andy y el básico de Belén. Crochet se conserva. Se probaron los diez personajes. Queda ajustar el balance con partidas de personas.
 - [x] **Objetos y economía.** Linterna, Café, La Gotita, Partner de Twitch, Multiherramienta y monedas por baja.
-- [ ] **Escenarios.** Cuatro ambientes alternativos y Las Caras.
+- [x] **Escenarios.** Patio, Fortín, Depósito y El Ciber de Hodor, con selector de ambiente en Inicio Rápido. Las Caras queda conectada al segundo jefe.
 
 Los tiempos, el daño, el alcance y las reglas de interrupción sin valor previo son ajustes iniciales para probar. Las secciones siguientes distinguen la base v33 del alcance total pedido.
 
@@ -251,13 +251,13 @@ El Blindado usa 20 de armadura. El redondeo solo aparece en la tabla. La compens
 
 **Referencia verificada.** La [hostería del Fortín de Santa Rosa](https://www.fortindesantarosa.com.uy/es/hotel.html) describe la construcción de 1933, las galerías, el bosque frente al mar y los barrancos. Usar la U como motivo visual y conservar salidas legibles. El lugar está en Canelones, Uruguay.
 
-**Propuesta de sorteo.** Probar 50/50 en los pisos 1–4. Guardar ambiente y jefe de forma independiente. Hoy la variable run.alt decide el jefe. Reutilizarla para el fondo impediría probar todas las combinaciones. Revisar mapas, textos de piso, guardado, fondos y selector de Inicio Rápido.
+**Sorteo implementado.** Cada ambiente tiene un 50 % de probabilidad en los pisos 1–4. Se guarda en run.variant. El jefe depende únicamente de run.alt. Inicio Rápido ofrece ambas variantes y la opción al azar.
 
 ## Las Caras · sala lateral del piso 2
 
 1. Derrotar a El Último Bondi o al Gusano de Palmera en cualquiera de los dos ambientes del piso 2. La muerte del jefe abre el camino una sola vez.
 2. Entrar a **Las Caras**. Únicamente una fuente centrada. Sin oleadas, NPC, recompensas, monedas, curación ni interacción adicional.
-3. Propuesta de tránsito, conservar el portal al piso 3 y permitir volver desde la fuente al jefe ya derrotado. Guardar el acceso y no volver a pagar la sala.
+3. Se conserva el portal al piso 3 en la sala del jefe. Se puede volver por la puerta y reanudar desde la fuente sin repetir premios.
 
 **Prueba de aceptación.** Recorrer las cuatro combinaciones de ambiente y jefe, salir y volver, guardar dentro de Las Caras y continuar. Comprobar que el camino nunca se abra antes del jefe ni en otro piso.
 
@@ -283,6 +283,8 @@ Sea N el número de enemigos originales de todas las oleadas de la sala. Al mori
 | Jefe | 1 encuentro | 100 % de soltar un grupo de 3 | 3 |
 
 **Casos especiales.** Excluir crías e invocaciones del reparto base para evitar que los jefes sean una fuente ilimitada. Conservar el bono del Emulador una sola vez por sala y el contador de Gaming. Mantener intactos el botiquín, el reroll y la tirada del Colo salvo los descuentos que correspondan.
+
+**Variación.** El objetivo es una media de 15 por piso completo. Se admiten partidas de 12, 13, 17 o 18 y otros resultados del sorteo, sin corregir el total al final del piso.
 
 **Recogida.** Las monedas dan un salto y se acercan al jugador. Al limpiar la sala, el saldo incluye todas las que siguen en vuelo antes del guardado. El desafío conserva su segundo de espera.
 
@@ -333,7 +335,10 @@ Se conserva la meta de al menos 15 encuentros diferentes y exactamente tres fina
 | Balance | Revisar con jugadores la tabla inicial del D20, el riesgo de acercarse con Fahrmut y la frecuencia con que Fede S vuelve a curarse. |
 | Cadencias y alcance | Medir fotos y ovillos frente al ritmo normal. Probar duración de ráfaga, alcance del grito y los joysticks, y superposición de áreas de Jäger. |
 | Objetos | Revisar con jugadores los porcentajes del Café y de los dos efectos de ralentización. |
-| Pisos | Probar ambientes equiprobables y ruta lateral de ida y vuelta para Las Caras. |
+
+## Arte de objetos
+
+Usar la hoja de sprites especiales como referencia de materiales, contornos y luz. La hoja objetos38 reúne los cinco objetos, los tres modos de la herramienta y los servicios. La tienda, el Archivo y la ranura R usan los mismos recortes.
 
 ## Dónde revisar el código
 

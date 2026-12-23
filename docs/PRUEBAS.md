@@ -111,3 +111,7 @@ Para revisar el paquete, ejecutar `npm test` y `npm run build:site`. Comprobar q
 
 - `gear.js` verifica descuentos y servicios, Café con Facu, dirección y obstáculos de la linterna, frenado sin acumulación, tres modos de herramienta, impactos y guardado. Prueba la recarga a 30, 60 y 120 Hz.
 - `coins.js` prueba umbrales en los cinco pisos y las dos dificultades, cambios de fase, invocaciones, premios, saldo en vuelo y reanudación de sala. En una simulación de 2.000 pisos completos por combinación con semilla inicial 2077, la media de oro base por piso fue de 14,91 a 15,17 frente a las 15 monedas fijas anteriores.
+
+## Ambientes y arte
+
+Se revisaron en Canvas las tarjetas de tienda, los tres modos de la herramienta, los cuatro ambientes y la fuente. Para este cambio se corrieron las pruebas específicas `places.js` y `quick.js` y el arranque del paquete compilado. Las cuatro combinaciones de ambiente y jefe del piso 2 permiten entrar a Las Caras, reanudar allí, volver y continuar al piso 3 sin repetir el oro del jefe.

@@ -2,7 +2,7 @@
 
 [Plan de desarrollo y avance](docs/PLAN.md)
 
-Roguelite de navegador en Canvas y JavaScript, sin dependencias. Hodor apela su ban en cinco pisos, con diez personajes, 64 objetos, 12 enemigos y nueve jefes.
+Roguelite de navegador en Canvas y JavaScript, sin dependencias. Hodor apela su ban en cinco pisos, con diez personajes, 69 objetos, 12 enemigos y nueve jefes.
 
 ## Jugar
 
@@ -85,13 +85,14 @@ En iPhone, si Safari no permite pantalla completa, usá Compartir → Agregar a 
 - Las paredes frenan los disparos. Los rombos son balas rápidas y los círculos, lentas.
 - Las flechas en el piso marcan una carga. Si el rival choca, queda aturdido. Las franjas y los círculos se cierran antes del impacto.
 - Al perder la mitad de la vida, el jefe cambia de fase y puede anunciar una descarga radial con una corona de luces.
-- Al subir de piso recuperás una vida.
+- Al subir de piso recuperás una vida. En los primeros cuatro pisos puede tocar Patio, Fortín, Depósito o El Ciber de Hodor, respectivamente. El ambiente y el jefe se sortean por separado.
+- Al vencer al jefe del piso 2 se abre una puerta hacia Las Caras. Podés volver por el mismo camino para usar el portal al tercer piso.
 
 ### Partida
 
 - Cada piso sortea uno de dos jefes, salvo el último, y cuatro diseños de sala. La tienda vende una mejora por piso, los amigos suman un gato y los desafíos dan un objeto por tres oleadas.
 - Se guarda al entrar y al completar cada sala. Si salís en medio de un combate, volvés al comienzo de esa sala. Una derrota termina la partida, pero conservás logros y recuerdos.
-- **Inicio Rápido** está siempre en la portada. Elegí personaje, piso y jefe para practicar desde la base o ir directo al jefe sin objetos extra. La práctica no se guarda y mantiene intacta tu partida de «Continuar».
+- **Inicio Rápido** está siempre en la portada. Elegí personaje, piso, ambiente y jefe para practicar desde la base o ir directo al jefe sin objetos extra. La práctica no se guarda y mantiene intacta tu partida de «Continuar».
 - Cinco toques seguidos en HODOR activan el modo debug con todo desbloqueado. Cinco toques más vuelven al perfil normal.
 
 ### Objetos

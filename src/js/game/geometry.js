@@ -2,6 +2,7 @@ let walls = []
 let nodes = []
 function layoutRoom() {
   walls = (layouts[r.layout] || []).map(([x, y, w, h]) => ({ x: r.mirror ? 640 - x - w : x, y, w, h }))
+  if (r.kind === 'faces') walls = [{ x: 294, y: 171, w: 52, h: 28, fountain: true }]
   nodes = []
   for (const { x, y, w, h } of walls)
     for (const u of [x - 17, x + w + 17])

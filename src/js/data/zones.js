@@ -30,6 +30,8 @@ const zones = [
     boss: { armor: 25, name: 'Soporte de Riot', rage: 'También las cuentas asociadas' },
   },
 ]
+const variants = ['Patio', 'Fortín', 'Depósito', 'El Ciber de Hodor']
+const zoneName = () => (run.variant && variants[run.z] ? variants[run.z] : zones[run.z].name)
 const floorBoss = () => (run.alt ? zones[run.z].alt : zones[run.z].boss)
 const bossName = () => floorBoss().name
 

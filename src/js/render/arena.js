@@ -13,7 +13,8 @@ function exits() {
   r.links.forEach((j, i) => {
     if (j < 0) return
     let q = run.rooms[j],
-      c = q.kind === 'boss' ? red : q.clear ? dim : q.kind === 'fight' ? cream : gold
+      c =
+        q.kind === 'faces' ? ice : q.kind === 'boss' ? red : q.clear ? dim : q.kind === 'fight' ? cream : gold
     let x = [596, 320, 44, 320][i],
       y = [187, 313, 187, 61][i]
     g.save()
@@ -161,7 +162,7 @@ function drawWorld() {
   const scene = [
     [hostY, () => drawHost(hostY, height)],
     ...(hasDiceTable() ? [[diceTable.y, drawDiceTable]] : []),
-    ...walls.map(w => [wallBox(w).foot, () => drawWall(w)]),
+    ...walls.map(w => [wallBox(w).foot, () => (w.fountain ? drawFountain() : drawWall(w))]),
     ...ghosts.map(q => [q.y + q.size * 0.4, () => drawGhost(q)]),
     ...(r.mobs || []).map(e => [e.y + 13, () => drawEnemy(e)]),
     ...pets.map(q => [petDepth(q), () => drawPet(q)]),
