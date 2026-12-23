@@ -15,7 +15,6 @@ const itemUses = {
   [ITEM.lamen]: { heals: true, use: () => heal(3) },
   [ITEM.metaQuest]: { combat: true, use: () => void (p.quest = 6) },
   [ITEM.muteAll]: { combat: true, cooldown: 2, use: () => void p.shield++ },
-  [ITEM.mouseRgb]: { combat: true, use: () => void (p.rgb = 5) },
   [ITEM.pirateria]: {
     use() {
       const k = pick(copies())
@@ -121,7 +120,7 @@ function itemTick(dt) {
     if (r.clear) checkpoint()
   }
   if (r.clear || r.pending) return
-  for (const k of ['quest', 'rgb', 'remote', 'solo', 'whey', 'safeDash'])
+  for (const k of ['quest', 'remote', 'solo', 'whey', 'safeDash'])
     if (p[k] > 0) p[k] = Math.max(0, p[k] - dt)
   for (const k of ['zone', 'puddle', 'smoke']) if (p[k] && (p[k].life -= dt) <= 0) p[k] = null
   if (p.sword && (p.sword.next -= dt) <= 0) {
@@ -146,7 +145,7 @@ function finishItems() {
   if (has(ITEM.fernet) && !p.powered) p.fernet = true
   if (r.kind === 'boss' && linked('Comida')) heal(1)
   p.sword = p.zone = p.puddle = p.smoke = null
-  p.quest = p.remote = p.rgb = p.solo = p.dice = 0
+  p.quest = p.remote = p.solo = p.dice = 0
 }
 
 function mainImpact(b, e, base, killed) {

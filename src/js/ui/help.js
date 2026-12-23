@@ -34,7 +34,7 @@ function help() {
   ;[
     ...(hero === HERO.facu
       ? ['Mantené y soltá para patear.', 'Recogé la pelota o llamala con Q.']
-      : ['Disparás en cuatro ejes. Cada tercer', 'tiro perfora y pega más fuerte.']),
+      : ['Cuatro ejes o 360° con Mouse RGB.', 'Cada tercer tiro perfora y pega más.']),
     '',
     'Atravesá balas o enemigos con el dash.',
     'La contra te protege durante 0,6 s.',

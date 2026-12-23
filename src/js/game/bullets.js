@@ -71,12 +71,11 @@ function guide(b, dt) {
   const current = Math.atan2(b.vy, b.vx),
     target = angle(b, q)
   const change = Math.atan2(Math.sin(target - current), Math.cos(target - current))
-  const turn = Math.min(dt * 5, b.breaking ? Infinity : b.remainingTurn)
+  const turn = dt * 5
   const a = current + clamp(change, -turn, turn)
   const speed = Math.hypot(b.vx, b.vy)
   b.vx = speed * Math.cos(a)
   b.vy = speed * Math.sin(a)
-  b.remainingTurn -= Math.abs(a - current)
 }
 
 function endBullet(b) {
@@ -168,7 +167,7 @@ function steerShot(b, dt) {
     b.vx = 460 * Math.cos(angle(b, p))
     b.vy = 460 * Math.sin(angle(b, p))
   }
-  if (!b.back && b.main && (b.breaking ? dist(b.origin, b) >= 48 : b.remainingTurn > 0)) guide(b, dt)
+  if (!b.back && b.main && b.breaking && dist(b.origin, b) >= 48) guide(b, dt)
   const q = b.seek && nearest(b)
   if (q) {
     const a = angle(b, q),

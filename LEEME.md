@@ -76,7 +76,7 @@ En iPhone, si Safari no permite pantalla completa, usá Compartir → Agregar a 
 - El disparo básico sale por uno de cuatro ejes. Quieto, sale recto. Caminando, se inclina un poco hacia donde vas. Caminar en paralelo al eje no lo desvía.
 - Con el mouse o el joystick se usa el eje más cercano. Con dos flechas perpendiculares manda la última que apretaste.
 - Cada tercer tiro hace 75 % más de daño y atraviesa dos rivales más.
-- Facu queda fuera de la regla. Con flechas patea en ocho direcciones y con mouse o joystick en el ángulo exacto.
+- Con el pasivo Mouse RGB apuntás en 360° con mouse o joystick y en ocho direcciones con flechas. Caminar no desvía el tiro. Facu ya tiene esta puntería de base.
 - La cámara y la espada espiral usan el ángulo exacto, o van hacia el rival más cercano si no estás apuntando.
 
 ### Combate
@@ -98,7 +98,7 @@ En iPhone, si Safari no permite pantalla completa, usá Compartir → Agregar a 
 
 ### Objetos
 
-- Hay 52 pasivos, 10 activables, 6 consumibles y Espermatrago. Los pesos de Común, Raro, Épico y Dorado son 52, 30, 14 y 4. Cuestan 3, 5, 7 y 10 monedas.
+- Hay 53 pasivos, 9 activables, 6 consumibles y Espermatrago. Los pesos de Común, Raro, Épico y Dorado son 52, 30, 14 y 4. Cuestan 3, 5, 7 y 10 monedas.
 - Tres piezas distintas de la misma afinidad o tema activan una sinergia. Los consumibles y las copias no cuentan. Los cuatro combos funcionan aparte: Prueba de sonido, Zarpazo, Doble página y Doble abrigo.
 - Espermatrago se consume al recogerlo. Tiene 50 % de dar dos pasivos y 50 % de sacarte una copia al azar.
 - La Multiherramienta de Mautone comparte el sorteo Dorado. R alterna entre tijera, tornillo y pinza con un segundo de espera. El modo aparece en la ranura y se conserva al continuar.

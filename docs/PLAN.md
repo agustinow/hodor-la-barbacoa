@@ -173,7 +173,9 @@ Mostrar **Inicio Rápido** en el menú principal, con o sin partida guardada y t
 | Colo | Arroja dados. Cada cuarto disparo muestra un número sobre su cabeza y ese resultado modifica el cuarto ataque. | Durante 5 s todos los dados del ataque dan 20. |
 | Facu | Conserva la patada cargada, el rebote y la pelota suelta si falla. | Llamar pelota. La pelota vuelve animada hasta sus pies, incluso si sigue caminando. |
 
-**Puntería publicada.** Para nueve personajes se elige entre cuatro ejes. El tiro sale recto en reposo y se desvía hasta 0,16 radianes con movimiento lateral. Entre dos flechas perpendiculares manda la última. Teclado, mouse y control táctil conservan la misma regla. Probar el eje también como centro de los conos y arcos.
+**Puntería base.** Para nueve personajes se elige entre cuatro ejes. El tiro sale recto en reposo y se desvía hasta 0,16 radianes con movimiento lateral. Entre dos flechas perpendiculares manda la última. Teclado, mouse y control táctil conservan la misma regla. Probar el eje también como centro de los conos y arcos.
+
+**Mouse RGB.** Pasivo épico de Tecnología con afinidad de Odella. Habilita puntería libre en 360° con mouse y palanca táctil, y ocho direcciones con flechas. Conserva el ángulo al moverse y no ocupa la ranura de activable. Sustituye el guiado temporal y mantiene independiente la sinergia Breaking Run.
 
 **Excepción de Facu.** Ocho direcciones con flechas y ángulo libre con mouse o palanca táctil. La patada conserva su ángulo al soltar, sin desvío lateral. La orientación del sprite no redondea la trayectoria.
 

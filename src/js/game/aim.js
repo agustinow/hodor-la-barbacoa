@@ -1,5 +1,6 @@
 // El disparo básico sale por uno de cuatro ejes y se inclina hacia donde caminás.
-// Facu queda fuera de la regla y patea en cualquier dirección.
+// Facu tiene puntería libre de base. El Mouse RGB la habilita para el resto.
+const freeAim = () => hero === HERO.facu || has(ITEM.mouseRgb)
 const axes = { arrowright: 0, arrowdown: pi / 2, arrowleft: pi, arrowup: -pi / 2 }
 const maxDrift = 0.16
 
@@ -14,15 +15,17 @@ function aimAngle() {
     ay = v.y - v.b
   }
   // Con dos flechas perpendiculares manda la última que se apretó.
-  if (!onStick && ax && ay && hero !== HERO.facu && keys[p.lastArrow]) return axes[p.lastArrow]
+  if (!onStick && ax && ay && !freeAim() && keys[p.lastArrow]) return axes[p.lastArrow]
   if (ax || ay) return Math.atan2(ay, ax)
   return held && aim ? angle(p, aim) : null
 }
 
 // Eje más cercano. Cerca de una diagonal conserva el actual para no parpadear.
+const nearestAxis = a => Math.round(a / (pi / 2)) * (pi / 2)
 function toAxis(a) {
-  if (p.sight != null && Math.cos(a - p.sight) > Math.cos(pi / 4 + 0.12)) return p.sight
-  return Math.round(a / (pi / 2)) * (pi / 2)
+  const previous = nearestAxis(p.sight)
+  if (p.sight != null && Math.cos(a - previous) > Math.cos(pi / 4 + 0.12)) return previous
+  return nearestAxis(a)
 }
 
 // Inclinación según la velocidad lateral. Quieto o en paralelo al eje es cero.
@@ -34,7 +37,7 @@ function drift(axis) {
 // Margen para que alinearse no exija puntería exacta. Llega al borde del dibujo del rival.
 const aimAssist = b => (b.main && hero !== HERO.facu ? 6 : 0)
 
-const shotPath = () => (hero === HERO.facu ? p.sight : p.sight + drift(p.sight))
+const shotPath = () => (freeAim() ? p.sight : p.sight + drift(p.sight))
 
 // Para lo que se usa sin apuntar: el rival más cercano o hacia donde mirás.
 function frontAngle() {

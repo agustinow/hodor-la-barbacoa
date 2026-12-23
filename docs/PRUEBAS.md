@@ -95,6 +95,7 @@ Base de comparación en GitHub `05190e9`. Antes de cambiar las armas, se ejecut�
 - `quick.js` recorre 90 combinaciones de personaje y jefe, comprueba la selección por piso, las dos entradas, el guardado temporal y la vuelta al perfil normal.
 - `armor.js` cubre tipos, crías, encuentros, daño de referencia y penetración parcial o superior a la armadura.
 - `camera.js` cubre el cono, paredes, afinidad, ráfaga, recuperación por salas, Overclock, balas en vuelo, ráfaga del jefe y transición de fase.
+- `aim.js` comprueba la puntería del Mouse RGB con mouse, palanca y flechas, el movimiento lateral y la convivencia con un activable.
 - `hodor.js` cubre los cuatro ejes, el cambio de mano, las paredes, el gesto, el golpe con y sin escudo y los límites de invulnerabilidad.
 - `kick.js` prueba llamada en vuelo, con la pelota suelta y en el rebote. Incluye recepción en movimiento y obstáculos.
 

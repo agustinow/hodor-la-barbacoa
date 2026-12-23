@@ -6,7 +6,7 @@ function shoot(dt) {
   const kicking = hero === HERO.facu
   let a = aimAngle()
   p.aimed = a
-  if (!kicking && a != null) a = toAxis(a)
+  if (a != null && !freeAim()) a = toAxis(a)
   if (a != null && p.sight != null && Math.cos(a - p.sight) > 0.98) p.aimTime += dt
   else p.aimTime = 0
   if (kicking) {
@@ -100,7 +100,6 @@ function fire(a, charge = 0) {
     const b = bullet(shots, p, a, speed, damage, color, size, 1.55)
     Object.assign(b, main, {
       breaking: linked('Hodor'),
-      remainingTurn: p.rgb > 0 ? pi / 6 : 0,
       bounce: has(ITEM.boletera),
       through: has(ITEM.wellSpoken) + has(ITEM.palillos) + (precision ? 2 : 0) + (p.safeDash > 0 ? 1 : 0),
     })

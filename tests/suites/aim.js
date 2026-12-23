@@ -71,6 +71,41 @@ sticks.left.x = 89
 const half = shotAngle()
 check(half < north && half > north - maxDrift, 'desvío según el joystick')
 
+// El Mouse RGB deja libre la ranura y apunta sin redondear ni sumar desvío.
+setup()
+give(ITEM.metaQuest)
+give(ITEM.mouseRgb)
+checkpoint()
+resume()
+check(has(ITEM.mouseRgb) && slot('Activable') === ITEM.metaQuest, 'pasivo junto al activable')
+held = true
+for (let d = 0; d < 360; d += 15) {
+  const a = (d * pi) / 180
+  aim = { x: p.x + 100 * Math.cos(a), y: p.y + 100 * Math.sin(a) }
+  check(near(shotAngle({ d: true }), angle(p, aim)), 'Mouse RGB en movimiento ' + d)
+}
+releaseInput()
+press('arrowup')
+press('arrowright')
+check(near(shotAngle(), -pi / 4), 'diagonal con flechas')
+releaseInput()
+sticks.right = { a: 500, b: 200, x: 508, y: 178 }
+check(near(shotAngle(), Math.atan2(-22, 8)), 'ángulo táctil libre')
+delete p.bag[ITEM.mouseRgb]
+check(near(shotAngle(), north), 'vuelve a los ejes al perder el pasivo')
+
+for (const id of [HERO.fedeC, HERO.fahrmut, HERO.andy]) {
+  setup(id)
+  give(ITEM.mouseRgb)
+  give(ITEM.linterna)
+  held = true
+  aim = { x: 420, y: 130 }
+  player(0.01)
+  updateLamp()
+  const a = angle(p, aim)
+  check(near(p.snapshot?.a ?? shots[0].swing.a, a) && near(p.lamp.a, a), 'cono, arco y luz ' + id)
+}
+
 // Nadie dispara si no apuntás, aunque haya un rival alineado.
 for (const id of heroes.keys()) {
   setup(id)

@@ -204,10 +204,11 @@
       return p.hp === 3 && !p.shield
     },
     () => {
-      useItem()
-      fire(pi / 2)
+      keys = { arrowright: true, arrowdown: true }
+      player(0.01)
+      keys = {}
       projectiles(0.01)
-      return shots[0].vx > 0
+      return !slot('Activable') && Math.abs(shots[0].vx - shots[0].vy) < 1e-6
     },
     () => {
       if (has(38)) useItem()
