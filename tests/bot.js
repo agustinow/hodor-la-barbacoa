@@ -11,7 +11,10 @@ function walkTo(i) {
   const d = r.links.indexOf(i)
   check(d >= 0, 'ruta ' + run.idx + ' ' + i)
   ;[p.x, p.y] = inHub() ? [320, 149] : gates[d]
+  const key = ['d', 's', 'a', 'w'][d]
+  keys[key] = true
   update(0.01)
+  delete keys[key]
   check(run.idx === i, 'puerta ' + i)
 }
 
@@ -78,7 +81,7 @@ function battle() {
   if (state === 'dead') return false
   const where = [hero, r.layout, r.mirror, p.x, p.y, r.mobs.map(e => [e.k, e.x, e.y, e.hp]), p.bag]
   check(r.clear, 'bloqueo ' + JSON.stringify(where))
-  for (let i = 0; i < 101 && r.rewardDelay > 0; i++) update(0.01)
+  for (let i = 0; i < 101 && r.exitDelay > 0; i++) update(0.01)
   if (state === 'choice') takeOffer()
   return true
 }

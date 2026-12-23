@@ -26,13 +26,13 @@ function update(dt) {
   })
   if (!r.clear) return updateCombat(dt)
   moveShots(dt)
-  if (r.rewardDelay > 0) {
-    r.rewardDelay -= dt
-    if (r.rewardDelay <= 1e-9) {
-      delete r.rewardDelay
-      draft('trial')
-    }
-    return
+  if (r.exitDelay > 0) {
+    r.exitDelay -= dt
+    if (r.exitDelay > 1e-9) return
+    delete r.exitDelay
+    p.waitingAt = gateAtPlayer()
+    if (r.kind === 'trial') return draft('trial')
+    checkpoint()
   }
   checkExits()
 }
@@ -56,17 +56,31 @@ function updateCombat(dt) {
   toast('Oleada ' + (r.wave + 1) + ' / ' + total)
 }
 
+function gateAtPlayer() {
+  return gates.findIndex(([x, y], i) => {
+    const w = i % 2 ? 31 : 15,
+      h = i % 2 ? 25 : 30
+    return r.links[i] >= 0 && Math.abs(x - p.x) < w && Math.abs(y - p.y) < h
+  })
+}
+
 function checkExits() {
+  if (!exitsOpen()) return
   if (inHub()) {
     if (p.y > 153 || p.x <= 263 || p.x >= 371) return
     const i = r.links.findIndex(j => j >= 0)
     return enter(r.links[i], i)
   }
-  for (const [i, [x, y]] of gates.entries()) {
-    const w = i % 2 ? 31 : 15,
-      h = i % 2 ? 25 : 30
-    if (r.links[i] >= 0 && Math.abs(x - p.x) < w && Math.abs(y - p.y) < h) return enter(r.links[i], i)
+  const i = gateAtPlayer()
+  if (i >= 0) {
+    // Si la puerta se abrió debajo del jugador, esperar a que avance hacia ella.
+    if (p.waitingAt === i) {
+      const { x, y } = walk()
+      if (x * dirs[i][0] + y * dirs[i][1] <= 0) return
+    }
+    return enter(r.links[i], i)
   }
+  p.waitingAt = null
   if (r.kind !== 'boss') return
   const d = dist(p, portal)
   if (d > 34) r.portal = true

@@ -253,6 +253,10 @@ El Blindado usa 20 de armadura. El redondeo solo aparece en la tabla. La compens
 
 **Sorteo implementado.** Cada ambiente tiene un 50 % de probabilidad en los pisos 1–4. Se guarda en run.variant. El jefe depende únicamente de run.alt. Inicio Rápido ofrece ambas variantes y la opción al azar.
 
+## Salidas después del combate
+
+Tras la última baja de un combate, desafío o jefe, esperar un segundo de juego antes de habilitar las puertas y el portal. El jugador puede moverse y recoger oro mientras tanto. Si queda quieto sobre una puerta, salir requiere avanzar hacia ella o pulsar el cartel. En el desafío el premio comparte ese segundo y se elige antes de salir. Las salas pacíficas y las revisitas no tienen espera.
+
 ## Las Caras · sala lateral del piso 2
 
 1. Derrotar a El Último Bondi o al Gusano de Palmera en cualquiera de los dos ambientes del piso 2. La muerte del jefe abre el camino una sola vez.

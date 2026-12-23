@@ -1,6 +1,6 @@
-// Los carteles crecen al despejar la sala.
+// Los carteles crecen al habilitarse las salidas.
 function exits() {
-  if (state !== 'play' || !r.clear || r.rewardDelay > 0) return
+  if (state !== 'play' || !exitsOpen()) return
   const size = outBack(anim.cleared / 0.42)
   if (inHub()) {
     let i = r.links.findIndex(k => k >= 0)
@@ -39,9 +39,7 @@ function exits() {
 }
 
 function visit() {
-  if (!r.clear) return
-  // El paso se abre cuando termina de caer el jefe.
-  if (ghosts.some(q => q.boss)) return
+  if (!exitsOpen()) return
   if (r.kind === 'boss') {
     glow(320, 184, 55, '#35f9d898')
     for (let i = 0; i < 25; i++) {

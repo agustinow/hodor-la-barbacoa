@@ -25,6 +25,27 @@ dash()
 takeBullet()
 check(p.inv === 3, 'respeta una inmunidad más larga')
 
+enter(1)
+clearRoom()
+const side = r.links.indexOf(0)
+const gate = { x: gates[side][0], y: gates[side][1] }
+;[p.x, p.y] = gates[side]
+const outward = ['d', 's', 'a', 'w'][side]
+keys[outward] = true
+for (let i = 0; i < 99; i++) update(0.01)
+draw()
+check(run.idx === 1 && !exitsOpen() && over(gate) < 0, 'sin paso ni cartel antes de un segundo')
+releaseInput()
+update(0.01)
+draw()
+check(run.idx === 1 && exitsOpen() && over(gate) >= 0, 'no te saca si quedaste quieto en la puerta')
+keys[outward] = true
+update(0.01)
+releaseInput()
+check(run.idx === 0, 'salida al avanzar')
+walkTo(1)
+check(exitsOpen(), 'sin espera al volver')
+
 enter(run.rooms.findIndex(room => room.kind === 'trial'))
 clearRoom()
 const coins = p.money
@@ -44,7 +65,7 @@ check(state === 'choice' && choices.join() === ids && p.money === coins, 'premio
 choose(0)
 if (swapId != null) choose(0)
 update(0.01)
-check(state === 'play' && !run.offer && !r.rewardDelay, 'un único premio')
+check(state === 'play' && !run.offer && !r.exitDelay, 'un único premio')
 
 for (const source of ['book', 'help']) {
   openBestiary(source)

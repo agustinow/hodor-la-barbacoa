@@ -307,6 +307,7 @@ function bossHUD(list) {
 const showsPower = () => !r.clear || (hero === HERO.facu && ballInPlay())
 
 function hint() {
+  if (r.exitDelay > 0) return 'Sala despejada'
   if (r.kind === 'faces')
     return touch ? 'Tocá la salida para volver' : 'Volvé por la puerta del jefe       Tab   Mapa'
   if (hero === HERO.facu && showsPower()) {

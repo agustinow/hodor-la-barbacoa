@@ -86,6 +86,7 @@ En iPhone, si Safari no permite pantalla completa, usá Compartir → Agregar a 
 - Las flechas en el piso marcan una carga. Si el rival choca, queda aturdido. Las franjas y los círculos se cierran antes del impacto.
 - Al perder la mitad de la vida, el jefe cambia de fase y puede anunciar una descarga radial con una corona de luces.
 - Al subir de piso recuperás una vida. En los primeros cuatro pisos puede tocar Patio, Fortín, Depósito o El Ciber de Hodor, respectivamente. El ambiente y el jefe se sortean por separado.
+- Las salidas se habilitan un segundo después de la última baja. Si quedaste parado en una puerta, avanzá hacia ella o tocá su cartel.
 - Al vencer al jefe del piso 2 se abre una puerta hacia Las Caras. Podés volver por el mismo camino para usar el portal al tercer piso.
 
 ### Partida

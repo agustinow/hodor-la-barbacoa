@@ -65,12 +65,12 @@ function newRoom() {
   anim.look = anim.aim = null
   anim.stance = anim.hurt = anim.blink = 0
   anim.banner = 0
-  anim.cleared = r.clear ? 9 : 0
+  anim.cleared = exitsOpen() ? 9 : 0
 }
 
 function remember() {
   Object.assign(before, { p, r, hp: p.hp, money: p.money, shots: p.shots, dash: p.dash, power: p.power })
-  Object.assign(before, { clear: r.clear, pending: r.pending, step: footstep() })
+  Object.assign(before, { open: exitsOpen(), pending: r.pending, step: footstep() })
 }
 
 const footstep = () => (p.walk ? Math.floor((p.cycle || 0) * 2) : -1)
@@ -96,7 +96,7 @@ function watchPlayer(dt) {
   }
   const step = footstep()
   if (step >= 0 && step !== before.step) dust(1, 0, 0)
-  if (r.clear && !before.clear) anim.cleared = 0
+  if (exitsOpen() && !before.open) anim.cleared = 0
   if (r.pending && !before.pending) anim.banner = 0
   // Después de tirar sostiene la postura un momento antes de relajarse.
   const aimAngleNow = p.throwPose?.a ?? p.sight

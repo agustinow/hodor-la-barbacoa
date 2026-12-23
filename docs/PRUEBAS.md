@@ -109,6 +109,7 @@ Para revisar el paquete, ejecutar `npm test` y `npm run build:site`. Comprobar q
 
 ## Objetos y economía
 
+- `timing.js` y `places.js` verifican el segundo de espera en puertas, portal y desafío, incluida la pausa, la salida por interacción y el regreso a una sala despejada.
 - `gear.js` verifica descuentos y servicios, Café con Facu, dirección, obstáculos y continuidad de la linterna fuera del combate, frenado sin acumulación, tres modos de herramienta, impactos y guardado. Prueba la recarga a 30, 60 y 120 Hz.
 - `coins.js` prueba umbrales en los cinco pisos y las dos dificultades, cambios de fase, invocaciones, premios, recogida por proximidad, obstáculos y persistencia del oro al reanudar. En una simulación de 2.000 pisos completos por combinación con semilla inicial 2077, la media de oro base por piso fue de 14,91 a 15,17 frente a las 15 monedas fijas anteriores.
 

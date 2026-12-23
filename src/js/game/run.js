@@ -91,6 +91,12 @@ function resume() {
   // Las partidas anteriores conservan el escenario que ya tenían.
   run.variant = !!(run.variant && variants[run.z])
   openFaces()
+  // Antes de la v40 solo el desafío guardaba la espera previa al premio.
+  const room = run.rooms[run.idx]
+  if (room.rewardDelay > 0) {
+    room.exitDelay = room.rewardDelay
+    delete room.rewardDelay
+  }
   p = run.p
   p.armorPen ??= 0
   hard = run.hard
@@ -120,7 +126,7 @@ const roomState = {
     'quest', 'rgb', 'remote', 'dice', 'solo', 'streak', 'aimTime', 'fan', 'fanRest',
     'walkCharge', 'safeDash', 'seeds', 'hitCount', 'echo', 'special', 'burst', 'move',
   ],
-  none: ['lamp', 'round', 'throwPose', 'rollResult', 'hand', 'snapshot', 'aimed', 'lastArrow', 'sight', 'bearing', 'kickAim', 'sword', 'zone', 'smoke', 'puddle'],
+  none: ['waitingAt', 'lamp', 'round', 'throwPose', 'rollResult', 'hand', 'snapshot', 'aimed', 'lastArrow', 'sight', 'bearing', 'kickAim', 'sword', 'zone', 'smoke', 'puddle'],
   off: ['meal', 'boots', 'dm', 'powered', 'decoy', 'oguri', 'guard', 'rolled'],
 }
 
@@ -228,6 +234,7 @@ function clearRoom() {
   finishItems()
   p.yarn = 0
   r.clear = true
+  r.exitDelay = 1
   r.traps = []
   bad = []
   // La ronda de Jäger termina de caer aunque ya no queden blancos.
@@ -250,12 +257,14 @@ function clearRoom() {
     r.paid = true
     run.trials = (run.trials || 0) + 1
     if (run.trials === 3) award(GOAL.guia)
-    r.rewardDelay = 1
   } else if (Math.random() < (hard ? 0.1 : 0.2)) heal(1)
   if (state === 'play') checkpoint()
 }
 
+const exitsOpen = () => r.clear && !(r.exitDelay > 0)
+
 function nextFloor() {
+  if (!exitsOpen()) return
   if (run.z === 4) return finish(true)
   run.z++
   p.ball = false
