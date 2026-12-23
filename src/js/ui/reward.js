@@ -53,7 +53,9 @@ function reward() {
         ? 'Elegí tu primer objeto'
         : eventType === 'trial'
           ? 'Desafío superado'
-          : 'Un regalo de los gurises',
+          : eventType === 'duel'
+            ? 'Le ganaste el duelo'
+            : 'Un regalo de los gurises',
     shop
       ? 'Tienda    /    ' + p.money + ' monedas'
       : starter
@@ -89,14 +91,14 @@ function reward() {
         c,
       )
     }
-    tag(tierName(q), x + 14 + tier.marks * 8, y + 14, c, 'left', 60)
+    tag(q.tier, x + 14 + tier.marks * 8, y + 14, c, 'left', 60)
     head(q.kind, x + 179, y + 14, 11, c, 'right', 77)
     let cx = x + 94,
       cy = y + 49
     glow(cx, cy, 53, c + '49')
     for (let j = 0; j < 8; j++) {
       let a = t * 0.14 + (j * pi) / 4
-      dot(cx + Math.cos(a) * 36, cy + Math.sin(a) * 32, 1, c)
+      dot(cx + Math.cos(a) * 36, cy + Math.sin(a) * 27, 1, c)
     }
     icon(id, cx, cy + Math.sin(2 * t + i) * 2, 61)
     g.restore()

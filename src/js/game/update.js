@@ -1,4 +1,4 @@
-const wavesIn = { trial: 3, fight: 2, boss: 1 }
+const wavesIn = { trial: 3, fight: 2, boss: 1, faces: 1 }
 
 function update(dt) {
   if (state !== 'play' || memoOpen) return
@@ -32,6 +32,7 @@ function update(dt) {
     delete r.exitDelay
     p.waitingAt = gateAtPlayer()
     if (r.kind === 'trial') return draft('trial')
+    if (r.duel) return duelPrize()
     checkpoint()
   }
   checkExits()

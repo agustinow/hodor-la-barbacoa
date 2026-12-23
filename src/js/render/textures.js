@@ -3,6 +3,7 @@
 const cover = texture('assets/img/portada.webp')
 const grill = texture('assets/img/parrilla.webp')
 const fiends = texture('assets/img/enemigos.webp')
+const fiends2 = texture('assets/img/enemigos2.webp')
 // Un archivo por jefe. Al empezar alcanza con los dos del primer piso.
 const chiefs = [
   'assets/img/jefe0.webp',
@@ -15,7 +16,9 @@ const chiefs = [
   'assets/img/jefe7.webp',
   'assets/img/jefe8.webp',
   'assets/img/jefe9.webp',
-].map((src, i) => (i % 5 ? lateTexture(src) : texture(src)))
+  'assets/img/jefe10.webp',
+].map((src, i) => (i === 0 || i === 5 ? texture(src) : lateTexture(src)))
+const deskArt = lateTexture('assets/img/escritorio.webp')
 const party = texture('assets/img/amigos.webp')
 const specials = texture('assets/img/especiales.webp')
 const objects = texture('assets/img/items.webp')
@@ -34,8 +37,15 @@ const floorArt = [
     'assets/img/fondo4.webp',
   ].map(lateTexture),
 ]
-const variantArt = lateTexture('assets/img/ambientes.webp')
-const newItemsArt = texture('assets/img/objetos38.webp', 1 / 2)
+const variantArt = [
+  'assets/img/patio.webp',
+  'assets/img/fortin.webp',
+  'assets/img/deposito.webp',
+  'assets/img/ciber.webp',
+].map(lateTexture)
+const doorArt = texture('assets/img/puertas.webp')
+const newItemsArt = texture('assets/img/objetos38.webp')
+const photoArt = texture('assets/img/objetos42.webp')
 const crew = texture('assets/img/gatos.webp', 1 / 2)
 const banda = texture('assets/img/banda.webp')
 // Cinco vistas ilustradas. Las diagonales izquierdas usan la pareja derecha.

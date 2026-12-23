@@ -1,5 +1,3 @@
-// La herramienta comparte el sorteo y el precio de los dorados.
-const tierName = q => (q.id === ITEM.herramienta ? 'Legendario' : q.tier)
 const toolModes = [
   { name: 'Tijera', detail: 'Tijera · Dos fragmentos al 50 % en el primer impacto.' },
   { name: 'Tornillo', detail: 'Tornillo · Atravesá un enemigo para golpear al siguiente.' },

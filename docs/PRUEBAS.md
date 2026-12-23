@@ -118,3 +118,18 @@ Para revisar el paquete, ejecutar `npm test` y `npm run build:site`. Comprobar q
 ## Ambientes y arte
 
 Se revisaron en Canvas las tarjetas de tienda, los tres modos de la herramienta, los cuatro ambientes y la fuente. Para este cambio se corrieron las pruebas específicas `places.js` y `quick.js` y el arranque del paquete compilado. Las cuatro combinaciones de ambiente y jefe del piso 2 permiten entrar a Las Caras, reanudar allí, volver y continuar al piso 3 sin repetir el oro del jefe.
+
+## Puertas y fondos
+
+- `doors.js` comprueba que haya una puerta por salida visible en los nueve ambientes y en Las Caras, que sigan cerradas durante la espera y que la de abajo no se dibuje.
+- Se revisaron en Canvas las puertas cerradas y abiertas de cada ambiente, y las salas con bloques cerca de las salidas laterales. Falta probar en un teléfono físico.
+
+## Duelo de Las Caras
+
+- `duel.js` cubre la charla, el rechazo, el guardado previo a la pelea, el hueco del chat, el regreso a la marca, los ejes de cada fase, el premio, la reanudación y la derrota.
+- Con el mismo equipo, el bot ganó 240 de 240 peleas contra cada rival del piso 2. Perdió 2,5 vidas con El Último Bondi, 1,6 con el Gusano de Palmera y 2,9 en el duelo siguiendo el hueco del chat. Sin seguirlo perdió 4,0.
+
+## Trazado de los pisos
+
+- `layout.js` arma 300 pisos de cada uno y comprueba las ocho salas conectadas, los dos combates antes del jefe, el portón único de la casa, el lugar para Las Caras y el mapa oculto.
+- El mismo bot jugó 400 partidas por dificultad con el trazado anterior y el nuevo. En Normal superó 1,36 pisos con ambos. En Pesadilla, 0,46 antes y 0,41 ahora.

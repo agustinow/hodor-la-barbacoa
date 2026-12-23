@@ -89,13 +89,13 @@
       draw()
       ok(filteredIds().includes(inspect) && loot[inspect][key] === value, 'Filtro ' + key)
     }
-  filters = { kind: 'Activable', owner: 'Facu', tier: 'Dorado', type: 'Comida' }
+  filters = { kind: 'Activable', owner: 'Facu', tier: 'Raro', type: 'Comida' }
   ok(filteredIds().join() === '56', 'Cuatro filtros')
   filters.owner = 'Odella'
   draw()
   ok(!filteredIds().length, 'Sin coincidencias')
   tap(576, 130)
-  ok(filteredIds().length === 69, 'Limpiar')
+  ok(filteredIds().length === 73, 'Limpiar')
   mode('play')
   r.mobs = [
     { k: 6, hp: 50, max: 100 },

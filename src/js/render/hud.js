@@ -1,18 +1,22 @@
 function mapView(x, y, w, h, large = false) {
-  const a = run.rooms,
+  const a = run.rooms.filter(onMap),
     X = a.map(q => q.x),
     Y = a.map(q => q.y),
     minX = Math.min(...X),
     minY = Math.min(...Y)
-  let dx = Math.max(...X) - minX,
+  const dx = Math.max(...X) - minX,
     dy = Math.max(...Y) - minY,
-    s = large ? Math.min((w - 60) / dx, (h - 23) / dy) : Math.min(w / dx, h / dy)
+    sx = large ? Math.min(85, (w - 60) / dx) : Math.min(15, w / dx),
+    sy = large ? Math.min(60, (h - 23) / dy) : Math.min(11, h / dy)
   function pos(q) {
-    return [x + w / 2 + (q.x - minX - dx / 2) * s, y + h / 2 + (q.y - minY - dy / 2) * s]
+    return [x + w / 2 + (q.x - minX - dx / 2) * sx, y + h / 2 + (q.y - minY - dy / 2) * sy]
   }
-  for (let q of a)
-    for (let j of q.links)
-      if (j >= 0) line(...pos(q), ...pos(a[j]), large ? '#655878' : '#847e93', large ? 2 : 1)
+  for (const q of a)
+    for (const j of q.links) {
+      const next = run.rooms[j]
+      if (next && onMap(next) && pathOnMap(q, next))
+        line(...pos(q), ...pos(next), large ? '#655878' : '#847e93', large ? 2 : 1)
+    }
   for (let q of a) {
     let [u, v] = pos(q),
       c = q === r ? ice : q.kind === 'boss' ? red : q.clear ? dim : q.kind === 'fight' ? '#8d86af' : gold
@@ -136,7 +140,7 @@ function vitalHUD() {
 
 function stageHUD() {
   const z = run.z,
-    boss = r.kind === 'boss'
+    boss = isBossFight()
   poly(
     [
       [223, 0],
@@ -160,7 +164,9 @@ function stageHUD() {
         ? 'Piso superado'
         : kinds[r.kind]
     : boss
-      ? 'Jefe de piso'
+      ? isDuel()
+        ? 'Duelo'
+        : 'Jefe de piso'
       : 'Oleada ' + Math.max(1, r.wave + (r.pending ? 1 : 0)) + ' / ' + (r.kind === 'trial' ? 3 : 2)
   tag(what, 320, 31, gold, 'center', 132)
   if (db.showTime) {
@@ -308,7 +314,7 @@ const showsPower = () => !r.clear || (hero === HERO.facu && ballInPlay())
 
 function hint() {
   if (r.exitDelay > 0) return 'Sala despejada'
-  if (r.kind === 'faces')
+  if (r.kind === 'faces' && r.clear)
     return touch ? 'Tocá la salida para volver' : 'Volvé por la puerta del jefe       Tab   Mapa'
   if (hero === HERO.facu && showsPower()) {
     if (shots.some(b => b.loose)) return 'Recogé la pelota o ' + (touch ? 'tocá Llamar' : 'apretá Q')

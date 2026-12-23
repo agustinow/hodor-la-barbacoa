@@ -2,7 +2,7 @@
 
 [Plan de desarrollo y avance](docs/PLAN.md)
 
-Roguelite de navegador en Canvas y JavaScript, sin dependencias. Hodor apela su ban en cinco pisos, con diez personajes, 69 objetos, 12 enemigos y nueve jefes.
+Roguelite de navegador en Canvas y JavaScript, sin dependencias. Hodor apela su ban en cinco pisos, con diez personajes, 73 objetos, 12 enemigos, nueve jefes y un rival opcional.
 
 ## Jugar
 
@@ -48,7 +48,8 @@ Las listas de `js/data` definen los identificadores del guardado. Agregá siempr
 
 - **Imágenes:** editá el PNG en `art/originales`, después `npm install --no-save sharp` y `npm run images`. Las que se dibujan chicas se achican según el número de `src/js/render/textures.js`.
 - **Fondo de la casa:** `npm install --no-save @napi-rs/canvas` y `node tools/house.cjs`. Regenera el PNG original y sus obstáculos. Después convertilo con el paso anterior.
-- **Fondos:** los de `art/originales/baja` se ampliaron con Real-ESRGAN (modelo `realesrgan-x4plus`) y se guardaron a 2560 × 1440. El de la casa se dibuja directo a esa calidad.
+- **Fondos:** los de `art/originales/baja` se ampliaron con Real-ESRGAN (modelo `realesrgan-x4plus`) y se guardaron a 2560 × 1440. El de la casa se dibuja directo a esa calidad. Las escenas generadas en `generadas` siguen el mismo camino. El centro de la pared del fondo queda libre para la puerta, y los muros laterales ocupan los 34 puntos que nadie pisa. Las Caras se dibuja por código en `fountain.js`.
+- **Puertas:** `puertas.png` trae una por ambiente, de frente. `src/js/render/doors.js` la apoya en los muros laterales y la abre al habilitarse la salida. Si cambiás la hoja, actualizá los recortes de `doorTiles`.
 - **Resolución:** el lienzo usa los píxeles reales de la pantalla, hasta 3024 de ancho. Si el equipo no llega, baja solo (`watchPace` en `main.js`).
 - **Animaciones:** `src/js/render/anim.js` observa la partida y guarda el estado visual. No cambia reglas ni se guarda. Los movimientos de cada enemigo están en `foes.js`.
 - **Música:** `python3 tools/music/producir.py`, con NumPy, SciPy y FFmpeg. Acepta números de tema del 0 al 5. La composición está en `partitura.py`.
@@ -85,11 +86,14 @@ En iPhone, si Safari no permite pantalla completa, usá Compartir → Agregar a 
 - Las flechas en el piso marcan una carga. Si el rival choca, queda aturdido. Las franjas y los círculos se cierran antes del impacto.
 - Al perder la mitad de la vida, el jefe cambia de fase y puede anunciar una descarga radial con una corona de luces.
 - Al subir de piso recuperás una vida. En los primeros cuatro pisos puede tocar Patio, Fortín, Depósito o El Ciber de Hodor, respectivamente. El ambiente y el jefe se sortean por separado.
-- Las salidas se habilitan un segundo después de la última baja. Si quedaste parado en una puerta, avanzá hacia ella o tocá su cartel.
+- Cada sala muestra puertas solo donde hay salida. La de abajo se ve como luz en el piso. Se abren un segundo después de la última baja. Si quedaste parado en una puerta, avanzá hacia ella o tocá su cartel.
 - Al vencer al jefe del piso 2 se abre una puerta hacia Las Caras. Podés volver por el mismo camino para usar el portal al tercer piso.
+- En Las Caras hay alguien jugando en su computadora. Si lo desafiás, es una pelea de jefe un poco más dura que las del piso. Perder termina la partida y ganar te deja elegir un objeto entre dos, nunca común.
 
 ### Partida
 
+- Cada piso sortea su trazado con las mismas ocho salas. La barbacoa es compacta, la Costa es larga, Recursos Humanos da vueltas, Mafia gira alrededor de una sala central y El tribunal va casi derecho. Siempre hay al menos dos combates antes del jefe.
+- El mapa muestra las salas visitadas y sus vecinas. Ubicación en vivo lo revela entero.
 - Cada piso sortea uno de dos jefes, salvo el último, y cuatro diseños de sala. La tienda vende una mejora por piso, los amigos suman un gato y los desafíos dan un objeto por tres oleadas.
 - Se guarda al entrar y al completar cada sala. Si salís en medio de un combate, volvés al comienzo de esa sala. Una derrota termina la partida, pero conservás logros y recuerdos.
 - **Inicio Rápido** está siempre en la portada. Elegí personaje, piso, ambiente y jefe. En «Elegir objetos» podés equipar cualquier objeto antes de ir a la base o al jefe. El equipo elegido reemplaza el sorteo inicial. Se conserva hasta que lo limpies o recargues la página. La práctica no se guarda y mantiene intacta tu partida de «Continuar».
@@ -97,10 +101,10 @@ En iPhone, si Safari no permite pantalla completa, usá Compartir → Agregar a 
 
 ### Objetos
 
-- Hay 53 pasivos, 9 activables, 6 consumibles y Espermatrago. Los pesos de Común, Raro, Épico y Dorado son 52, 30, 14 y 4. Cuestan 3, 5, 7 y 10 monedas.
+- Hay 57 pasivos, 9 activables, 6 consumibles y Espermatrago. Los pesos de Común, Raro, Épico y Legendario son 52, 30, 14 y 4. Cuestan 3, 5, 7 y 10 monedas.
 - Tres piezas distintas de la misma afinidad o tema activan una sinergia. Los consumibles y las copias no cuentan. Los cuatro combos funcionan aparte: Prueba de sonido, Zarpazo, Doble página y Doble abrigo.
 - Espermatrago se consume al recogerlo. Tiene 50 % de dar dos pasivos y 50 % de sacarte una copia al azar.
-- La Multiherramienta de Mautone comparte el sorteo Dorado. R alterna entre tijera, tornillo y pinza con un segundo de espera. El modo aparece en la ranura y se conserva al continuar.
+- La Multiherramienta de Mautone comparte el sorteo Legendario. R alterna entre tijera, tornillo y pinza con un segundo de espera. El modo aparece en la ranura y se conserva al continuar.
 - Acercate a las monedas que sueltan los enemigos para juntarlas. Podés volver a buscarlas hasta que cambies de piso. Los jefes sueltan tres. Partner de Twitch reduce a la mitad los precios de objetos y servicios, redondeando hacia arriba. Se aplica después del Emulador.
 - Munchkin cambia una oferta por piso, con R o su botón.
 

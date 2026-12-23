@@ -61,6 +61,7 @@ const bossPatterns = [
 ]
 
 function bossAttack(attack) {
+  if (isDuel()) return duelAttack(attack)
   const { e, a, j, low } = attack
   // El pulso de la segunda fase se anuncia antes de liberar sus proyectiles.
   if (low && j % 2 === 1) {

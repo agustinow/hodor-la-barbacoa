@@ -3,40 +3,50 @@ const zones = [
   {
     name: 'La barbacoa',
     glow: '#ff9859',
-    boss: { armor: 14, name: 'El Parrillero', rage: 'Se prendió la grasa' },
-    alt: { armor: 10, name: 'El Chori Cósmico', rage: '¡Saltó el chimichurri!' },
+    boss: { armor: 28, name: 'El Parrillero', rage: 'Se prendió la grasa' },
+    alt: { armor: 20, name: 'El Chori Cósmico', rage: '¡Saltó el chimichurri!' },
   },
   {
     name: 'Ciudad de la Costa',
     glow: '#56ead9',
-    boss: { armor: 20, name: 'El Último Bondi', rage: 'Sin paradas hasta Solymar' },
-    alt: { armor: 12, name: 'Gusano de Palmera', rage: '¡Se cayó de la palmera!' },
+    boss: { armor: 40, name: 'El Último Bondi', rage: 'Sin paradas hasta Solymar' },
+    alt: { armor: 24, name: 'Gusano de Palmera', rage: '¡Se cayó de la palmera!' },
   },
   {
     name: 'Recursos Humanos',
     glow: '#c49aff',
-    boss: { armor: 16, name: 'El Currículum', rage: 'Segunda entrevista' },
-    alt: { armor: 18, name: 'Recursos Humanos', rage: 'Te vamos a estar llamando' },
+    boss: { armor: 32, name: 'El Currículum', rage: 'Segunda entrevista' },
+    alt: { armor: 36, name: 'Recursos Humanos', rage: 'Te vamos a estar llamando' },
   },
   {
     name: 'Mafia',
     glow: '#79c7ff',
-    boss: { armor: 22, name: 'El Eco de Fahrmut', rage: 'Fahrmut activó el micrófono' },
-    alt: { armor: 20, name: 'Alan Sineiro', rage: '¡Se sacó el saco!' },
+    boss: { armor: 44, name: 'El Eco de Fahrmut', rage: 'Fahrmut activó el micrófono' },
+    alt: { armor: 40, name: 'Alan Sineiro', rage: '¡Se sacó el saco!' },
   },
   {
     name: 'El tribunal',
     glow: '#ff5d59',
-    boss: { armor: 25, name: 'Soporte de Riot', rage: 'También las cuentas asociadas' },
+    boss: { armor: 50, name: 'Soporte de Riot', rage: 'También las cuentas asociadas' },
   },
 ]
 const variants = ['Patio', 'Fortín', 'Depósito', 'El Ciber de Hodor']
 const zoneName = () => (run.variant && variants[run.z] ? variants[run.z] : zones[run.z].name)
-const floorBoss = () => (run.alt ? zones[run.z].alt : zones[run.z].boss)
+// Espera en Las Caras y se pelea solo si lo desafiás.
+const duelist = {
+  armor: 44,
+  name: 'Pixelcapo',
+  rage: '¡Chat, clipead esto!',
+  attack: 'Tira en los cuatro ejes, vuelve con lag a su marca y el chat cruza la sala.',
+  tactic: 'Quedate en diagonal, alejate de la marca y pasá por el hueco verde.',
+}
+const floorBoss = () => (isDuel() ? duelist : run.alt ? zones[run.z].alt : zones[run.z].boss)
 const bossName = () => floorBoss().name
 
+const duelArt = 10
 // Índice en `bossFrames`. El jefe final cambia de cuerpo en la segunda fase.
 function bossArt(awake = false) {
+  if (r?.kind === 'faces') return duelArt
   if (run.alt) return 5 + run.z
   return run.z === 4 && awake ? 9 : run.z
 }

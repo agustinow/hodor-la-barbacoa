@@ -38,7 +38,7 @@ r.layout = 2
 r.mirror = false
 layoutRoom()
 const e = { x: 70, y: 190, a: 0, size: 14 }
-check(chargeLength(e) === 64, 'carga frenada por cobertura')
+check(chargeLength(e) === 89, 'carga frenada por cobertura')
 e.a = pi
 check(chargeLength(e) === 18, 'carga al borde')
 

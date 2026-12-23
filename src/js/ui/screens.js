@@ -7,6 +7,7 @@ const screens = {
   choice: reward,
   deal: () => overCover(dealDialog),
   dice: () => overCover(diceDialog),
+  duel: () => overCover(duelDialog),
   confirm: () => overCover(confirmDialog),
   pause,
   book,
@@ -16,6 +17,7 @@ const screens = {
   album: drawAlbum,
   dead: ending,
   win: ending,
+  secret: secretEnding,
 }
 
 function mode(s) {

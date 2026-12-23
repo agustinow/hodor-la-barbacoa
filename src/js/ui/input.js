@@ -154,7 +154,15 @@ function goBack() {
     } else if (eventType === 'shop') leaveOffer()
     return
   }
-  const parent = { dice: 'play', pause: 'play', deal: 'play', help: back, settings: back, album: 'settings' }
+  const parent = {
+    dice: 'play',
+    duel: 'play',
+    pause: 'play',
+    deal: 'play',
+    help: back,
+    settings: back,
+    album: 'settings',
+  }
   mode({ ...parent, bestiary: bestiaryBack, confirm: 'heroes' }[state] || 'title')
 }
 window.onkeyup = e => (keys[e.key.toLowerCase()] = false)

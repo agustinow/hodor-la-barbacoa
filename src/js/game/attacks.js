@@ -104,6 +104,7 @@ function updateTraps(dt) {
 }
 
 function hazard(dt) {
+  if (isDuel()) return chatWave(dt)
   if ((!run.z && !hard && r.kind !== 'boss') || (r.pending && !r.hazard)) return
   r.timer -= dt
   if (r.timer <= 0) {

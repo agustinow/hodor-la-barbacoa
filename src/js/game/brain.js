@@ -45,6 +45,7 @@ function brain(e, dt) {
   dt *= slowdown(e)
   e.age += dt
   e.fire -= dt
+  if (e.lag && (e.lag.left -= dt) <= 0) return snapBack(e)
   advanceAttack(e, dt)
   if (isBoss && e.volley > 0 && (e.volley -= dt) <= 0) ring(e, volleySize(), e.volleyAngle, 132)
   if (e.tell > 0) windUp(e, dt)

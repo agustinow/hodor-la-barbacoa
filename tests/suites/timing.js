@@ -73,14 +73,14 @@ for (const source of ['book', 'help']) {
   check(buttons.length === 15, '12 normales')
   buttons[2].fn()
   draw()
-  check(bossTab && buttons.length === 12, '9 jefes')
+  check(bossTab && buttons.length === 13, '10 jefes')
   const ids = new Set()
   for (const button of buttons.slice(3)) {
     button.fn()
     ids.add(beast)
     draw()
   }
-  check(ids.size === 9 && ids.has(4), 'fichas de todos los jefes')
+  check(ids.size === 10 && ids.has(4) && ids.has(duelArt), 'fichas de todos los jefes')
   goBack()
   check(state === source, 'volver al origen')
 }

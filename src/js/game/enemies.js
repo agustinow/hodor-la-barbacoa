@@ -9,7 +9,9 @@ function roster() {
 function spawn(k, x, y) {
   const isBoss = k === FOE.jefe,
     z = run.z,
-    hp = (isBoss ? 190 + z * 85 + z * z * 29 : rivals[k].hp * (1.09 + z * 0.39)) * (hard ? 1.24 : 1)
+    hp =
+      (isBoss ? (190 + z * 85 + z * z * 29) * (isDuel() ? 1.15 : 1) : rivals[k].hp * (1.09 + z * 0.39)) *
+      (hard ? 1.24 : 1)
   r.mobs.push({
     x,
     y,
@@ -39,7 +41,9 @@ function wave() {
   p.finishBonus = false
   p.waveHit = false
   const first = r.mobs.length
-  if (r.kind === 'boss') spawn(FOE.jefe, 320, p.y < 160 ? 255 : 121)
+  // El del duelo se levanta de la silla.
+  if (isDuel()) spawn(FOE.jefe, 200, 138)
+  else if (r.kind === 'boss') spawn(FOE.jefe, 320, p.y < 160 ? 255 : 121)
   else {
     const allowed = roster(),
       count = waveSize()
@@ -66,10 +70,13 @@ function armorDamage(damage, armor, pen) {
   return (damage * (100 + armor)) / (100 + Math.max(0, armor - pen))
 }
 
+// Puntos fijos más la parte que ignora la Chumbera.
+const armorPenetration = e => p.armorPen + (has(ITEM.chumbera) ? 0.75 * e.armor : 0)
+
 function hit(e, d, dashKill = false) {
   if (e.hp <= 0 || e.gate > 0) return
   if (hero !== HERO.facu) p.power = Math.min(100, p.power + d * (e.k === FOE.jefe ? 0.095 : 0.16))
-  e.hp -= armorDamage(d, e.armor, p.armorPen)
+  e.hp -= armorDamage(d, e.armor, armorPenetration(e))
   if (e.k === FOE.jefe && !e.awake && e.hp <= e.max / 2) enrage(e)
   e.flash = 0.085
   sparks(e.x, e.y, gold, 3)

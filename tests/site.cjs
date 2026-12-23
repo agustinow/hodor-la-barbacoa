@@ -18,7 +18,11 @@ const frames = []
 const context = vm.createContext(vm.constants.DONT_CONTEXTIFY)
 Object.assign(context, {
   window: context,
-  console: { error(e) { throw e } },
+  console: {
+    error(e) {
+      throw e
+    },
+  },
   document: {
     getElementById: id => ({ wide, hint })[id],
     querySelector: () => ({ getContext: () => g }),

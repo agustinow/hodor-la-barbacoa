@@ -63,7 +63,7 @@ function nearest(o, except) {
 }
 
 function orbit(i) {
-  let a = t * 3 + (T * i) / has(ITEM.carta)
+  let a = t * 3 + (T * i) / has(ITEM.escudoHyliano)
   return { x: p.x + 37 * Math.cos(a), y: p.y + 37 * Math.sin(a) }
 }
 
@@ -115,7 +115,7 @@ function projectiles(dt) {
     const step = litByLamp(b) ? dt * 0.55 : dt
     moveHostile(b, step)
     b.life -= step
-    if (solid(b.x, b.y, b.size) || intercepted(b)) return false
+    if ((!b.chat && solid(b.x, b.y, b.size)) || intercepted(b)) return false
     if (dist(b, p) < (p.dash > 0 ? 16 : 10)) {
       takeBullet()
       return false
@@ -139,7 +139,7 @@ function intercepted(b) {
         sparks(b.x, b.y, ice, 5)
         return true
       }
-  for (let i = 0; i < has(ITEM.carta); i++) if (dist(b, orbit(i)) < 10) return true
+  for (let i = 0; i < has(ITEM.escudoHyliano); i++) if (dist(b, orbit(i)) < 18) return true
   return false
 }
 
@@ -267,7 +267,8 @@ function mainBoost(b, e, counts) {
   let boost =
     (has(ITEM.celularRoto) && far > 175 ? 1.4 : 1) *
     (has(ITEM.pua) && far < 94 ? 1.45 : 1) *
-    (has(ITEM.denver) && e.hp > e.max / 2 ? 1.25 : 1)
+    (has(ITEM.denver) && e.hp > e.max / 2 ? 1.25 : 1) *
+    (has(ITEM.raid) && e.hp < e.max / 2 ? 1.25 : 1)
   if (counts) {
     boost *= (p.meal ? 1.3 : 1) * (p.boots ? 1.25 : 1)
     p.meal = p.boots = false

@@ -48,6 +48,7 @@ const context = {
   console,
   save() {},
   clamp: (x, a, b) => Math.min(b, Math.max(a, x)),
+  isBossFight: () => context.r.kind === 'boss',
   mode(s) {
     context.state = s
   },

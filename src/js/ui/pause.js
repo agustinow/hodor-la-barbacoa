@@ -32,8 +32,10 @@ function pause() {
 }
 
 function mapTab() {
-  mapView(190, 109, 400, 163, true)
+  mapView(190, 101, 400, 163, true)
   if (has(ITEM.ubicacion)) label('Jefe detectado · ' + bossName(), 390, 282, 11, gold, 'center')
+  else if (!run.rooms.every(onMap))
+    label('Las salas aparecen al llegar a una vecina', 390, 282, 11, dim, 'center')
   tag('Tu posición', 195, 305, ice)
   tag('Jefe', 310, 305, red)
   tag('Visitada', 386, 305, dim)
@@ -94,7 +96,7 @@ function gearDetail(id) {
     use = id === ITEM.espermatrago ? 'Marca' : q.kind,
     left = q.kind === 'Activable' ? slotWait(id) : 0
   head(q.name, 190, 282, 15, c, 'left', 195)
-  label(tierName(q) + ' · ' + q.type + ' · ' + use, 597, 282, 10, c, 'right', 201)
+  label(q.tier + ' · ' + q.type + ' · ' + use, 597, 282, 10, c, 'right', 201)
   label(
     id === ITEM.herramienta ? toolModes[p.tool].detail : q.text,
     190,

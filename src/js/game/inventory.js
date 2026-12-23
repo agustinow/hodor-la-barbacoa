@@ -59,6 +59,10 @@ function equip(i) {
     p.max += 2
     heal(2)
   }
+  if (i === ITEM.barraOdella) {
+    p.max++
+    heal(1)
+  }
   for (const [key, { ids, name, text }] of Object.entries(combos))
     if (ids.includes(i) && combo(key)) {
       award(GOAL.deRebote)
@@ -101,8 +105,8 @@ function gamble() {
   } else if (stakes.length) {
     const i = pick(stakes)
     if (!--p.bag[i]) delete p.bag[i]
-    if (i === ITEM.burgerVilas) {
-      p.max -= 2
+    if (i === ITEM.burgerVilas || i === ITEM.barraOdella) {
+      p.max -= i === ITEM.burgerVilas ? 2 : 1
       p.hp = Math.min(p.hp, p.max)
     }
     if (i === ITEM.teclaEnter) p.enterCount = 0

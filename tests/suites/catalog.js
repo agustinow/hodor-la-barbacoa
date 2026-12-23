@@ -1,7 +1,7 @@
 // Perfil v1, rutas, jefes, enemigos, poderes, efecto de cada objeto y combos.
 {
   check(
-    activeIds.length === 69 && goals.length === 20 && heroes.length === 10 && layouts.length === 16,
+    activeIds.length === 73 && goals.length === 20 && heroes.length === 10 && layouts.length === 16,
     'catálogos',
   )
   check(Object.values(lines).flat().length === 77, 'diálogos')
@@ -69,6 +69,15 @@
     floor()
     check(!run.alt, 'jefe final único')
   }
+  Object.assign(run.p.bag, { 14: 2 })
+  run.offer = { type: 'gift', ids: [14, 3] }
+  Object.assign(run.rooms[1], { stock: [5, 14], prize: 14 })
+  checkpoint()
+  resume()
+  const renewed = [run.offer.ids[0], run.rooms[1].stock[1], run.rooms[1].prize]
+  check(renewed.every(id => id === 83) && !has(14) && has(83) === 2, 'partida con Carta Misteriosa')
+  delete run.offer
+  checkpoint()
   db.save.alt = true
   resume()
   check(!run.alt && bossName() === 'Soporte de Riot', 'partida vieja con el jefe quitado')
@@ -228,11 +237,7 @@
       clearRoom()
       return p.money === 2 && r.coins.length === 3
     },
-    () => {
-      bullet(bad, orbit(0), 0, 1, 1, red)
-      projectiles(0)
-      return !bad.length
-    },
+    null, // ID 14 retirado
     null, // ID 15 retirado
     () => {
       p.hp = 1
@@ -532,6 +537,34 @@
     () => {
       useItem()
       return p.tool === 1 && p.toolWait === 1
+    },
+    () => {
+      const [e] = r.mobs,
+        hp = e.hp
+      hit(e, 1)
+      return Math.abs(hp - e.hp - (100 + e.armor) / (100 + e.armor / 4)) < 1e-9
+    },
+    () => {
+      const [e] = r.mobs,
+        boost = () => mainBoost({ origin: e }, e, false)
+      e.hp = e.max / 2
+      if (boost() !== 1) return false
+      e.hp--
+      return boost() === 1.25
+    },
+    () => {
+      finish(true)
+      draw()
+      const secret = state === 'secret'
+      buttons[0].fn()
+      return secret && state === 'win'
+    },
+    () => p.max === heroes[hero].lives + 1 && Math.abs(shotDamage() / heroes[hero].damage - 1.1) < 1e-9,
+    () => {
+      const at = orbit(0)
+      for (const gap of [17, 19]) bullet(bad, { x: at.x, y: at.y + gap }, 0, 1, 1, red)
+      projectiles(0)
+      return bad.length === 1
     },
   )
   const random = Math.random

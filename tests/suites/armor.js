@@ -24,6 +24,6 @@ check(armorDamage(10, 20, 80) === 12 && armorDamage(10, 20, -1) === 10, 'límite
 p.armorPen = 20
 const guard = r.mobs.find(q => q.k === FOE.blindado)
 hit(guard, 10)
-check(guard.hp === guard.max - 3.71 - 12, 'penetración aplicada')
+check(guard.hp === guard.max - 3.71 - armorDamage(10, guard.armor, 20), 'penetración aplicada')
 for (const zone of zones)
   for (const boss of [zone.boss, zone.alt].filter(Boolean)) check(boss.armor > 0, boss.name)

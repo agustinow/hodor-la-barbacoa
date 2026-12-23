@@ -27,8 +27,8 @@ function offer(count = 3, ids = pool()) {
   return result
 }
 
-function draft(type, count = 3) {
-  choices = offer(count)
+function draft(type, count = 3, ids = pool()) {
+  choices = offer(count, ids)
   eventType = type
   mode('choice')
   if (type !== 'shop') {

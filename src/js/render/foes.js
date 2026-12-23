@@ -22,7 +22,7 @@ const gaits = {
     return { x: -13 * Math.sin(rot), y: 13 * (1 - Math.cos(rot)), rot }
   },
   [FOE.francotirador]: (w, s) => ({ y: 1.2 * Math.sin(t * 1.6 + s), sy: 1 + 0.03 * Math.sin(t * 1.6 + s) }),
-  [FOE.helice]: (w, s) => ({ y: 2 * Math.sin(t * 2.4 + s) }),
+  [FOE.helice]: (w, s) => ({ y: 2 * Math.sin(t * 2.4 + s), rot: 0.16 * Math.sin(t * 7 + s) }),
 }
 
 const breathe = (speed, amount) => {
@@ -57,6 +57,8 @@ const bossGaits = [
   w => ({ y: -4 * Math.abs(Math.sin(w * 2.8)), rot: 0.07 * Math.sin(w * 2.8), ...breathe(2, 0.03) }),
   // La cuenta asociada: aletea
   () => ({ y: 3.6 * Math.sin(t * 4), sx: 1 + 0.045 * Math.sin(t * 4 + 0.8), rot: 0.03 * Math.sin(t * 1.3) }),
+  // El del duelo: pesado, con la panza rebotando
+  w => ({ y: -2.4 * Math.abs(Math.sin(w * 2.2)), rot: 0.045 * Math.sin(w * 2.2), ...breathe(2.4, 0.024) }),
 ]
 // Lo que suelta cada uno mientras está quieto.
 const bossEmbers = [
@@ -70,6 +72,7 @@ const bossEmbers = [
   '#d59bff',
   '#63c8ff',
   '#ff5148',
+  '#a970ff',
 ]
 const bossPoses = { rest: 0, idle: 1, windUp: 2, attack: 3, dazed: 4 }
 

@@ -50,24 +50,7 @@ function beginRun(z, forcedAlt, direct = false, variant = null, gear = []) {
 }
 
 function floor(forcedAlt, direct = false, variant = null) {
-  let rooms = [],
-    add = (x, y, kind) => rooms.push({ x, y, kind, clear: false, paid: false, seen: false })
-  add(0, 0, 'home')
-  add(1, 0, 'fight')
-  add(2, 0, 'fight')
-  add(3, 0, 'boss')
-  let s = pick([-1, 1])
-  add(1, s, 'shop')
-  add(2, -s, 'trial')
-  add(1, -s, 'fight')
-  add(2, s, 'friend')
-  if (Math.random() < 0.5) [rooms[4].kind, rooms[7].kind] = [rooms[7].kind, rooms[4].kind]
-  if (Math.random() < 0.5) [rooms[5].kind, rooms[6].kind] = [rooms[6].kind, rooms[5].kind]
-  if (Math.random() < 0.5) rooms.forEach(a => (a.x = -a.x))
-  if (Math.random() < 0.5) rooms.forEach(a => ([a.x, a.y] = [a.y, a.x]))
-  rooms.forEach(
-    a => (a.links = dirs.map(([x, y]) => rooms.findIndex(q => q.x === a.x + x && q.y === a.y + y))),
-  )
+  const rooms = planFloor(run.z)
   const available = layouts.map((_, i) => i)
   for (const room of rooms)
     if (['fight', 'trial'].includes(room.kind)) {
@@ -87,6 +70,23 @@ function floor(forcedAlt, direct = false, variant = null) {
 function checkpoint() {
   db.save = JSON.parse(JSON.stringify(run))
   save()
+}
+
+// El Escudo Hyliano reemplazó a la Carta Misteriosa, que era el 14.
+function renewShield() {
+  const old = 14,
+    renew = id => (id === old ? ITEM.escudoHyliano : id)
+  if (run.offer) run.offer.ids = run.offer.ids.map(renew)
+  for (const room of run.rooms) {
+    if (room.stock) room.stock = room.stock.map(renew)
+    if (room.prize === old) room.prize = ITEM.escudoHyliano
+  }
+  const { bag } = run.p
+  if (!bag[old]) return false
+  bag[ITEM.escudoHyliano] = bag[old]
+  delete bag[old]
+  db.seen[ITEM.escudoHyliano] = 1
+  return true
 }
 
 function resume() {
@@ -109,6 +109,7 @@ function resume() {
   }
   p = run.p
   p.armorPen ??= 0
+  if (renewShield()) refreshLinks()
   hard = run.hard
   hero = p.hero
   mode('play')
@@ -146,17 +147,18 @@ function resetPlayer(x, y, face) {
   for (const k of roomState.off) p[k] = false
   p.recall ||= 0
   p.inv = 1
-  p.shield = r.kind === 'boss' ? has(ITEM.entradaCine) : 0
+  p.shield = isBossFight() ? has(ITEM.entradaCine) : 0
   Object.assign(p, { x, y, face })
   updateLamp()
 }
 
 function resetRoom() {
-  const isBoss = r.kind === 'boss'
+  const isBoss = isBossFight()
   Object.assign(r, {
     mobs: [],
     traps: [],
     hazard: null,
+    chat: null,
     strikes: 0,
     wave: 0,
     hit: false,
@@ -216,7 +218,7 @@ function enter(i, dir = -1, loading = false) {
 }
 
 // Continuación del eje de la sala del jefe, incluso con el mapa girado.
-// Solo se añade al derrotarlo. No hay encuentro, premio ni portal propio.
+// Solo se añade al derrotarlo. No tiene portal propio, y el duelo es opcional.
 function openFaces() {
   if (run.z !== 1 || run.rooms.some(room => room.kind === 'faces')) return
   const idx = run.rooms.findIndex(room => room.kind === 'boss')
@@ -263,7 +265,8 @@ function clearRoom() {
     db.memories |= 1 << run.z
     r.paid = true
     toast('¡Jefe derrotado! · Cruzá el portal')
-  } else if (r.kind === 'trial') {
+  } else if (isDuel()) winDuel()
+  else if (r.kind === 'trial') {
     r.paid = true
     run.trials = (run.trials || 0) + 1
     if (run.trials === 3) award(GOAL.guia)
@@ -284,7 +287,7 @@ function nextFloor() {
 }
 
 function finish(win) {
-  mode(win ? 'win' : 'dead')
+  mode(!win ? 'dead' : has(ITEM.cuadro) ? 'secret' : 'win')
   db.save = null
   db.best = Math.max(db.best, run.score)
   if (win) {

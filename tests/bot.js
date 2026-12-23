@@ -86,6 +86,26 @@ function battle() {
   return true
 }
 
+// Camino más corto hasta una sala, peleando en las que falten.
+function travelTo(goal) {
+  while (run.idx !== goal) {
+    const from = { [run.idx]: null },
+      queue = [run.idx]
+    for (const i of queue)
+      for (const j of run.rooms[i].links)
+        if (j >= 0 && !(j in from)) {
+          from[j] = i
+          queue.push(j)
+        }
+    check(goal in from, 'sala aislada ' + goal)
+    let next = goal
+    while (from[next] !== run.idx) next = from[next]
+    walkTo(next)
+    if (!r.clear && !battle()) return false
+  }
+  return true
+}
+
 function playFloor(z) {
   check(run.z === z, 'piso')
   if (z) visitRoom()
@@ -95,21 +115,18 @@ function playFloor(z) {
     check(run.idx === 1, 'guardado')
   }
   if (!battle()) return false
-  walkTo(4)
-  if (r.kind === 'shop' || hero) visitRoom()
-  walkTo(1)
-  walkTo(2)
-  if (!battle()) return false
-  if (hero) {
-    walkTo(7)
-    visitRoom()
-    walkTo(2)
+  const at = kind => run.rooms.findIndex(q => q.kind === kind)
+  for (const [goal, visit] of [
+    [at('shop'), true],
+    ...(hero ? [[at('friend'), true]] : []),
+    ...run.rooms.map((q, i) => [i]).filter(([i]) => run.rooms[i].kind === 'fight'),
+    [at('trial')],
+    [3],
+  ]) {
+    if (!travelTo(goal)) return false
+    if (visit) visitRoom()
   }
-  walkTo(5)
-  if (!battle()) return false
-  walkTo(2)
-  walkTo(3)
-  return battle()
+  return true
 }
 
 // Una partida por personaje.
@@ -129,6 +146,12 @@ function playBot(nightmare) {
       act()
     }
     draw()
-    return { hero: heroes[id].name, won: state === 'win', floors, kills: p.kills, time: run.time }
+    return {
+      hero: heroes[id].name,
+      won: ['win', 'secret'].includes(state),
+      floors,
+      kills: p.kills,
+      time: run.time,
+    }
   })
 }

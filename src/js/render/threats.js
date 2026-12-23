@@ -189,6 +189,7 @@ function ammoTexture(fast) {
 }
 
 function enemyShot(b) {
+  if (b.chat) return chatShot(b)
   if (!document.createElement) {
     dot(b.x, b.y, b.size, danger)
     return

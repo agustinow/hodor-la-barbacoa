@@ -58,7 +58,7 @@
       Tecnología: [2, 4, 11],
       Gaming: [13, 20, 39],
       Transporte: [6, 25, 32],
-      Chat: [7, 9, 14],
+      Chat: [7, 9, 21],
       Indumentaria: [0, 8, 50],
     }
     for (const [key, ids] of Object.entries(sets)) {

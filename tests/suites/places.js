@@ -12,7 +12,10 @@ for (const variant of [false, true])
     boss.gate = 0
     hit(boss, 9999)
     update(0.01)
-    check(r.clear && !p.money && r.coins.length === 3 && run.rooms.length === 9, 'desvío abierto y oro del jefe')
+    check(
+      r.clear && !p.money && r.coins.length === 3 && run.rooms.length === 9,
+      'desvío abierto y oro del jefe',
+    )
     Object.assign(p, portal)
     for (let i = 0; i < 99; i++) update(0.01)
     act()
@@ -23,8 +26,13 @@ for (const variant of [false, true])
     check(run.z === 1 && exitsOpen() && over(portal) >= 0, 'portal disponible sin arrastrar al jugador')
     walkTo(8)
     check(
-      r.kind === 'faces' && !r.mobs.length && !speaker() && walls.length === 1 && walls[0].fountain,
-      'solo la fuente',
+      r.kind === 'faces' &&
+        !r.mobs.length &&
+        !speaker() &&
+        walls.length === 2 &&
+        walls[0].fountain &&
+        canDuel(),
+      'la fuente y el escritorio',
     )
     resume()
     check(run.variant === variant && r.kind === 'faces' && run.rooms.length === 9, 'reanudar sin duplicar')

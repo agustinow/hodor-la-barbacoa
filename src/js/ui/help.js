@@ -1,16 +1,7 @@
 let beast = 0
 function help() {
   pageHead('Cómo jugar', 'Manual de supervivencia', () => mode(back))
-  btn(
-    'Bestiario',
-    409,
-    24,
-    112,
-    26,
-    () => openBestiary('help'),
-    true,
-    ice,
-  )
+  btn('Bestiario', 409, 24, 112, 26, () => openBestiary('help'), true, ice)
   let guides = [
     ['Movimiento', 'W A S D', 'Arrastrá a la izquierda.'],
     ['Disparo', 'Flechas / clic', 'Arrastrá a la derecha.'],
@@ -59,30 +50,51 @@ function openBestiary(from) {
 function bestiary() {
   const source = bestiaryBack === 'book' ? 'Archivo' : 'Cómo jugar'
   pageHead('Bestiario', source + '    /    La barbacoa', () => mode(bestiaryBack))
-  ;['Enemigos   ' + (rivals.length - 1), 'Jefes   ' + bossGuide.length].forEach((title, i) =>
-    btn(title, 278 + i * 124, 24, 117, 26, () => {
-      bossTab = !!i
-      beast = 0
-    }, bossTab === !!i, ice),
+  ;['Enemigos   ' + (rivals.length - 1), 'Jefes   ' + (bossGuide.length + 1)].forEach((title, i) =>
+    btn(
+      title,
+      278 + i * 124,
+      24,
+      117,
+      26,
+      () => {
+        bossTab = !!i
+        beast = 0
+      },
+      bossTab === !!i,
+      ice,
+    ),
   )
-  const ids = bossTab ? [0, 5, 1, 6, 2, 7, 3, 8, 4] : rivals.map((_, k) => k).filter(k => k !== FOE.jefe)
-  const columns = bossTab ? 3 : 4
+  const ids = bossTab
+    ? [0, 5, 1, 6, 2, 7, 3, 8, 4, duelArt]
+    : rivals.map((_, k) => k).filter(k => k !== FOE.jefe)
+  const columns = 4
   const width = 320 / columns
-  const entry = k => bossTab ? zones[k % 5][k >= 5 ? 'alt' : 'boss'] : rivals[k]
+  const entry = k =>
+    k === duelArt && bossTab ? duelist : bossTab ? zones[k % 5][k >= 5 ? 'alt' : 'boss'] : rivals[k]
   ids.forEach((k, i) => {
     const x = 26 + (i % columns) * width,
       cx = x + (width - 6) / 2,
       y = 89 + Math.floor(i / columns) * 82
     const hover = hot(x, y, width - 6, 76, () => (beast = k))
-    plate(x, y, width - 6, 76, k === beast ? '#382338' : '#161226', k === beast ? gold : hover ? cream : edge, 6)
+    plate(
+      x,
+      y,
+      width - 6,
+      76,
+      k === beast ? '#382338' : '#161226',
+      k === beast ? gold : hover ? cream : edge,
+      6,
+    )
     creature(bossTab, k, cx, y + 31, 46)
     head(entry(k).name, cx, y + 64, 11, k === beast ? gold : cream, 'center', width - 12)
   })
   const { name } = entry(beast)
-  const [attack, tactic] = bossTab ? bossGuide[beast] : [rivals[beast].attack, rivals[beast].tactic]
+  const [attack, tactic] =
+    bossTab && beast !== duelArt ? bossGuide[beast] : [entry(beast).attack, entry(beast).tactic]
   plate(354, 89, 260, 240, '#151124fa', edge)
   glow(484, 138, 62, '#ff685331')
-  if (bossTab) tag('Piso ' + (1 + beast % 5), 366, 104, ice)
+  if (bossTab) tag(beast === duelArt ? kinds.faces : 'Piso ' + (1 + (beast % 5)), 366, 104, ice)
   const art = bossTab && beast === 4 && t % 5 > 2.5 ? 9 : beast
   creature(bossTab, art, 484, 136, 80)
   head(name, 484, 191, 21, gold, 'center', 242)

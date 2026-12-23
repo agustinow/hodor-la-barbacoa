@@ -142,7 +142,7 @@ function finishItems() {
   for (const key in p.cool) if (p.cool[key] > 0) p.cool[key]--
   if (linked('Bebida')) gainPower(15)
   if (has(ITEM.fernet) && !p.powered) p.fernet = true
-  if (r.kind === 'boss' && linked('Comida')) heal(1)
+  if (isBossFight() && linked('Comida')) heal(1)
   p.sword = p.zone = p.puddle = p.smoke = null
   p.quest = p.remote = p.solo = p.dice = 0
 }

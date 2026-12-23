@@ -1,4 +1,5 @@
-// Las 16 salas son transitables en ambas orientaciones, y el dash y las paredes responden.
+// Las 16 salas son transitables en ambas orientaciones, sus bloques se pueden rodear por los cuatro
+// lados, y el dash y las paredes responden.
 start()
 choose(0)
 enter(1)
@@ -7,6 +8,7 @@ for (let i = 0; i < layouts.length; i++)
     r.layout = i
     r.mirror = mirror
     layoutRoom()
+    check(nodes.length === 4 * walls.length, 'bloque sin rodeo ' + i)
     const todo = [[320, 192]],
       seen = new Set()
     while (todo.length) {
@@ -37,13 +39,13 @@ for (let i = 0; i < layouts.length; i++)
 r.layout = 2
 r.mirror = false
 layoutRoom()
-const corner = { x: 144, y: 154 }
-slide(corner, 151, 162, 8)
-check(corner.x === 151 && corner.y === 160, 'deslizamiento')
+const corner = { x: 170, y: 164 }
+slide(corner, 177, 172, 8)
+check(corner.x === 177 && corner.y === 170, 'deslizamiento')
 bad = []
 shots = []
 r.mobs = []
-bullet(bad, { x: 180, y: 164 }, pi / 2, 300, 1, red)
+bullet(bad, { x: 200, y: 174 }, pi / 2, 300, 1, red)
 projectiles(0.01)
 check(!bad.length, 'cobertura')
 Object.assign(p, { x: 320, y: 192, dc: 0, bag: {}, inv: 0 })

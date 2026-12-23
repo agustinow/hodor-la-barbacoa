@@ -80,6 +80,5 @@ function load() {
 
 if (window.ResizeObserver) new ResizeObserver(fitCanvas).observe(cv)
 touch = matchMedia('(pointer:coarse)').matches
-for (const font of ['Cover', 'Body', 'Head'])
-  document.fonts?.load?.('12px ' + font)?.catch(() => {})
+for (const font of ['Cover', 'Body', 'Head']) document.fonts?.load?.('12px ' + font)?.catch(() => {})
 load()

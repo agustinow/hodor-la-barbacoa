@@ -102,7 +102,7 @@ function quickGearDetail(id) {
     count = quick.gear.filter(other => other === id).length,
     prev = gearReplacement(id)
   plate(399, 120, 215, 217)
-  tag(tierName(q) + ' · ' + q.kind, 506, 136, c, 'center', 196)
+  tag(q.tier + ' · ' + q.kind, 506, 136, c, 'center', 196)
   glow(506, 171, 39, c + '44')
   icon(id, 506, 171, 53)
   head(q.name, 506, 210, 18, cream, 'center', 196)

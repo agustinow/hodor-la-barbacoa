@@ -6,17 +6,16 @@ const catalog = [
   [2, 'rtx3080', "RTX 3080", "+20% de cadencia de disparo.", "Épico", "Tecnología", "—", "Pasivo"],
   [3, 'corteVikingo', "Corte vikingo", "+20% de daño base.", "Raro", "Estilo", "—", "Pasivo"],
   [4, 'metaQuest', "Meta Quest 3", "Segundo carril al 55% durante 6 s. Recarga en 3 salas.", "Épico", "Tecnología", "Odella", "Activable"],
-  [5, 'guitarra', "Guitarra eléctrica", "Los impactos saltan a otro enemigo cercano por 3 de daño.", "Dorado", "Musical", "Odella", "Pasivo"],
+  [5, 'guitarra', "Guitarra eléctrica", "Los impactos saltan a otro enemigo cercano por 3 de daño.", "Legendario", "Musical", "Odella", "Pasivo"],
   [6, 'boletera', "Boletera", "Un rebote extra por disparo.", "Común", "Transporte", "—", "Pasivo"],
   [7, 'wellSpoken', "Well spoken", "Atravesá un rival adicional.", "Raro", "Chat", "—", "Pasivo"],
   [8, 'camisaFloreada', "Camisa floreada", "Cada 5.ª ráfaga explota al impactar.", "Raro", "Indumentaria", "—", "Pasivo"],
   [9, 'muteAll', "Mute all", "Bloqueá un golpe en esta sala. Recarga en 2 salas.", "Raro", "Chat", "Hodor", "Activable"],
   [10, 'mouseRgb', "Mouse RGB", "Tus proyectiles tienen homing desde que salen.", "Épico", "Tecnología", "Odella", "Pasivo"],
-  [11, 'ubicacion', "Ubicación en vivo", "Revela al jefe y suma 8 puntos de crítico.", "Común", "Tecnología", "—", "Pasivo"],
+  [11, 'ubicacion', "Ubicación en vivo", "Revela todo el mapa y suma 8 puntos de crítico.", "Común", "Tecnología", "—", "Pasivo"],
   [12, 'auriculares', "Auriculares", "Al esquivar lanzás una onda de daño.", "Raro", "Musical", "—", "Pasivo"],
   [13, 'emulador', "Emulador de PS6", "−2 al comprar y +2 monedas por combate.", "Raro", "Gaming", "Mautone", "Pasivo"],
-  [14, 'carta', "Carta Misteriosa", "Un satélite intercepta proyectiles.", "Épico", "Chat", "—", "Pasivo"],
-  [16, 'smurf', "Smurf", "Reviví una vez con 3 vidas y 3 s de gracia.", "Dorado", "Gaming", "Hodor", "Pasivo"],
+  [16, 'smurf', "Smurf", "Reviví una vez con 3 vidas y 3 s de gracia.", "Legendario", "Gaming", "Hodor", "Pasivo"],
   [17, 'pirateria', "Piratería", "Duplicá un pasivo que admita otra copia.", "Épico", "Gaming", "—", "Consumible"],
   [18, 'garra', "Garra charrúa", "Tus gatos atacan un 75% más rápido.", "Raro", "Gatos", "Hodor", "Pasivo"],
   [20, 'joystickAzul', "Joystick azul", "Los impactos sueltan dos fragmentos laterales.", "Épico", "Gaming", "Colo", "Pasivo"],
@@ -42,14 +41,14 @@ const catalog = [
   [48, 'jager', "Jäger con Monster", "Una contra deja el 45% de espera de esquiva.", "Raro", "Bebida", "Odella", "Pasivo"],
   [49, 'barrita', "Barrita de proteína", "+1 de vida máxima y curá 1. Uso único.", "Común", "Comida", "Odella", "Consumible"],
   [50, 'bataBob', "Bata de Bob Esponja", "Absorbé el primer balazo de cada sala.", "Épico", "Indumentaria", "Hodor", "Pasivo"],
-  [51, 'rtx5070', "RTX 5070 Ti", "Cada sexta ráfaga lanza dos misiles.", "Dorado", "Tecnología", "Odella", "Pasivo"],
+  [51, 'rtx5070', "RTX 5070 Ti", "Cada sexta ráfaga lanza dos misiles.", "Legendario", "Tecnología", "Odella", "Pasivo"],
   [52, 'bataSimpson', "Bata de Los Simpson", "Cada contra lanza 8 donas en círculo.", "Épico", "Indumentaria", "Odella", "Pasivo"],
   [53, 'chancletas', "Chancletas", "+15% al caminar. Tope de equipo +30%.", "Común", "Indumentaria", "Odella", "Pasivo"],
   [54, 'espermatrago', "Espermatrago", "50% ganás dos pasivos o 50% perdés una copia.", "Raro", "Bebida", "Fede S", "Instantáneo"],
   [55, 'creatina', "Creatina", "+18% de daño en el disparo principal.", "Raro", "Suplemento", "Odella", "Pasivo"],
-  [56, 'maple', "Maple de 200 huevos", "Dejá un huevo que cura 1. Recarga en 4 salas.", "Dorado", "Comida", "Facu", "Activable"],
+  [56, 'maple', "Maple de 200 huevos", "Dejá un huevo que cura 1. Recarga en 4 salas.", "Raro", "Comida", "Facu", "Activable"],
   [57, 'munchkin', "Munchkin", "Cambiá una oferta por piso. Conserva rarezas.", "Épico", "Rol", "Fede S", "Activable"],
-  [58, 'espadaEspiral', "Espada Espiral", "Clavá un foco de 3 pulsos. Recarga en 3 salas.", "Dorado", "Gaming", "—", "Activable"],
+  [58, 'espadaEspiral', "Espada Espiral", "Clavala adelante: daña 3 veces a los rivales cercanos. Recarga en 3 salas.", "Legendario", "Gaming", "—", "Activable"],
   [59, 'pipas', "Pipas", "Cada 5 aciertos disparás cáscaras laterales.", "Raro", "Comida", "Fahrmut", "Pasivo"],
   [60, 'whey', "Scoop de whey protein", "+30% de tamaño y +40% de daño por 15 s.", "Raro", "Suplemento", "Facu", "Consumible"],
   [61, 'fernet', "Vaso de fernet abandonado", "Si guardás el poder una sala, el próximo deja un charco lento.", "Raro", "Bebida", "Fede S", "Pasivo"],
@@ -69,7 +68,12 @@ const catalog = [
   [75, 'cafe', "Café", "+10% al caminar y +15% de cadencia o carga.", "Común", "Bebida", "—", "Pasivo"],
   [76, 'gotita', "La Gotita", "Tus ataques frenan al blanco por 1,5 s.", "Raro", "Estilo", "—", "Pasivo"],
   [77, 'partner', "Partner de Twitch", "Tienda a mitad de precio. Redondea hacia arriba.", "Épico", "Chat", "—", "Pasivo"],
-  [78, 'herramienta', "Multiherramienta de Mautone", "R cada 1 s. Tijera divide, tornillo perfora y pinza empuja.", "Dorado", "Tecnología", "Mautone", "Activable"]
+  [78, 'herramienta', "Multiherramienta de Mautone", "R cada 1 s. Tijera divide, tornillo perfora y pinza empuja.", "Legendario", "Tecnología", "Mautone", "Activable"],
+  [79, 'chumbera', "Chumbera", "Tu daño ignora el 75% de la armadura.", "Épico", "Tecnología", "—", "Pasivo"],
+  [80, 'raid', "Raid", "+25% de daño a rivales con menos de media vida.", "Raro", "Estilo", "—", "Pasivo"],
+  [81, 'cuadro', "Cuadro Misterioso", "Es solo un cuadro, no hace nada.", "Raro", "Arte", "—", "Pasivo"],
+  [82, 'barraOdella', "Barra de Odella", "+10% de daño y +1 de vida máxima.", "Raro", "Estilo", "Odella", "Pasivo"],
+  [83, 'escudoHyliano', "Escudo Hyliano", "Gira a tu alrededor y bloquea los proyectiles que toca.", "Legendario", "Gaming", "—", "Pasivo"]
 ].map(([id, key, name, text, tier, type, owner, kind]) => ({ id, key, name, text, tier, type, owner, kind }))
 const ITEM = Object.fromEntries(catalog.map(q => [q.key, q.id]))
 const loot = Object.fromEntries(catalog.map(q => [q.id, q]))
@@ -79,7 +83,7 @@ const tiers = {
   Común: { color: '#D3D9E2', weight: 52, cost: 3, marks: 1 },
   Raro: { color: '#86C8FF', weight: 30, cost: 5, marks: 2 },
   Épico: { color: '#CBA3FF', weight: 14, cost: 7, marks: 3 },
-  Dorado: { color: '#FFCB59', weight: 4, cost: 10, marks: 4 },
+  Legendario: { color: '#FFCB59', weight: 4, cost: 10, marks: 4 },
 }
 const bonuses = {
   Facu: ['Pared y devolución', 'Cada cuarto acierto vuelve un tiro que daña al regresar'],
@@ -101,7 +105,7 @@ const bonuses = {
   Chat: ['Silencio', 'Una contra borra las balas en un radio de 60'],
   Gaming: ['Puntaje alto', 'Cada 10 bajas ganás una moneda'],
 }
-const stackable = [ITEM.championes, ITEM.corteVikingo, ITEM.boletera, ITEM.wellSpoken, ITEM.carta]
+const stackable = [ITEM.championes, ITEM.corteVikingo, ITEM.boletera, ITEM.wellSpoken, ITEM.escudoHyliano]
 const combos = {
   sonido: {
     ids: [ITEM.guitarra, ITEM.rtx3080, ITEM.auriculares],

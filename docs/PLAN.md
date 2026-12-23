@@ -25,7 +25,15 @@ La v36 es la referencia para comparar los próximos ataques, los objetos y las p
 - [x] **Facu.** La pelota vuelve al pie en un arco de 0,18 a 0,55 s. La llamada cruza obstáculos y no causa daño. Un rebote natural conserva su medio daño.
 - [x] **Segundo bloque de combate.** Odella, Mautone, Fahrmut, Fede S, Colo, Andy y el básico de Belén. Crochet se conserva. Se probaron los diez personajes. Queda ajustar el balance con partidas de personas.
 - [x] **Objetos y economía.** Linterna, Café, La Gotita, Partner de Twitch, Multiherramienta y monedas por baja.
-- [x] **Escenarios.** Patio, Fortín, Depósito y El Ciber de Hodor, con selector de ambiente en Inicio Rápido. Las Caras queda conectada al segundo jefe.
+- [x] **Segunda tanda de objetos.** Chumbera, Raid, Cuadro Misterioso, Barra de Odella y Escudo Hyliano, que reemplaza a la Carta Misteriosa. El Maple pasa a Raro y el nivel Dorado se llama Legendario.
+- [x] **Seis enemigos redibujados.** Avispa, Gemelo, Ariete, Péndulo, Francotirador y Hélice, en `enemigos2.png`.
+- [x] **Duelo de Las Caras.** Rival opcional en la sala de la fuente. El chat cruza la sala con un hueco, vuelve con lag a su marca y dispara en los cuatro ejes. Premio a elegir entre dos objetos.
+- [ ] **Final secreto.** El Cuadro Misterioso abre una pantalla antes del final. Falta definir qué pasa ahí.
+- [x] **Escenarios.** Patio, Fortín, Depósito y El Ciber de Hodor, con selector de ambiente en Inicio Rápido. Las Caras queda conectada al segundo jefe. Los fondos tienen la misma resolución que los originales.
+- [x] **Trazado al azar.** Ocho salas por piso con una forma distinta en cada uno, en `src/js/game/layout.js`. El mapa se descubre al avanzar y Ubicación en vivo lo revela.
+- [ ] **Salas secretas.** Propuesta, sin definir.
+- [x] **Puertas.** Cada ambiente tiene su puerta, visible solo donde hay salida. Cierran durante el combate y abren con la espera de un segundo. La parrilla de La barbacoa es más chica y deja libre el centro. Todos los ambientes tienen muros laterales, y las puertas de los costados van apoyadas en ellos.
+- [x] **Bloques más chicos.** Ocupan un cuarto de lo que ocupaban y se pueden rodear por los cuatro lados.
 
 Los tiempos, el daño, el alcance y las reglas de interrupción sin valor previo son ajustes iniciales para probar. Las secciones siguientes distinguen la base v33 del alcance total pedido.
 
@@ -86,7 +94,7 @@ Los tiempos, el daño, el alcance y las reglas de interrupción sin valor previo
 
 **Propuesta.** Seguir el orden de la tabla y conservar el modo al cambiar de sala y al continuar la partida. Mostrar el sprite del modo activo en la ranura R. La recarga por segundos queda separada de las recargas por sala y del descuento de Overclock.
 
-**Implementado.** La herramienta aparece como legendaria y comparte precio, color y sorteo con Dorado. El ataque conserva el modo con que salió. Tijera se activa una vez por ataque principal, incluso en conos y barridos. Tornillo limita el proyectil de ida a dos blancos, incluida la precisión, salvo la munición real de Mautone. No recorta el alcance de los ataques en área. Pinza desplaza 14 unidades en 0,1 s, o 4 a los jefes.
+**Implementado.** La herramienta aparece como legendaria y comparte precio, color y sorteo con el resto de los legendarios. El ataque conserva el modo con que salió. Tijera se activa una vez por ataque principal, incluso en conos y barridos. Tornillo limita el proyectil de ida a dos blancos, incluida la precisión, salvo la munición real de Mautone. No recorta el alcance de los ataques en área. Pinza desplaza 14 unidades en 0,1 s, o 4 a los jefes.
 
 **Pasivos nuevos.** La linterna ilumina un cono de 60° y 175 unidades hasta las paredes. Reduce la velocidad enemiga un 35 % y la de las balas un 45 %. La Gotita reduce un 40 % el ritmo del blanco durante 1,5 s al acertar un ataque principal. Se toma el frenado más fuerte. Café agrega 10 % al caminar y 15 % a la cadencia o carga. Partner descuenta también los servicios, después de descontar el Emulador solo del objeto.
 
@@ -223,11 +231,11 @@ La patada actual pasa de 5 a 28 de daño base al cargar 1,4 s, o 1,12 s con M4. 
 | Ejemplo con D = 10 | Armadura base | Penetración | Daño final |
 |---|---|---|---|
 | Sin armadura | 0 | 0 | 10 |
-| Blindado, sin penetración | 20 | 0 | 10 |
-| Blindado, penetración parcial | 20 | 10 | 10,91 |
-| Blindado, penetración total | 20 | 20 o más | 12 |
+| Blindado, sin penetración | 40 | 0 | 10 |
+| Blindado, con Chumbera | 40 | 30 | 12,73 |
+| Blindado, penetración total | 40 | 40 o más | 14 |
 
-El Blindado usa 20 de armadura. El redondeo solo aparece en la tabla. La compensación usa la armadura base fija para que una reducción posterior sí aporte daño. El primer cambio solo incorpora la infraestructura. No se dan puntos de penetración a objetos o personajes existentes.
+El Blindado usa 40 de armadura. El redondeo solo aparece en la tabla. La compensación usa la armadura base fija para que una reducción posterior sí aporte daño. La Chumbera es el único objeto con penetración: ignora el 75 % de la armadura. Para que se note, toda la armadura se duplicó. Sin ella el daño no cambia.
 
 ## Validación aislada antes de cambiar los ataques
 
@@ -343,7 +351,7 @@ Se conserva la meta de al menos 15 encuentros diferentes y exactamente tres fina
 
 ## Arte de objetos
 
-Usar la hoja de sprites especiales como referencia de materiales, contornos y luz. La hoja objetos38 reúne los cinco objetos, los tres modos de la herramienta y los servicios. La tienda, el Archivo y la ranura R usan los mismos recortes.
+Usar la hoja de sprites especiales como referencia de materiales, contornos y luz. La hoja objetos38 reúne los cinco objetos, los tres modos de la herramienta y los servicios. La hoja objetos42 trae los cinco de la segunda tanda. La tienda, el Archivo y la ranura R usan los mismos recortes.
 
 ## Dónde revisar el código
 

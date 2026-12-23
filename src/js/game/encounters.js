@@ -37,6 +37,7 @@ function dialogue() {
 function act(hostOnly = false) {
   if (state !== 'play' || !r.clear) return
   if (!hostOnly && hasDiceTable() && (r.paid || dist(p, diceTable) < 65)) return openDice()
+  if (canDuel() && dist(p, duelDesk) < 65) return talkDuelist()
   if (r.kind === 'boss') {
     if (memoOpen) {
       memoOpen = false
@@ -102,7 +103,9 @@ function rollD20() {
   if (r.roll === 1) {
     const loss = Math.min(2, p.money)
     p.money -= loss
-    r.result = loss ? 'Pifia crítica · Perdiste ' + loss + ' extra' : 'Pifia crítica · Te quedaste sin monedas'
+    r.result = loss
+      ? 'Pifia crítica · Perdiste ' + loss + ' extra'
+      : 'Pifia crítica · Te quedaste sin monedas'
   } else if (r.roll <= 7) r.result = 'Fallaste la tirada'
   else if (r.roll <= 12 && p.hp < p.max) {
     heal(1)
@@ -112,7 +115,7 @@ function rollD20() {
     p.money += coins
     r.result = 'Recompensa · +' + coins + ' monedas'
   } else {
-    const tier = r.roll === 20 ? 'Dorado' : 'Épico'
+    const tier = r.roll === 20 ? 'Legendario' : 'Épico'
     const id = pick(pool().filter(i => loot[i].tier === tier && loot[i].kind === 'Pasivo'))
     if (id == null) {
       const coins = tiers[tier].cost

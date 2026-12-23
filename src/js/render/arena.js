@@ -12,29 +12,26 @@ function exits() {
   }
   r.links.forEach((j, i) => {
     if (j < 0) return
-    let q = run.rooms[j],
-      c =
-        q.kind === 'faces' ? ice : q.kind === 'boss' ? red : q.clear ? dim : q.kind === 'fight' ? cream : gold
-    let x = [596, 320, 44, 320][i],
-      y = [187, 313, 187, 61][i]
+    const q = run.rooms[j],
+      c = exitColor(q),
+      x = [604, 320, 36, 320][i],
+      y = [245, 321, 245, 49][i]
     g.save()
     g.translate(x, y)
     g.scale(size, size)
-    glow(0, 0, 38 + 4 * Math.sin(t * 3 + i), c + '50')
-    plate(-31, -10, 62, 20, '#0d0b1af5', c, 4)
-    head(kinds[q.kind], 0, 0, 10.5, c, 'center', 56)
-    g.rotate((i * pi) / 2)
-    g.translate((i % 2 ? 12 : 34) + Math.sin(t * 4) * 1.4, 0)
-    poly(
-      [
-        [0, -5],
-        [6, 0],
-        [0, 5],
-      ],
-      c,
-    )
+    plate(-27, -6.5, 54, 13, '#0d0b1af5', c, 3)
+    head(kinds[q.kind], 0, 0, 9, c, 'center', 48)
     g.restore()
-    hot(x - 36, y - 17, 72, 34, () => enter(j, i))
+    // El toque cubre la puerta entera y su cartel.
+    hot(
+      ...[
+        [568, 165, 72, 90],
+        [284, 309, 72, 40],
+        [0, 165, 72, 90],
+        [284, 42, 72, 46],
+      ][i],
+      () => enter(j, i),
+    )
   })
 }
 
@@ -56,6 +53,7 @@ function visit() {
     } else btn('Leer el chat', 245, 241, 150, 28, () => (memoOpen = true))
     return
   }
+  if (canDuel()) drawDuelButton()
   if (!isCalm()) return
   if (hasDiceTable()) drawDiceButton()
   if (r.paid) return
@@ -146,10 +144,15 @@ function drawWorld() {
     height = playerHeight(),
     foot = footY(),
     hostY = home ? 233 : 211
-  if (home) nocturna()
-  else field(run.z)
-  exits()
+  if (home) {
+    nocturna()
+    exits()
+  } else {
+    field(run.z)
+    drawDoors()
+  }
   hazardFX()
+  chatFX()
   fieldThreats()
   drawGroundItems()
   if (p.lamp) drawLamp()
@@ -160,7 +163,10 @@ function drawWorld() {
   const scene = [
     [hostY, () => drawHost(hostY, height)],
     ...(hasDiceTable() ? [[diceTable.y, drawDiceTable]] : []),
-    ...walls.map(w => [wallBox(w).foot, () => (w.fountain ? drawFountain() : drawWall(w))]),
+    ...walls.map(w => [
+      wallBox(w).foot,
+      () => (w.fountain ? drawFountain() : w.desk ? drawDesk() : drawWall(w)),
+    ]),
     ...ghosts.map(q => [q.y + q.size * 0.4, () => drawGhost(q)]),
     ...(r.mobs || []).map(e => [e.y + 13, () => drawEnemy(e)]),
     ...pets.map(q => [petDepth(q), () => drawPet(q)]),
@@ -174,6 +180,8 @@ function drawWorld() {
   ]
   scene.sort((a, b) => a[0] - b[0])
   for (const [, draw] of scene) draw()
+  // Los carteles van por encima de los bloques.
+  if (!home) exits()
   drawCoins()
   drawPlayerFront(foot, height)
   shots.forEach(friendlyShot)
@@ -246,7 +254,10 @@ function drawGroundItems() {
 }
 
 function drawMobGround() {
-  for (const e of r.mobs || []) if (e.tell > 0) chargeFX(e)
+  for (const e of r.mobs || []) {
+    if (e.tell > 0) chargeFX(e)
+    if (e.lag) lagFX(e)
+  }
 }
 
 function drawPlayerBack(foot, height) {
@@ -343,9 +354,9 @@ function drawPlayerFront(foot, height) {
       dot(p.x + Math.cos(p.kickAim) * i * step, p.y + Math.sin(p.kickAim) * i * step, 1.3, color)
   }
   if (!r.clear) dot(p.x, p.y, 2, cream)
-  for (let i = 0; i < has(ITEM.carta); i++) {
+  for (let i = 0; i < has(ITEM.escudoHyliano); i++) {
     const o = orbit(i)
-    icon(ITEM.carta, o.x, o.y, 14)
+    icon(ITEM.escudoHyliano, o.x, o.y, 32)
   }
 }
 
@@ -385,7 +396,7 @@ function drawDonut(b) {
 }
 
 function waveBanner() {
-  const isBoss = r.kind === 'boss',
+  const isBoss = isBossFight(),
     text = isBoss ? bossName() : 'Preparate · Oleada ' + (r.wave + 1)
   g.save()
   g.translate(320, 62)

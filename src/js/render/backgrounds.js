@@ -21,19 +21,13 @@ function nocturna() {
 
 function field(z) {
   if (r.kind === 'faces') return courtyard()
-  if (run.variant && variantArt.naturalWidth) {
-    // El borde de la pared queda por encima del primer punto transitable.
-    const x = z % 2 ? 838 : 1,
-      y = z < 2 ? 1 : 472,
-      wall = z < 2 ? 154 : 112
-    g.drawImage(variantArt, x, y, 833, wall, 0, 0, 640, 78)
-    g.drawImage(variantArt, x, y + wall, 833, 468 - wall, 0, 78, 640, 282)
-  } else if (floorArt[z].naturalWidth) g.drawImage(floorArt[z], 0, 0, 640, 360)
+  const art = run.variant && variantArt[z].naturalWidth ? variantArt[z] : floorArt[z]
+  if (art.naturalWidth) g.drawImage(art, 0, 0, 640, 360)
   else rect(0, 0, 640, 360, night)
-  if (z === 0 && !run.variant) glow(320, 70, 110, '#ff8e2630')
+  if (z === 0 && !run.variant) glow(136, 66, 80, '#ff8e2630')
   if (run.variant) {
     if (z === 3) {
-      for (const x of [84, 190, 450, 556]) glow(x, 48, 44 + Math.sin(3 * t + x) * 8, '#4afaff35')
+      for (const x of [96, 163, 486, 544]) glow(x, 48, 44 + Math.sin(3 * t + x) * 8, '#4afaff35')
     } else motes(['#e8ffa5', '#ffdd88', '#ffd8a8'][z])
   } else if (z === 1) {
     g.save()
@@ -45,7 +39,7 @@ function field(z) {
     }
     g.restore()
   } else if (z === 3) {
-    for (let j = 0; j < 22; j++) rect(225 + j * 9, 43, 4, -(4 + Math.sin(t * 8 + j) * 4), j % 2 ? teal : gold)
+    for (let j = 0; j < 22; j++) rect(160 + j * 4, 57, 2, -(3 + Math.sin(t * 8 + j) * 3), j % 2 ? teal : gold)
   } else motes(z === 2 ? '#c18dff' : '#ffc14e')
   gradient(0, 0, 640, 76, '#0a0617cf', '#0a061700', true)
   gradient(0, 285, 640, 75, '#0a061700', '#090519ba', true)

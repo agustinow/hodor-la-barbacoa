@@ -49,8 +49,7 @@ for (const service of ['heal', 'roll']) {
   const old = [...choices]
   shopService(service)
   check(p.hp === p.max - (service === 'heal' ? 1 : 3), 'curación')
-  if (service === 'roll')
-    check(new Set([...old, ...choices]).size === 6, 'tres artículos nuevos')
+  if (service === 'roll') check(new Set([...old, ...choices]).size === 6, 'tres artículos nuevos')
   check(!run.buys && !r.paid && p.money === 15 && p.reroll == null, 'servicio separado')
   const stock = choices.join()
   resume()
@@ -81,7 +80,7 @@ for (const value of [0.19999, 0.2]) {
   fresh()
   Math.random = random
   visitKind('friend')
-  check(r.d20 === (value < 0.2), 'umbral del D20')
+  check(r.d20 === value < 0.2, 'umbral del D20')
 }
 for (let n = 1; n <= 20; n++) {
   fresh()
@@ -103,7 +102,7 @@ for (let n = 1; n <= 20; n++) {
   check(r.roll === n && !r.paid && !hasDiceTable(), 'mesa independiente ' + n)
   check(p.money === (n === 1 ? 3 : n >= 13 && n <= 16 ? 13 : 5), 'saldo ' + n)
   if (n >= 8 && n <= 12) check(p.hp === p.max, 'descanso')
-  if (n >= 17) check(has(r.prize) && loot[r.prize].tier === (n === 20 ? 'Dorado' : 'Épico'), 'premio')
+  if (n >= 17) check(has(r.prize) && loot[r.prize].tier === (n === 20 ? 'Legendario' : 'Épico'), 'premio')
   const balance = p.money
   rollD20()
   resume()

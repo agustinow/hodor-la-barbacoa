@@ -102,19 +102,29 @@ function ending() {
   btn('Menú', 209, 280, 109, 35, enterTitle)
 }
 
+// Por ahora es solo la pantalla. Después sigue el final de siempre.
+function secretEnding() {
+  rect(0, 0, 640, 360, '#04030a')
+  glow(320, 142, 150 + 8 * Math.sin(t * 1.4), '#2f8f4a55')
+  icon(ITEM.cuadro, 320, 142, 190)
+  tag('Final secreto', 320, 262, ice, 'center')
+  head('No era solo un cuadro', 320, 284, 24, cream, 'center')
+  btn('Continuar', 253, 312, 134, 30, () => mode('win'), true)
+}
+
 function diceDialog() {
   tag('Sala de amigo    /    Una tirada', 116, 101, ice)
   head('Dados del Colo', 116, 126, 24)
   const rolling = r.roll && anim.screen < 0.88
   if (!rolling) head(p.money + ' monedas', 522, 120, 15, gold, 'right')
-  const value = rolling ? 1 + (Math.floor(anim.screen * 30) * 7) % 20 : r.roll
+  const value = rolling ? 1 + ((Math.floor(anim.screen * 30) * 7) % 20) : r.roll
   glow(171, 188, 70, '#ffc35738')
   if (!value) icon(ITEM.dados, 171, 187, 72)
   else {
     g.save()
     g.translate(171, 187 - (rolling ? 5 * Math.abs(Math.sin(anim.screen * 16)) : 0))
     if (rolling) g.rotate(0.22 * Math.sin(anim.screen * 23))
-    const pts = Array.from({ length: 6 }, (_, i) => [40 * Math.sin(i * T / 6), 40 * Math.cos(i * T / 6)])
+    const pts = Array.from({ length: 6 }, (_, i) => [40 * Math.sin((i * T) / 6), 40 * Math.cos((i * T) / 6)])
     poly(pts, '#392357', gold, 2)
     for (let i = 0; i < 6; i++) line(...pts[i], ...pts[(i + 2) % 6], '#875582', 1)
     head(String(value), 0, 1, 25, cream, 'center')
@@ -127,7 +137,7 @@ function diceDialog() {
       ['8–12', '+1 vida o reembolso si estás al máximo'],
       ['13–16', '+8 monedas'],
       ['17–19', 'Pasivo épico'],
-      ['20', 'Crítico · Pasivo dorado'],
+      ['20', 'Crítico · Pasivo legendario'],
     ]
     rules.forEach(([n, desc], i) => {
       head(n, 236, 149 + i * 15, 12, gold)

@@ -57,6 +57,7 @@ function shotDamage() {
     (1 + 0.2 * has(ITEM.corteVikingo)) *
     (has(ITEM.ultimaRanked) && p.hp <= 2 ? 1.5 : 1) *
     (has(ITEM.creatina) ? 1.18 : 1) *
+    (has(ITEM.barraOdella) ? 1.1 : 1) *
     (p.whey > 0 ? 1.4 : 1) *
     (linked('Hodor') ? 1.15 : 1) *
     (1 + 0.04 * p.streak)
