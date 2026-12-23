@@ -160,8 +160,14 @@ function quickScreen() {
       ice,
     )
   }
-  btn('Desde la base', 340, 301, 126, 33, () => launchQuick(false))
-  btn('Ir al jefe', 481, 301, 133, 33, () => launchQuick(true), true)
+  function routeButton(text, x, color, direct) {
+    const focus = hot(x, 301, 130, 33, () => launchQuick(direct))
+    if (focus) plate(x - 2, 299, 134, 37, cream, cream)
+    plate(x, 301, 130, 33, color, focus ? night : color)
+    head(text, x + 65, 317, 12.5, night, 'center', 118)
+  }
+  routeButton('Desde la base', 340, '#529dff', false)
+  routeButton('Ir al jefe', 484, '#ff5c59', true)
   const count = quick.gear.length
   btn(count ? 'Objetos elegidos · ' + count : 'Elegir objetos', 363, 22, 157, 30, openQuickGear, true, ice)
   btn('Volver', 532, 24, 81, 26, enterTitle)
