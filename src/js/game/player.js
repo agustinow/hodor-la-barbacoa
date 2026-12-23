@@ -154,7 +154,7 @@ function counter() {
   if (run.counters === 10) award(GOAL.elVar)
   if (has(ITEM.teclaEnter) && ++p.enterCount % 2 === 0 && p.shield < 2) p.shield++
   const e = nearest(p)
-  if (e) for (let i = -1; i <= 1; i++) bullet(shots, p, angle(p, e) + i * 0.16, 415, 4 + run.z, gold, 4, 0.9)
+  if (e) for (let i = -1; i <= 1; i++) playerShot(p, angle(p, e) + i * 0.16, 415, 4 + run.z, gold, 4, 0.9)
 }
 
 function hurt() {

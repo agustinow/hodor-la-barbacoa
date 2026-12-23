@@ -136,7 +136,7 @@ const roomState = {
     'quest', 'remote', 'dice', 'solo', 'streak', 'aimTime', 'fan', 'fanRest',
     'walkCharge', 'safeDash', 'seeds', 'hitCount', 'echo', 'special', 'burst', 'move',
   ],
-  none: ['waitingAt', 'lamp', 'round', 'throwPose', 'rollResult', 'hand', 'snapshot', 'aimed', 'lastArrow', 'sight', 'bearing', 'kickAim', 'sword', 'zone', 'smoke', 'puddle'],
+  none: ['waitingAt', 'lamp', 'round', 'throwPose', 'rollResult', 'hand', 'snapshot', 'aimed', 'sight', 'bearing', 'kickAim', 'sword', 'zone', 'smoke', 'puddle'],
   off: ['meal', 'boots', 'dm', 'powered', 'decoy', 'oguri', 'guard', 'rolled'],
 }
 

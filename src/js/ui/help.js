@@ -32,10 +32,11 @@ function help() {
   tag('Objetivo', 390, 108)
   head('Recuperá tu cuenta', 390, 131, 20)
   ;[
+    '360° con mouse o palanca táctil.',
+    '8 direcciones con flechas.',
     ...(hero === HERO.facu
       ? ['Mantené y soltá para patear.', 'Recogé la pelota o llamala con Q.']
-      : ['Cuatro ejes o 360° con Mouse RGB.', 'Cada tercer tiro perfora y pega más.']),
-    '',
+      : ['Cada tercer tiro perfora y pega más.']),
     'Atravesá balas o enemigos con el dash.',
     'La contra te protege durante 0,6 s.',
     'Las paredes frenan los disparos.',

@@ -162,7 +162,7 @@
     ok(!b.vy, 'primer tramo recto')
     b.x += 50
     projectiles(0.01)
-    ok(b.vy > 0, 'guiado')
+    ok(b.vy > 0, 'homing de Breaking Run')
     fresh(68, 69, 70)
     room()
     p.aimTime = 1

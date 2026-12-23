@@ -120,8 +120,7 @@ function itemTick(dt) {
     if (r.clear) checkpoint()
   }
   if (r.clear || r.pending) return
-  for (const k of ['quest', 'remote', 'solo', 'whey', 'safeDash'])
-    if (p[k] > 0) p[k] = Math.max(0, p[k] - dt)
+  for (const k of ['quest', 'remote', 'solo', 'whey', 'safeDash']) if (p[k] > 0) p[k] = Math.max(0, p[k] - dt)
   for (const k of ['zone', 'puddle', 'smoke']) if (p[k] && (p[k].life -= dt) <= 0) p[k] = null
   if (p.sword && (p.sword.next -= dt) <= 0) {
     itemArea(p.sword, 62, 8, sun)
@@ -165,7 +164,7 @@ function mainImpact(b, e, base, killed) {
     }
     if (has(ITEM.pipas) && ++p.seeds % 5 === 0) {
       for (const sign of [-1, 1])
-        bullet(shots, e, group.a + (sign * pi) / 2, 330, b.base * 0.5, gold).touched.add(e)
+        playerShot(e, group.a + (sign * pi) / 2, 330, b.base * 0.5, gold).touched.add(e)
     }
     if (has(ITEM.camisaFloreada) && b.boom) itemArea(e, 65, 8, gold)
     if (linked('Odella') && p.walkCharge >= 200) {
@@ -175,7 +174,7 @@ function mainImpact(b, e, base, killed) {
   }
   if (b.crit && linked('Colo') && !p.rolled) p.guard = p.rolled = true
   if (linked('Andy') && ++p.hitCount % 4 === 0) p.zone = { x: e.x, y: e.y, life: 1.5 }
-  if (linked('Musical') && ++p.echo % 3 === 0) bullet(shots, b.origin, group.a, 420, b.d * 0.5, ice)
+  if (linked('Musical') && ++p.echo % 3 === 0) playerShot(b.origin, group.a, 420, b.d * 0.5, ice)
   if (has(ITEM.smashBurger) && killed) itemArea(e, 55, b.base * 0.6, sun, e)
   if (has(ITEM.palillos) && !b.boosted) {
     b.d *= 1.4
@@ -195,7 +194,5 @@ function mainImpact(b, e, base, killed) {
   }
   if (has(ITEM.joystickAzul))
     for (const sign of [-1, 1])
-      bullet(shots, e, Math.atan2(b.vy, b.vx) + (sign * pi) / 2, 238, base * 0.4, white, 2, 0.75).touched.add(
-        e,
-      )
+      playerShot(e, Math.atan2(b.vy, b.vx) + (sign * pi) / 2, 238, base * 0.4, white, 2, 0.75).touched.add(e)
 }

@@ -1,4 +1,4 @@
-// Disparo en cuatro ejes con inclinación al caminar. Facu patea libre.
+// Puntería libre desde el inicio, independiente de la marcha y del equipo.
 const near = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b))) < 1e-6
 function setup(id = HERO.hodor) {
   hero = id
@@ -20,83 +20,74 @@ function shotAngle(input = {}) {
   const b = shots.find(b => b.main)
   return Math.atan2(b.vy, b.vx)
 }
-const north = -pi / 2
-
-setup()
-check(near(shotAngle({ arrowup: true }), north), 'quieto sale recto')
-const west = shotAngle({ a: true })
-check(near(west, north - maxDrift), 'al oeste se desvía a la izquierda')
-check(near(shotAngle({ a: false }), north), 'al detenerse vuelve a salir recto')
-check(near(shotAngle({ w: true }), north), 'en paralelo no se desvía')
-const diagonal = shotAngle({ d: true })
-check(diagonal > north && diagonal < north + maxDrift, 'en diagonal se desvía menos')
-
-setup()
-p.x = 42
-check(near(shotAngle({ arrowup: true, a: true }), north), 'contra la pared no hay desvío')
-
-// Manda la última flecha y el eje no parpadea cerca de una diagonal.
-setup()
-const press = k => {
-  keys[k] = true
-  playKey(k)
-}
-press('arrowup')
-check(near(shotAngle(), north), 'primera flecha')
-press('arrowright')
-check(near(shotAngle(), 0), 'última flecha')
-keys.arrowright = false
-check(near(shotAngle(), north), 'vuelve a la que sigue apretada')
 
 setup()
 held = true
 for (let d = 0; d < 360; d += 5) {
   const a = (d * pi) / 180
   aim = { x: p.x + 100 * Math.cos(a), y: p.y + 100 * Math.sin(a) }
-  const fired = shotAngle()
-  check(
-    Object.values(axes).some(q => near(q, fired)),
-    'mouse en eje ' + d,
-  )
-  check(Math.cos(fired - a) > Math.cos(pi / 4 + 0.13), 'eje cercano ' + d)
+  check(near(shotAngle(), a), 'mouse en reposo ' + d)
+  check(near(shotAngle({ d: true }), angle(p, aim)), 'mouse en movimiento ' + d)
+  keys.d = false
 }
-held = false
 
 setup()
+keys = { arrowup: true, a: true }
+playKey('arrowup')
+check(near(shotAngle(), -pi / 2), 'sin desvío lateral')
+keys.arrowright = true
+playKey('arrowright')
+check(near(shotAngle(), -pi / 4), 'diagonal con dos flechas')
+keys.arrowup = false
+check(near(shotAngle(), 0), 'vuelve a la flecha que sigue apretada')
+releaseInput()
 sticks.right = { a: 500, b: 200, x: 508, y: 178 }
-check(near(shotAngle(), north), 'joystick en eje')
 sticks.left = { a: 100, b: 200, x: 78, y: 200 }
-check(near(shotAngle(), north - maxDrift), 'joystick con desvío')
-sticks.left.x = 89
-const half = shotAngle()
-check(half < north && half > north - maxDrift, 'desvío según el joystick')
+check(near(shotAngle(), Math.atan2(-22, 8)), 'palanca libre incluso caminando')
 
-// El Mouse RGB deja libre la ranura y apunta sin redondear ni sumar desvío.
 setup()
 give(ITEM.metaQuest)
 give(ITEM.mouseRgb)
 checkpoint()
 resume()
 check(has(ITEM.mouseRgb) && slot('Activable') === ITEM.metaQuest, 'pasivo junto al activable')
-held = true
-for (let d = 0; d < 360; d += 15) {
-  const a = (d * pi) / 180
-  aim = { x: p.x + 100 * Math.cos(a), y: p.y + 100 * Math.sin(a) }
-  check(near(shotAngle({ d: true }), angle(p, aim)), 'Mouse RGB en movimiento ' + d)
-}
-releaseInput()
-press('arrowup')
-press('arrowright')
-check(near(shotAngle(), -pi / 4), 'diagonal con flechas')
-releaseInput()
-sticks.right = { a: 500, b: 200, x: 508, y: 178 }
-check(near(shotAngle(), Math.atan2(-22, 8)), 'ángulo táctil libre')
+walls = []
+spawn(FOE.blindado, p.x + 125, p.y - 55)
+const rival = r.mobs[0]
+fire(0)
+const guided = shots[0]
+const speed = Math.hypot(guided.vx, guided.vy)
+walls = [{ x: p.x + 60, y: p.y - 85, w: 10, h: 100 }]
+moveShots(0.01)
+check(!guided.vy, 'ignora rivales tras una pared')
+walls = []
+moveShots(0.01)
+check(guided.vy < 0 && near(Math.hypot(guided.vx, guided.vy), speed), 'homing inmediato sin frenar')
+guided.through = 1
+for (let j = 0; j < 50 && !guided.touched.has(rival); j++) moveShots(0.01)
+check(guided.touched.has(rival), 'corrige el rumbo hasta impactar')
+spawn(FOE.blindado, guided.x + 60, guided.y + 70)
+moveShots(0.01)
+check(guided.target === r.mobs[1], 'al perforar cambia de blanco')
 delete p.bag[ITEM.mouseRgb]
-check(near(shotAngle(), north), 'vuelve a los ejes al perder el pasivo')
+check(near(shotAngle({ arrowup: true, arrowright: true }), -pi / 4), 'mantiene diagonales sin el pasivo')
+moveShots(0.01)
+check(near(Math.atan2(shots[0].vy, shots[0].vx), -pi / 4), 'sin homing al perder el pasivo')
+
+setup(HERO.facu)
+give(ITEM.mouseRgb)
+spawn(FOE.blindado, p.x + 120, p.y + 50)
+fire(0, 1)
+const kick = shots[0]
+moveShots(0.01)
+check(kick.vy > 0, 'pelota con homing de ida')
+kick.x += 40
+returnKick(kick)
+moveShots(0.006)
+check(near(Math.atan2(kick.vy, kick.vx), angle(kick, p)), 'pelota de vuelta al jugador')
 
 for (const id of [HERO.fedeC, HERO.fahrmut, HERO.andy]) {
   setup(id)
-  give(ITEM.mouseRgb)
   give(ITEM.linterna)
   held = true
   aim = { x: 420, y: 130 }

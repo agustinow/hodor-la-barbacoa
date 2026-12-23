@@ -167,7 +167,9 @@ for (const id of [HERO.andy, HERO.fahrmut, HERO.fedeS, HERO.mautone, HERO.belen,
     } else if (mode === 'touch') sticks.right = { a: 5, b: 12, x: 38, y: 10 }
     else keys.arrowright = true
     player(0.01)
-    check(shots[0]?.weapon === heroes[id].key && p.sight === 0, 'arma y eje con ' + mode)
+    const expected = mode === 'mouse' ? Math.atan2(2, 100) : mode === 'touch' ? Math.atan2(-2, 33) : 0
+    check(shots[0]?.weapon === heroes[id].key && nearValue(p.sight, expected), 'arma y mira con ' + mode)
+    check(nearValue(shots[0].volley.a, expected), 'ángulo exacto del ataque con ' + mode)
     moveShots(0.01)
     draw()
   }

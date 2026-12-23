@@ -98,7 +98,7 @@ check(gearPicker.filter === 'Elegidos' && gearList('Elegidos').length === 6, 'eq
 tap(555, 37)
 check(state === 'quick' && quick.alt && quick.variant && quick.gear.length === 7, 'mantener ajustes y copias')
 tap(549, 316)
-check(r.kind === 'boss' && p.shield === 1 && p.lamp && freeAim(), 'efectos desde la entrada')
+check(r.kind === 'boss' && p.shield === 1 && p.lamp && has(ITEM.mouseRgb), 'efectos desde la entrada')
 check(has(ITEM.corteVikingo) === 2 && linked('Tecnología'), 'dos copias y sinergia')
 check(slot('Activable') === ITEM.herramienta && slot('Consumible') === ITEM.mate, 'ranuras elegidas')
 check(!has(ITEM.metaQuest) && !has(ITEM.lamen), 'reemplazos')

@@ -194,7 +194,7 @@ function drawSwing(b) {
 // en el sprite queda libre. La M4 sigue en las manos entre dos disparos.
 function heldPose() {
   if (hero !== HERO.mautone || p.sight == null) return p.throwPose
-  const a = shotPath()
+  const a = p.sight
   return p.throwPose && Math.cos(a - p.throwPose.a) > 0.9 ? p.throwPose : { a, life: 0, duration: 1 }
 }
 

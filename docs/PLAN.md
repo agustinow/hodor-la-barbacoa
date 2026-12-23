@@ -31,7 +31,7 @@ Los tiempos, el daño, el alcance y las reglas de interrupción sin valor previo
 
 ## Qué cambia
 
-- **Combate.** Los diez personajes pasan a tener ataques y poderes definidos. Se conservan los cuatro ejes, la excepción de Facu, la contra y el poder de Belén.
+- **Combate.** Los diez personajes pasan a tener ataques y poderes definidos. Todos apuntan en 360°. Se conservan la contra y el poder de Belén.
 - **Objetos.** Cinco altas y una modificación. El catálogo pasó de 64 a 69 objetos. El ataque y el especial de Fede C son independientes de la Cámara Full Frame.
 - **Recorrido.** Cuatro ambientes alternativos, una sala lateral en el segundo piso y monedas al derrotar enemigos. La armadura entra sin alterar el balance inicial.
 
@@ -174,11 +174,9 @@ Mostrar **Inicio Rápido** en el menú principal, con o sin partida guardada y t
 | Colo | Arroja dados. Cada cuarto disparo muestra un número sobre su cabeza y ese resultado modifica el cuarto ataque. | Durante 5 s todos los dados del ataque dan 20. |
 | Facu | Conserva la patada cargada, el rebote y la pelota suelta si falla. | Llamar pelota. La pelota vuelve animada hasta sus pies, incluso si sigue caminando. |
 
-**Puntería base.** Para nueve personajes se elige entre cuatro ejes. El tiro sale recto en reposo y se desvía hasta 0,16 radianes con movimiento lateral. Entre dos flechas perpendiculares manda la última. Teclado, mouse y control táctil conservan la misma regla. Probar el eje también como centro de los conos y arcos.
+**Puntería base.** Los diez personajes apuntan en 360° con mouse o palanca táctil y en ocho direcciones con flechas. El movimiento no desvía los tiros. Los conos, los arcos, el visor y la linterna comparten la misma dirección. Facu conserva el ángulo de la patada al soltar.
 
-**Mouse RGB.** Pasivo épico de Tecnología con afinidad de Odella. Habilita puntería libre en 360° con mouse y palanca táctil, y ocho direcciones con flechas. Conserva el ángulo al moverse y no ocupa la ranura de activable. Sustituye el guiado temporal y mantiene independiente la sinergia Breaking Run.
-
-**Excepción de Facu.** Ocho direcciones con flechas y ángulo libre con mouse o palanca táctil. La patada conserva su ángulo al soltar, sin desvío lateral. La orientación del sprite no redondea la trayectoria.
+**Mouse RGB.** Pasivo épico de Tecnología con afinidad de Odella. Los proyectiles del ataque tienen homing desde el lanzamiento. Buscan blancos visibles y pueden cambiar de objetivo al perforar. La pelota solo busca enemigos a la ida. El ataque instantáneo y los arcos conservan la dirección manual. Breaking Run mantiene su daño adicional y otorga homing tras 48 unidades si falta el Mouse RGB.
 
 # 4. Interacciones de combate
 

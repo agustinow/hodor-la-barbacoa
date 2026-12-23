@@ -6,7 +6,6 @@ function shoot(dt) {
   const kicking = hero === HERO.facu
   let a = aimAngle()
   p.aimed = a
-  if (a != null && !freeAim()) a = toAxis(a)
   if (a != null && p.sight != null && Math.cos(a - p.sight) > 0.98) p.aimTime += dt
   else p.aimTime = 0
   if (kicking) {
@@ -16,11 +15,10 @@ function shoot(dt) {
   }
   p.sight = a
   if (has(ITEM.play4) && a != null && !r.clear && !r.pending) p.fan += dt
-  if (p.burst > 0 && (p.burst -= dt) <= 0) bullet(shots, p, p.ba, 385, p.echoDamage, teal)
+  if (p.burst > 0 && (p.burst -= dt) <= 0) playerShot(p, p.ba, 385, p.echoDamage, teal)
   if (p.round) return throwBarrage(dt)
   if (a == null || p.cd > 1e-9 || (kicking && ballInPlay())) return
-  const path = shotPath()
-  fire(path, kicking ? p.charge : 0)
+  fire(a, kicking ? p.charge : 0)
   p.charge = 0
   // Conservar la fracción de cuadro sobrante en las ráfagas de la M4.
   const carry =
@@ -30,7 +28,7 @@ function shoot(dt) {
   p.cd = carry + shotDelay()
   if (has(ITEM.visto)) {
     p.burst = 0.06
-    p.ba = path
+    p.ba = a
   }
 }
 
@@ -97,7 +95,7 @@ function fire(a, charge = 0) {
   }
   if (hero === HERO.fedeC) takePhoto(main, wide)
   else {
-    const b = bullet(shots, p, a, speed, damage, color, size, 1.55)
+    const b = playerShot(p, a, speed, damage, color, size, 1.55)
     Object.assign(b, main, {
       breaking: linked('Hodor'),
       bounce: has(ITEM.boletera),
@@ -112,7 +110,7 @@ function fire(a, charge = 0) {
     // Dos blancos aun en el disparo de precisión. Munición real conserva su especial.
     if (b.tool === 1 && !b.live && !b.swing) b.through = 1
   }
-  if (p.quest > 0) bullet(shots, sideOf(p, a, 1), a, speed, damage * 0.55, ice)
+  if (p.quest > 0) playerShot(sideOf(p, a, 1), a, speed, damage * 0.55, ice)
   p.safeDash = 0
   p.echoDamage = damage * 0.5
   bonusShots(a, precision)
@@ -141,12 +139,12 @@ function bonusShots(a, precision) {
   }
   if (combo('sonido') && p.shots % 3 === 0)
     for (const side of [-1, 1]) {
-      const b = bullet(shots, p, a + side * 0.38, 310, 4, '#7ceafd', 7, 2.8)
+      const b = playerShot(p, a + side * 0.38, 310, 4, '#7ceafd', 7, 2.8)
       Object.assign(b, { bounce: 4, through: 5, wave: true })
     }
   if (has(ITEM.manga) && precision) {
     if (combo('tinta')) spray(10, 5)
-    else for (const side of [-1, 1]) bullet(shots, sideOf(p, a, side), a, 375, 6, '#e099ff')
+    else for (const side of [-1, 1]) playerShot(sideOf(p, a, side), a, 375, 6, '#e099ff')
   }
   if (has(ITEM.rtx5070) && p.shots % 6 === 0)
     for (const side of [-1, 1]) bullet(shots, p, a + side * 0.55, 330, 3, ice, 4, 1.4).seek = true

@@ -40,7 +40,7 @@ for (const hz of [30, 60, 120]) {
 }
 casting()
 hurt()
-for (const a of Object.values(axes)) {
+for (const a of [0, pi / 2, pi, -pi / 2, pi / 4, -pi / 3]) {
   for (const side of [-1, 1]) {
     fire(a)
     const b = shots.at(-1)

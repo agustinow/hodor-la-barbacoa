@@ -305,7 +305,7 @@ function muzzle(a, k, x = p.x + Math.cos(a) * 14, y = p.y + Math.sin(a) * 14) {
 function drawPlayerFront(foot, height) {
   if (state === 'dead') return
   if (p.sight != null && !p.round) {
-    const a = shotPath(),
+    const a = p.sight,
       // Desplazar la mira con la mano en el eje perpendicular al disparo.
       aimed = [HERO.mautone, HERO.fedeS, HERO.belen, HERO.colo, HERO.odella].includes(hero),
       tip = aimed ? releasePoint(hero, a) : p,
@@ -411,7 +411,7 @@ function drawDiceButton() {
 
 function drawViewfinder() {
   const frame =
-    p.snapshot || (p.sight == null ? null : photoFrame(shotPath(), linked('Fede C') && p.aimTime >= 1))
+    p.snapshot || (p.sight == null ? null : photoFrame(p.sight, linked('Fede C') && p.aimTime >= 1))
   if (!frame) return
   const strength = (frame.life || 0) / exposureTime,
     points = [[frame.x, frame.y]]

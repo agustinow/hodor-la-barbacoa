@@ -130,7 +130,6 @@ window.onkeydown = e => {
 
 function playKey(k) {
   if (k.startsWith('arrow')) {
-    p.lastArrow = k
     prepareKick(Math.atan2(+!!keys.arrowdown - !!keys.arrowup, +!!keys.arrowright - !!keys.arrowleft))
   } else if (k === ' ') dash()
   else if (k === 'e') act()

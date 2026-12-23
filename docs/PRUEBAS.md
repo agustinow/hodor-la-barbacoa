@@ -20,7 +20,7 @@
 - **Ventana de 1600 píxeles.** El juego se dibujaba chico en una esquina si la ventana medía justo eso. Corregido.
 - **Safari.** Probado con el motor WebKit 27.2 en escritorio y como iPhone 13. Falta un teléfono físico.
 
-El margen de impacto está en `aimAssist` y la inclinación en `maxDrift`, los dos en `src/js/game/aim.js`.
+El margen de impacto está en `aimAssist` en `src/js/game/aim.js`. La puntería libre reemplazó la inclinación de los tiros.
 
 # Historial
 
@@ -96,7 +96,7 @@ Base de comparación en GitHub `05190e9`. Antes de cambiar las armas, se ejecut�
 - `armor.js` cubre tipos, crías, encuentros, daño de referencia y penetración parcial o superior a la armadura.
 - `camera.js` cubre el cono, paredes, afinidad, ráfaga, recuperación por salas, Overclock, balas en vuelo, ráfaga del jefe y transición de fase.
 - `quick.js` prueba el equipo inicial, las dos rutas, los límites de copias y ranuras, las sinergias y el aislamiento de la práctica.
-- `aim.js` comprueba la puntería del Mouse RGB con mouse, palanca y flechas, el movimiento lateral y la convivencia con un activable.
+- `aim.js` comprueba la puntería libre con mouse, palanca y flechas, el movimiento lateral y el homing del Mouse RGB con obstáculos y perforación.
 - `hodor.js` cubre los cuatro ejes, el cambio de mano, las paredes, el gesto, el golpe con y sin escudo y los límites de invulnerabilidad.
 - `kick.js` prueba llamada en vuelo, con la pelota suelta y en el rebote. Incluye recepción en movimiento y obstáculos.
 

@@ -208,7 +208,7 @@
       player(0.01)
       keys = {}
       projectiles(0.01)
-      return !slot('Activable') && Math.abs(shots[0].vx - shots[0].vy) < 1e-6
+      return slot('Activable') == null && shots[0].vx > shots[0].vy
     },
     () => {
       if (has(38)) useItem()

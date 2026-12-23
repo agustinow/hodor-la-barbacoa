@@ -11,7 +11,7 @@ const catalog = [
   [7, 'wellSpoken', "Well spoken", "Atravesá un rival adicional.", "Raro", "Chat", "—", "Pasivo"],
   [8, 'camisaFloreada', "Camisa floreada", "Cada 5.ª ráfaga explota al impactar.", "Raro", "Indumentaria", "—", "Pasivo"],
   [9, 'muteAll', "Mute all", "Bloqueá un golpe en esta sala. Recarga en 2 salas.", "Raro", "Chat", "Hodor", "Activable"],
-  [10, 'mouseRgb', "Mouse RGB", "Apuntá en 360° con mouse o palanca y en 8 direcciones con flechas.", "Épico", "Tecnología", "Odella", "Pasivo"],
+  [10, 'mouseRgb', "Mouse RGB", "Tus proyectiles tienen homing desde que salen.", "Épico", "Tecnología", "Odella", "Pasivo"],
   [11, 'ubicacion', "Ubicación en vivo", "Revela al jefe y suma 8 puntos de crítico.", "Común", "Tecnología", "—", "Pasivo"],
   [12, 'auriculares', "Auriculares", "Al esquivar lanzás una onda de daño.", "Raro", "Musical", "—", "Pasivo"],
   [13, 'emulador', "Emulador de PS6", "−2 al comprar y +2 monedas por combate.", "Raro", "Gaming", "Mautone", "Pasivo"],
@@ -83,7 +83,7 @@ const tiers = {
 }
 const bonuses = {
   Facu: ['Pared y devolución', 'Cada cuarto acierto vuelve un tiro que daña al regresar'],
-  Hodor: ['Breaking Run', '+15% de daño y guiado tras 48 unidades'],
+  Hodor: ['Breaking Run', '+15% de daño y homing tras 48 unidades'],
   Odella: ['Una vuelta más', 'Caminar carga una onda de daño'],
   Mautone: ['Punto muerto', 'Tras esquivar, perforás un rival extra'],
   Fahrmut: ['Subí el volumen', 'El poder empuja e interrumpe'],

@@ -73,10 +73,9 @@ En iPhone, si Safari no permite pantalla completa, usá Compartir → Agregar a 
 ### Disparo
 
 - Solo disparás cuando apuntás. Se puede en cualquier sala, haya rivales o no. Los gatos atacan por su cuenta.
-- El disparo básico sale por uno de cuatro ejes. Quieto, sale recto. Caminando, se inclina un poco hacia donde vas. Caminar en paralelo al eje no lo desvía.
-- Con el mouse o el joystick se usa el eje más cercano. Con dos flechas perpendiculares manda la última que apretaste.
+- Todos los personajes apuntan en 360° con mouse o palanca táctil. Con flechas hay ocho direcciones. El movimiento no desvía el tiro.
 - Cada tercer tiro hace 75 % más de daño y atraviesa dos rivales más.
-- Con el pasivo Mouse RGB apuntás en 360° con mouse o joystick y en ocho direcciones con flechas. Caminar no desvía el tiro. Facu ya tiene esta puntería de base.
+- El Mouse RGB da homing a tus proyectiles desde que salen. Breaking Run por sí sola da homing tras 48 unidades.
 - La cámara y la espada espiral usan el ángulo exacto, o van hacia el rival más cercano si no estás apuntando.
 
 ### Combate

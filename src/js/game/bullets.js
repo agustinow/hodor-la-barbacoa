@@ -29,12 +29,19 @@ function bullet(arr, o, a, v, d, c, size = 3, life = 2) {
   return b
 }
 
+// Solo los tiros del jugador y sus derivados reciben el efecto del Mouse RGB.
+function playerShot(...args) {
+  const b = bullet(shots, ...args)
+  b.homing = !!has(ITEM.mouseRgb)
+  return b
+}
+
 function ring(e, n, a, v = 80) {
   for (let j = 0; j < n; j++) bullet(bad, e, a + (T * j) / n, v, 1, red, 4, 5)
 }
 
 function spray(n, d) {
-  for (let i = 0; i < n; i++) bullet(shots, p, (i * T) / n, 280, d, gold, 4, 1)
+  for (let i = 0; i < n; i++) playerShot(p, (i * T) / n, 280, d, gold, 4, 1)
 }
 
 function donutRing() {
@@ -65,15 +72,35 @@ function yarnBall(i) {
   return { x: p.x + 31 * Math.cos(a), y: p.y + 31 * Math.sin(a) }
 }
 
+// Priorizá rivales cercanos en la dirección elegida y mantené el blanco
+// hasta que muera, se cubra o el proyectil lo atraviese.
+function homingTarget(b) {
+  const visible = e => e.hp > 0 && !b.touched.has(e) && !blocked(b, e, b.size)
+  if (b.target && visible(b.target)) return b.target
+  const heading = Math.atan2(b.vy, b.vx)
+  let best = Infinity
+  b.target = null
+  for (const e of r.mobs || []) {
+    if (!visible(e)) continue
+    const score = dist(b, e) * (2 - Math.cos(angle(b, e) - heading))
+    if (score < best) {
+      b.target = e
+      best = score
+    }
+  }
+  return b.target
+}
+
 function guide(b, dt) {
-  const q = nearest(b)
+  const q = b.homing ? homingTarget(b) : nearest(b)
   if (!q) return
   const current = Math.atan2(b.vy, b.vx),
     target = angle(b, q)
   const change = Math.atan2(Math.sin(target - current), Math.cos(target - current))
-  const turn = dt * 5
-  const a = current + clamp(change, -turn, turn)
   const speed = Math.hypot(b.vx, b.vy)
+  // Acortar el radio cerca del blanco evita que el tiro quede girando alrededor.
+  const turn = dt * (b.homing ? speed / clamp(dist(b, q) * 0.45, 14, 40) : 5)
+  const a = current + clamp(change, -turn, turn)
   b.vx = speed * Math.cos(a)
   b.vy = speed * Math.sin(a)
 }
@@ -167,7 +194,7 @@ function steerShot(b, dt) {
     b.vx = 460 * Math.cos(angle(b, p))
     b.vy = 460 * Math.sin(angle(b, p))
   }
-  if (!b.back && b.main && b.breaking && dist(b.origin, b) >= 48) guide(b, dt)
+  if (!b.back && !b.turnAt && (b.homing || (b.main && b.breaking && dist(b.origin, b) >= 48))) guide(b, dt)
   const q = b.seek && nearest(b)
   if (q) {
     const a = angle(b, q),

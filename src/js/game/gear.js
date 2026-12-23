@@ -14,7 +14,7 @@ function gearImpact(b, e, damage, killed) {
   if (b.tool === 0 && !b.split) {
     b.split = true
     for (const side of [-1, 1]) {
-      const piece = bullet(shots, e, a + side * 0.43, 318, damage / 2, ice, 2.3, 0.65)
+      const piece = playerShot(e, a + side * 0.43, 318, damage / 2, ice, 2.3, 0.65)
       piece.touched.add(e)
     }
   } else if (b.tool === 2 && !killed && !e.gate) {
@@ -39,10 +39,7 @@ function updateLamp() {
     p.lamp = null
     return
   }
-  const a =
-    p.sight != null
-      ? shotPath()
-      : ((p.walk ? p.bearing : null) ?? p.lamp?.a ?? (p.face < 0 ? (3 * pi) / 4 : pi / 4))
+  const a = p.sight ?? (p.walk ? p.bearing : null) ?? p.lamp?.a ?? (p.face < 0 ? (3 * pi) / 4 : pi / 4)
   p.lamp = { x: p.x, y: p.y, a, range: lampRange }
 }
 
