@@ -99,8 +99,9 @@ function watchPlayer(dt) {
   if (r.clear && !before.clear) anim.cleared = 0
   if (r.pending && !before.pending) anim.banner = 0
   // Después de tirar sostiene la postura un momento antes de relajarse.
-  if (p.sight != null) {
-    anim.aim = p.sight
+  const aimAngleNow = p.throwPose?.a ?? p.sight
+  if (aimAngleNow != null) {
+    anim.aim = aimAngleNow
     anim.stance = 0.7
   }
   const front = p.bearing ?? (p.face < 0 ? (3 * pi) / 4 : pi / 4)

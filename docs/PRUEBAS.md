@@ -1,6 +1,6 @@
 # Pruebas
 
-`npm test` corre las 22 suites de `tests/suites`, cada una en un juego nuevo y con semilla fija, y la prueba de música. `node tests/run.cjs aim` corre solo las suites que coinciden con el filtro. `npm run balance 40` simula 400 partidas por dificultad.
+`npm test` corre las suites de `tests/suites`, cada una en un juego nuevo y con semilla fija, y la prueba de música. `node tests/run.cjs aim` corre solo las suites que coinciden con el filtro. `npm run balance 40` simula 400 partidas por dificultad.
 
 ## Versión 29 · Reorganización y disparo en ejes
 
@@ -99,3 +99,10 @@ Base de comparación en GitHub `05190e9`. Antes de cambiar las armas, se ejecut�
 - `kick.js` prueba llamada en vuelo, con la pelota suelta y en el rebote. Incluye recepción en movimiento y obstáculos.
 
 Para revisar el paquete, ejecutar `npm test` y `npm run build:site`. Comprobar que Inicio Rápido aparece en la portada con y sin partida guardada, tanto en modo normal como en debug. Salir de la práctica y comprobar que Continuar retoma la partida original. Desde Inicio Rápido, elegir Fede C, piso 2, Gusano de Palmera y «Ir al jefe». Verificar el nombre en la barra del jefe y el alcance del cono al sostener la flecha hacia arriba.
+
+
+## Segundo bloque de combate del plan 0.11
+
+- `node tests/run.cjs weapons` comprueba salida y gesto en los cuatro ejes, obstáculos y corto alcance, municiones, curación, Crochet, los veinte resultados del dado y la separación entre ecos y ataques principales. A 30, 60 y 120 Hz verifica la ronda de ocho botellas, el frente de voz y el barrido de los dos joysticks. Cubre teclado, mouse y palanca táctil simulados.
+- `npm test` pasó las 29 suites, la prueba de música y el arranque del sitio. Luego de `npm run build:site` se comprobó en Canvas el recorrido desde el título por el hub y el acceso a un jefe desde Inicio Rápido. Se revisaron secuencias de los siete personajes en combate con los sprites del juego. Queda la prueba en un teléfono físico.
+- En una muestra de desarrollo de tres semillas (2077, 2778 y 3479), el bot con Fede S ganó las tres partidas en Normal y dos de tres en Pesadilla. Ninguno de los otros nueve ganó en esa muestra. Se conserva la curación de tres vidas. El bot se aleja de enemigos cercanos y activa el poder en cuanto puede, lo que favorece la curación y perjudica al grito. Comprobar el balance con jugadores antes de ajustar números.

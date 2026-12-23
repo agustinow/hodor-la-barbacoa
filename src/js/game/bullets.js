@@ -139,6 +139,15 @@ function moveFriendly(dt) {
   const old = shots
   shots = []
   for (const b of old) {
+    if (b.swing) {
+      advanceSwing(b, dt)
+      continue
+    }
+    if (b.landing) {
+      flyBottle(b, dt)
+      continue
+    }
+    if (b.weapon) b.age += dt
     if (b.ball && !moveKick(b, dt)) continue
     if (b.wallPass && dist(p, b) < 10) continue
     steerShot(b, dt)
@@ -201,7 +210,13 @@ function resolveImpact(b, e) {
   const counts = b.main && !(e.gate > 0),
     d = rangedDamage(e, b) * (b.main ? mainBoost(b, e, counts) : 1)
   hit(e, d)
-  if (counts) mainImpact(b, e, d, e.hp <= 0)
+  if (counts) {
+    mainImpact(b, e, d, e.hp <= 0)
+    if (b.roll === 20 && !b.detonated) {
+      b.detonated = true
+      itemArea(e, 52, b.base, gold, e)
+    }
+  }
 }
 
 function strike(b) {

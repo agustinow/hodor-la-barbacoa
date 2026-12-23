@@ -220,6 +220,17 @@ function bodyPose(id, q, h, moving, controlled) {
     b.y -= 1.3 * k * unit * Math.sin(anim.aim)
     b.sy -= 0.035 * k
   }
+  if (id === HERO.fahrmut || id === HERO.andy) {
+    const swing = shots.find(b => b.swing)
+    if (swing) {
+      const { u } = swingPose(swing, swing.age)
+      const release = Math.sin(pi * easePose((u - 0.08) / 0.92))
+      const inhale = 1 - easePose(u / 0.23)
+      b.rot += (0.11 * release - 0.05 * inhale) * Math.cos(swing.swing.a)
+      b.sy += 0.042 * (inhale - release)
+      b.sx += 0.04 * release
+    }
+  }
   if (anim.land > 0) {
     const k = Math.sin((pi * anim.land) / 0.17)
     b.sx += 0.11 * k
@@ -256,7 +267,7 @@ function ballPosition(motion, x, y, h, face, amount, a, fall) {
 
 function stridePose(id, x, y, h, f, q, ghost, controlled) {
   const playing = controlled && state === 'play',
-    facing = playing && anim.stance > 0 ? anim.look : null,
+    facing = playing && anim.stance > 0 ? (heldPose()?.a ?? anim.look) : null,
     moving = !!q?.walk,
     dir = facing != null ? compass(facing) : moving ? compass(q.bearing) : f < 0 ? 3 : 1,
     face = dir === 2 || dir === 6 ? 1 : dir >= 3 && dir <= 5 ? -1 : 1,

@@ -97,6 +97,7 @@
     enter(1)
     wave()
     if (h === HERO.facu) fire(0)
+    if (h === HERO.fedeS) p.hp--
     special()
     draw()
     check(

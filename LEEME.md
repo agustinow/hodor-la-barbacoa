@@ -106,17 +106,19 @@ En iPhone, si Safari no permite pantalla completa, usá Compartir → Agregar a 
 | Personaje | Vidas | Poder | Cómo se habilita |
 | --- | ---: | --- | --- |
 | Hodor | 6 | Six seven · 1 s de gesto y 5 s invulnerable si lo completás | Desde el comienzo, con Julio César |
-| Odella | 5 | Daña y aturde a todos | Ganá con Hodor |
-| Mautone | 7 | Intocable por cuatro segundos | Ganá con Odella |
-| Fahrmut | 4 | Grito corto y descarga radial | Vencé al jefe de Mafia |
-| Fede S | 6 | Dos escudos y ataque de los gatos | Comprá en tres pisos |
-| Colo | 5 | Doce tiros que rebotan | Superá tres desafíos |
+| Odella | 5 | Ronda de Jäger · ocho botellas que hacen daño en área al caer | Ganá con Hodor |
+| Mautone | 7 | Munición real · atraviesa blancos y hace 50 % más de daño por 5 s | Ganá con Odella |
+| Fahrmut | 4 | A todo pulmón · doble alcance del grito por 5 s | Vencé al jefe de Mafia |
+| Fede S | 6 | Curación · recupera hasta tres vidas | Comprá en tres pisos |
+| Colo | 5 | 20 natural · todos los dados de ataque dan 20 por 5 s | Superá tres desafíos |
 | Fede C | 5 | Ráfaga · el doble de fotos por 5 s | Desde el comienzo |
-| Andy | 6 | Pegamento: rivales más lentos por 5 s | Desde el comienzo |
+| Andy | 6 | Turbo · los dos joysticks atacan al doble de velocidad por 5 s | Desde el comienzo |
 | Belén | 5 | Tres ovillos frenan balas por 6 s | Desde el comienzo |
 | Facu | 6 | Llama la pelota en vuelo o desde el piso | Desde el comienzo |
 
 Si a Hodor le pegan durante el gesto pierde la carga, aunque el escudo absorba el golpe.
+
+Colo tira un D20 cada cuatro ataques. Del 1 al 4 suma un rebote, del 5 al 9 atraviesa un rival más, del 10 al 14 suma 50 % de daño y del 15 al 19 hace el doble. Con un 20 duplica el daño y alcanza también a los rivales cercanos. El objeto Dados del Colo y la mesa de la sala de amigo conservan sus propias tiradas.
 
 Fede C hace daño en cono con el ataque básico. Su especial acelera las fotos. Cualquier personaje puede equiparse la Cámara Full Frame y usar R para congelar a los enemigos de toda la sala 3 s y a los jefes 1 s. Recarga en 3 salas o en 2 con Overclock. Se puede volver a usar cada vez que se recarga.
 

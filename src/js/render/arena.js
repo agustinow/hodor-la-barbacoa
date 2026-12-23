@@ -123,7 +123,8 @@ function arena() {
   if (r.pending && !r.clear) waveBanner()
   visit()
   hud()
-  if (hero === HERO.colo && r.clear && !memoOpen) coloBubble(p.x, footY() - playerHeight() - 7)
+  if (hero === HERO.colo && !p.rollResult && r.clear && !memoOpen)
+    coloBubble(p.x, footY() - playerHeight() - 7)
 }
 
 // Los gatos no chocan con las paredes, así que caminan por arriba.
@@ -244,19 +245,13 @@ function drawGroundItems() {
 }
 
 function drawMobGround() {
-  for (const e of r.mobs || []) {
-    if (e.tell > 0) chargeFX(e)
-    if (p.glue <= 0) continue
-    const y = e.y + e.size * 0.55
-    glow(e.x, y, 23, '#ffc34288')
-    for (let j = -2; j <= 2; j++)
-      dot(e.x + j * 5, y + Math.sin(j * 4 + t * 3) * 2, 5 - Math.abs(j), '#f9af3fc9')
-    ringAt(e.x, y, 13, gold, 1.5, p.glue / 5)
-  }
+  for (const e of r.mobs || []) if (e.tell > 0) chargeFX(e)
 }
 
 function drawPlayerBack(foot, height) {
   if (state === 'dead') return
+  const pose = heldPose()
+  if (pose && behindActor(pose)) drawThrow(pose, foot, height)
   if (p.inv > 0 && !r.clear) ringAt(p.x, p.y, 13, ice, 1.3)
   if (p.special > 0) {
     glow(p.x, p.y, 30, hero === HERO.hodor ? '#ffba2f96' : '#75eeff88')
@@ -277,8 +272,6 @@ function drawPlayerBack(foot, height) {
     g.restore()
   }
   if (p.riposte > 0) ringAt(p.x, p.y, 15, gold, 1.6, p.riposte / (has(ITEM.unaMas) ? 1.7 : 0.85))
-  if (hero !== HERO.facu && hero !== HERO.fedeC && hero !== HERO.hodor && anim.recoil > 0 && p.sight != null)
-    muzzle(shotPath(), anim.recoil / 0.12)
 }
 
 function muzzle(a, k, x = p.x + Math.cos(a) * 14, y = p.y + Math.sin(a) * 14) {
@@ -310,14 +303,21 @@ function muzzle(a, k, x = p.x + Math.cos(a) * 14, y = p.y + Math.sin(a) * 14) {
 
 function drawPlayerFront(foot, height) {
   if (state === 'dead') return
-  if (p.sight != null) {
+  if (p.sight != null && !p.round) {
     const a = shotPath(),
-      x = p.x + Math.cos(a) * 45,
-      y = p.y + Math.sin(a) * 45
+      // Desplazar la mira con la mano en el eje perpendicular al disparo.
+      aimed = [HERO.mautone, HERO.fedeS, HERO.belen, HERO.colo, HERO.odella].includes(hero),
+      tip = aimed ? releasePoint(hero, a) : p,
+      side = (tip.y - p.y) * Math.cos(a) - (tip.x - p.x) * Math.sin(a),
+      x = p.x + Math.cos(a) * 45 - Math.sin(a) * side,
+      y = p.y + Math.sin(a) * 45 + Math.cos(a) * side
     ringAt(x, y, 6, '#150e21', 3)
     ringAt(x, y, 6, p.focused === 2 ? gold : ice, 1.4)
     dot(x, y, 1.5, cream)
   }
+  const pose = heldPose()
+  if (pose && !behindActor(pose)) drawThrow(pose, foot, height)
+  if (p.rollResult) drawRoll(foot, height)
   if (p.cast > 0) drawSixSeven(foot, height)
   else if (p.hand) drawFinger(foot, height, p.hand)
   if (hero === HERO.fedeC && p.snapshot && Math.sin(p.snapshot.a) < -0.7)
@@ -349,6 +349,7 @@ function drawPlayerFront(foot, height) {
 }
 
 function friendlyShot(b) {
+  if (b.weapon) return drawWeaponShot(b)
   if (b.ball) return drawBall(b)
   if (b.donut) return drawDonut(b)
   if (b.wave) ringAt(b.x, b.y, 10, ice, 1.5)

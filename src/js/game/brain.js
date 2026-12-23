@@ -40,7 +40,7 @@ function brain(e, dt) {
     oy = e.y
   // Los tiempos de inmunidad y aturdimiento siguen en segundos reales.
   if (p.remote > 0 && !isBoss) return
-  dt *= slowdown(e, isBoss)
+  dt *= slowdown(e)
   e.age += dt
   e.fire -= dt
   advanceAttack(e, dt)
@@ -51,9 +51,8 @@ function brain(e, dt) {
   settle(e, ox, oy)
 }
 
-function slowdown(e, isBoss) {
+function slowdown(e) {
   return Math.min(
-    p.glue > 0 ? (isBoss ? 0.65 : 0.4) : 1,
     p.remote > 0 ? 0.7 : 1,
     p.zone && dist(p.zone, e) < 48 ? 0.8 : 1,
     p.puddle && dist(p.puddle, e) < 62 ? 0.65 : 1,

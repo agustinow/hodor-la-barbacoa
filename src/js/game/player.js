@@ -57,7 +57,9 @@ function tickPlayer(dt) {
   if (p.hand && (p.hand.life -= dt) <= 0) p.hand = null
   if (p.snapshot && (p.snapshot.life -= dt) <= 0) p.snapshot = null
   p.shutter = Math.max(0, p.shutter - dt)
-  p.special = Math.max(0, p.special - dt)
+  if (p.throwPose && (p.throwPose.life -= dt) <= 0) p.throwPose = null
+  if (p.rollResult && (p.rollResult.life -= dt) <= 0) p.rollResult = null
+  p.special = p.special - dt < 1e-9 ? 0 : p.special - dt
   for (const timer of ['cd', 'inv', 'dc', 'pulse', 'riposte']) p[timer] -= dt
   if (p.buffered > 0) {
     p.buffered -= dt

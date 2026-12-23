@@ -22,7 +22,7 @@ La v36 es la referencia para comparar los próximos ataques, los objetos y las p
 - [x] **Fede C.** El cono base cubre 60° hasta 218 unidades. Hace 6,4 de daño base cada 0,38 s, manteniendo un daño por segundo similar contra un blanco. La ráfaga duplica la cadencia por 5 s. La afinidad ensancha el encuadre. Las paredes cortan la foto.
 - [x] **Cámara Full Frame.** Activable independiente, reutilizable. Congela toda la sala, incluidos los ataques pendientes de los jefes. Los proyectiles en vuelo siguen activos.
 - [x] **Facu.** La pelota vuelve al pie en un arco de 0,18 a 0,55 s. La llamada cruza obstáculos y no causa daño. Un rebote natural conserva su medio daño.
-- [ ] **Siguiente bloque de combate.** Odella, Mautone, Fahrmut, Fede S, Colo, Andy y el básico de Belén. Conservar Crochet. Revisar la lectura visual y el balance con los diez personajes.
+- [x] **Segundo bloque de combate.** Odella, Mautone, Fahrmut, Fede S, Colo, Andy y el básico de Belén. Crochet se conserva. Se probaron los diez personajes. Queda ajustar el balance con partidas de personas.
 - [ ] **Objetos y economía.** Linterna, Café, La Gotita, Partner de Twitch, Multiherramienta y monedas por baja.
 - [ ] **Escenarios.** Cuatro ambientes alternativos y Las Caras.
 
@@ -184,10 +184,16 @@ Mostrar **Inicio Rápido** en el menú principal, con o sin partida guardada y t
 
 **Contra publicada.** Una contra exitosa ya da 0,6 s de protección sin acortar una invulnerabilidad mayor. El objeto Una más y me voy modifica la ventana de respuesta. Probar ambos efectos con la especial.
 
+## Segundo bloque de combate · valores de partida
+
+- **Odella** lanza una botella por ataque. La ronda apunta a rivales visibles por turnos cada 0,12 s y fija el lugar de caída al soltar cada botella. Cada una hace 8 de daño en un radio de 54. La animación termina al despejar la sala y se corta al salir.
+- **Mautone** dispara cada 0,29 s. La munición real atraviesa enemigos y se detiene en las paredes. **Fede S** tira cartas cada 0,216 s y conserva su carga si intenta curarse con la vida completa. **Belén** lanza un ovillo cada 0,32 s.
+- **Fahrmut** grita cada 0,30 s con un alcance de 88 que pasa a 176 con la especial. **Andy** alcanza 144 con los dos cables. Pasa de 0,32 s por ataque a 0,16 s. Ambos pueden alcanzar varios blancos, una sola vez a cada uno por ataque.
+
 ## Colo · tres dados distintos
 
-- **Ataque.** Contar ataques principales, sin sumar fragmentos ni ecos. El cuarto dado muestra el número y aplica el resultado al mismo ataque. Sustituye la perforación automática del cuarto lanzamiento. Falta acordar la tabla de efectos.
-- **Especial.** Durante 5 s todas las tiradas ofensivas dan 20. Propuesta para probar el poder de inmediato, que cada dado de la ventana dispare el efecto del 20. Alternativa pendiente, mantener el efecto solo cada cuarto tiro.
+- **Ataque.** Contar ataques principales, sin sumar fragmentos ni ecos. El cuarto dado muestra el número y aplica el resultado al mismo ataque. Sustituye la perforación automática del cuarto lanzamiento. Tabla inicial para probar en partida. Del 1 al 4 suma un rebote, del 5 al 9 perfora un blanco más, del 10 al 14 suma 50 % de daño y del 15 al 19 duplica el daño. El 20 duplica el daño y el primer impacto válido hace daño base a los otros rivales dentro de 52 unidades sin atravesar paredes.
+- **Especial.** Durante 5 s todas las tiradas ofensivas dan 20. El efecto se aplica a cada ataque principal mientras dura la especial.
 - **Objeto y mesa.** Dados del Colo sigue siendo un activable de crítico. La mesa aparece con 20 % de probabilidad y cuesta 5 monedas. Mantener su azar separado. Revisar Título de DM y el tercer disparo de precisión sin hacer que un fragmento vuelva a tirar.
 
 ## Facu · una sola pelota
@@ -321,7 +327,7 @@ Se conserva la meta de al menos 15 encuentros diferentes y exactamente tres fina
 
 | Tema | Propuesta para probar |
 |---|---|
-| Dados del Colo | Definir los efectos por cara y si la especial aplica el efecto de 20 a todos los ataques o mantiene la frecuencia del cuarto tiro. |
+| Balance | Revisar con jugadores la tabla inicial del D20, el riesgo de acercarse con Fahrmut y la frecuencia con que Fede S vuelve a curarse. |
 | Rareza y tienda | Equiparar legendario a Dorado, aplicar Partner a servicios y descontar primero el Emulador. |
 | Cadencias y alcance | Medir fotos y ovillos frente al ritmo normal. Probar duración de ráfaga, alcance del grito y los joysticks, y superposición de áreas de Jäger. |
 | Objetos | Ajustar Café, Linterna y La Gotita. Aclarar si sus efectos alcanzan a los golpes de área y cuerpo a cuerpo. Probar el frenado más fuerte sin multiplicar ralentizaciones. |
@@ -330,5 +336,5 @@ Se conserva la meta de al menos 15 encuentros diferentes y exactamente tres fina
 ## Dónde revisar el código
 
 - **Perfil y pruebas.** src/js/core/profile.js, ui/title.js, game/run.js y tests/suites/debug.js.
-- **Combate.** Dentro de src/js/game, revisar aim, shooting, powers, kick, player, enemies, bullets, brain e item-effects. Vincular el movimiento visible con render/actors y render/arena.
+- **Combate.** Dentro de src/js/game, revisar aim, shooting, weapons, powers, kick, player, enemies, bullets, brain e item-effects. Vincular el movimiento visible con render/actors, render/weapons y render/arena.
 - **Economía y salas.** data/items, data/zones, game/inventory, game/offers, game/encounters y game/run. Actualizar el texto del Archivo, las ayudas y las pruebas de precios y de equipo.

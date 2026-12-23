@@ -46,12 +46,16 @@ for (const id of [HERO.andy, HERO.belen]) {
   walls = []
   Object.assign(p, { x: 320, y: 195 })
   spawn(FOE.diablito, 135, 150)
+  const delayBeforePower = shotDelay()
   special()
   const e = r.mobs[0]
   if (id === HERO.andy) {
     const age = e.age
     brain(e, 0.01)
-    check(p.glue === 5 && Math.abs(e.age - age - 0.004) < 0.00001, 'pegamento')
+    check(
+      p.special === 5 && shotDelay() === delayBeforePower / 2 && Math.abs(e.age - age - 0.01) < 1e-8,
+      'Turbo',
+    )
   } else {
     check(p.yarn === 6, 'crochet')
     bullet(bad, yarnBall(0), 0, 0, 1, red)

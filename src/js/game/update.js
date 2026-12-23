@@ -5,7 +5,6 @@ function update(dt) {
   run.time += dt
   itemTick(dt)
   shake = Math.max(0, shake - dt * 15)
-  if (p.glue > 0) p.glue -= dt
   if (p.yarn > 0) p.yarn -= dt
   const fromX = p.x,
     fromY = p.y

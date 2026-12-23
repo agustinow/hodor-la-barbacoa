@@ -8,33 +8,26 @@ const powers = {
     toast('Six seven · ¡Que no te peguen!')
   },
   [HERO.odella]() {
-    for (const e of r.mobs) {
-      hit(e, 12)
-      e.stun = 2
-    }
-    toast('¡AFUERA! · Ministerio del Lag eliminado')
+    p.round = { left: 8, next: 0 }
+    throwBarrage(0)
+    toast('RONDA DE JÄGER · Ocho botellas en área')
   },
   [HERO.mautone]() {
-    p.inv = 4
-    toast('DUELO · Intocable durante 4 segundos')
+    p.special = 5
+    toast('MUNICIÓN REAL · Perforación y +50% de daño por 5 s')
   },
   [HERO.fahrmut]() {
-    for (const e of r.mobs) if (dist(p, e) < 150) hit(e, 45)
-    spray(16, 7)
-    toast('¡CARAJO! · Grito a corta distancia')
+    p.special = 5
+    toast('A TODO PULMÓN · Doble alcance del grito por 5 s')
   },
   [HERO.fedeS]() {
-    p.shield += 2
-    for (const q of pets) q.cd = 0
-    toast('DISCORD · Dos escudos y ataque felino')
+    const hp = p.hp
+    heal(3)
+    toast('CURACIÓN · +' + (p.hp - hp) + ' de vida')
   },
   [HERO.colo]() {
-    for (let j = 0; j < 12; j++) {
-      const b = bullet(shots, p, (T * j) / 12, 345, 9, gold, 5, 3)
-      b.bounce = 4
-      b.through = 3
-    }
-    toast('COMBO · Doce tiros que rebotan')
+    p.special = 5
+    toast('20 NATURAL · Todos los dados dan 20 por 5 s')
   },
   [HERO.fedeC]() {
     p.special = 5
@@ -42,8 +35,9 @@ const powers = {
     toast('RÁFAGA · Doble cadencia de fotos durante 5 s')
   },
   [HERO.andy]() {
-    p.glue = 5
-    toast('Pegamento industrial · Enemigos más lentos durante 5 s')
+    p.special = 5
+    p.cd *= 0.5
+    toast('TURBO · Doble cadencia de los joysticks por 5 s')
   },
   // Belén habla siempre en inglés. Es un chiste, no traducir.
   [HERO.belen]() {
@@ -54,7 +48,8 @@ const powers = {
 
 function special() {
   if (state !== 'play' || memoOpen || p.power < 100) return
-  if (p.cast > 0 || (hero === HERO.hodor && (p.dash > 0 || p.special > 0))) return
+  if (p.cast > 0 || p.round || p.special > 0 || (hero === HERO.hodor && p.dash > 0)) return
+  if (hero === HERO.fedeS && p.hp >= p.max) return toast('Vida completa')
   const power = powers[hero]
   if (power ? r.clear || r.pending : !recallBall()) return
   p.power = 0

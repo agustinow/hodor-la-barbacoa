@@ -111,12 +111,12 @@ function resume() {
 // prettier-ignore
 const roomState = {
   zero: [
-    'cast', 'cd', 'dc', 'yarn', 'glue', 'shutter', 'vx', 'vy', 'kick', 'buffered',
+    'cast', 'cd', 'dc', 'yarn', 'shutter', 'vx', 'vy', 'kick', 'buffered',
     'riposte', 'focused', 'stride', 'pulse', 'dash', 'cycle', 'blend', 'charge', 'wallCount',
     'quest', 'rgb', 'remote', 'dice', 'solo', 'streak', 'aimTime', 'fan', 'fanRest',
     'walkCharge', 'safeDash', 'seeds', 'hitCount', 'echo', 'special', 'burst', 'move',
   ],
-  none: ['hand', 'snapshot', 'aimed', 'lastArrow', 'sight', 'bearing', 'kickAim', 'sword', 'zone', 'smoke', 'puddle'],
+  none: ['round', 'throwPose', 'rollResult', 'hand', 'snapshot', 'aimed', 'lastArrow', 'sight', 'bearing', 'kickAim', 'sword', 'zone', 'smoke', 'puddle'],
   off: ['meal', 'boots', 'dm', 'powered', 'decoy', 'oguri', 'guard', 'rolled'],
 }
 
@@ -194,11 +194,12 @@ function enter(i, dir = -1, loading = false) {
 
 function clearRoom() {
   finishItems()
-  p.yarn = p.glue = 0
+  p.yarn = 0
   r.clear = true
   r.traps = []
   bad = []
-  shots = []
+  // La ronda de Jäger termina de caer aunque ya no queden blancos.
+  shots = shots.filter(b => b.landing)
   run.score += 100
   p.money += 3 + has(ITEM.emulador) * 2
   award(GOAL.bienvenido)
