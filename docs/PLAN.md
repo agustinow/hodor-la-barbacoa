@@ -17,7 +17,7 @@ La v36 es la referencia para comparar los próximos ataques, los objetos y las p
 
 ## Avance sobre la v33
 
-- [x] **Inicio Rápido.** Siempre visible en la portada. Elegir personaje, piso y un jefe válido. «Desde la base» ofrece el objeto inicial. «Ir al jefe» entra con el equipo de origen y la energía llena. Ambos usan dificultad normal y un perfil temporal.
+- [x] **Inicio Rápido.** Siempre visible en la portada. Elegir personaje, piso y un jefe válido. Ambas rutas admiten equipo inicial opcional. Con la lista vacía, «Desde la base» ofrece el objeto inicial e «Ir al jefe» entra con el equipo de origen y la energía llena. Ambos usan dificultad normal y un perfil temporal.
 - [x] **Armadura.** Valores individuales en los 12 tipos comunes y los nueve encuentros. Penetración inicial cero. Las crías y las invocaciones heredan la definición de su tipo.
 - [x] **Hodor.** Alterna las manos. Six seven exige 1 s quieto, sin atacar ni hacer dash. Un impacto, aunque lo absorba el escudo de vida, cancela el gesto y consume la carga. Al completarlo limpia las balas y concede 5 s de invulnerabilidad.
 - [x] **Fede C.** El cono base cubre 60° hasta 218 unidades. Hace 6,4 de daño base cada 0,38 s, manteniendo un daño por segundo similar contra un blanco. La ráfaga duplica la cadencia por 5 s. La afinidad ensancha el encuadre. Las paredes cortan la foto.
@@ -122,9 +122,10 @@ Mostrar **Inicio Rápido** en el menú principal, con o sin partida guardada y t
 | 1 | Elegir uno de los diez personajes. | Mostrar su nombre, retrato y poder actualizado. |
 | 2 | Elegir el piso del 1 al 5. | Al cambiar de piso, descartar un jefe incompatible. |
 | 3 | Elegir el jefe de ese piso. | Listar las dos opciones de los pisos 1–4 y la única del 5. |
-| 4 | Iniciar la prueba. | Forzar y conservar el jefe elegido. No volver a sortearlo al entrar en la arena. |
+| 4 | Elegir objetos opcionales, también sin debug. | Mostrar todo el catálogo, permitir dos copias de los apilables y respetar las ranuras de uso. |
+| 5 | Iniciar la prueba. | Forzar y conservar el jefe elegido. No volver a sortearlo al entrar en la arena. |
 
-**Propuesta de acceso.** Ofrecer «Ir al jefe» para probar patrones o «Desde la base» para recorrer el piso. Elegir ambiente podría sumarse al probar variantes. El pedido mínimo son los tres selectores.
+**Equipo inicial.** Con objetos elegidos, iniciar desde la base o ante el jefe con ese equipo, sin sorteo adicional. Aplicar las sinergias y los efectos de entrada a sala. Espermatrago se consume al arrancar, después del resto del equipo. Conservar la selección en memoria para repetir la prueba y permitir vaciarla.
 
 **Aislamiento.** En modo normal, iniciar la práctica con una copia temporal sin activar debug. Restaurar el perfil al volver al menú o a la casa. En debug se conserva su copia temporal propia. El guardado, los logros, los desbloqueos, el historial y los récords reales deben seguir intactos. Repetir tras cerrar la pestaña.
 

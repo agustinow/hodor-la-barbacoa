@@ -84,7 +84,7 @@ function title() {
 
 // Las opciones son temporales. Repetir una prueba conserva la selección,
 // pero nunca escribe sobre la partida real ni cambia el sorteo del piso siguiente.
-const quick = { id: 0, z: 0, alt: false, variant: null }
+const quick = { id: 0, z: 0, alt: false, variant: null, gear: [] }
 
 function openQuick() {
   mode('quick')
@@ -96,7 +96,7 @@ function launchQuick(direct) {
   beginPractice()
   hero = quick.id
   hard = false
-  beginRun(quick.z, quick.alt, direct, quick.variant)
+  beginRun(quick.z, quick.alt, direct, quick.variant, quick.gear)
 }
 
 function quickScreen() {
@@ -162,5 +162,7 @@ function quickScreen() {
   }
   btn('Desde la base', 340, 301, 126, 33, () => launchQuick(false))
   btn('Ir al jefe', 481, 301, 133, 33, () => launchQuick(true), true)
+  const count = quick.gear.length
+  btn(count ? 'Objetos elegidos · ' + count : 'Elegir objetos', 363, 22, 157, 30, openQuickGear, true, ice)
   btn('Volver', 532, 24, 81, 26, enterTitle)
 }

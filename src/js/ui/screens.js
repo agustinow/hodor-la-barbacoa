@@ -1,6 +1,7 @@
 const screens = {
   title,
   quick: quickScreen,
+  quickGear: quickGearScreen,
   heroes: drawHome,
   play: arena,
   choice: reward,

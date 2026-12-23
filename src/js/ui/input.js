@@ -147,6 +147,7 @@ function playKey(k) {
 }
 
 function goBack() {
+  if (state === 'quickGear') return openQuick()
   if (state === 'choice') {
     if (swapId != null) {
       swapId = null

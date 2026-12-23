@@ -10,7 +10,7 @@ function start() {
   beginRun(0)
 }
 
-function beginRun(z, forcedAlt, direct = false, variant = null) {
+function beginRun(z, forcedAlt, direct = false, variant = null, gear = []) {
   let hp = heroes[hero].lives
   p = {
     hero,
@@ -34,9 +34,19 @@ function beginRun(z, forcedAlt, direct = false, variant = null) {
     revives: 0,
   }
   run = { lootVersion: 2, p, z, hard, time: 0, score: 0, floorHit: false }
+  // Equipar antes de entrar para aplicar también los efectos de inicio de sala.
+  for (const id of gear) if (id !== ITEM.espermatrago) equip(id)
+  let gambleResult
+  if (gear.includes(ITEM.espermatrago)) {
+    db.seen[ITEM.espermatrago] = 1
+    gamble()
+    gambleResult = notice
+  }
+  if (gear.length) refreshLinks()
   floor(forcedAlt, direct, variant)
   mode('play')
-  if (!direct) draft('starter')
+  if (gambleResult) toast(gambleResult)
+  if (!direct && !gear.length) draft('starter')
 }
 
 function floor(forcedAlt, direct = false, variant = null) {
