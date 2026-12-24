@@ -96,7 +96,7 @@ check(textures.length === new Set(textures.map(q => q.src)).size, 'textura repet
   check(state === 'title', 'solo durante la partida')
   const kept = JSON.stringify(db)
   openQuick()
-  Object.assign(quick, { id: HERO.colo, z: 2, alt: false, variant: null, gear: [ITEM.casco] })
+  Object.assign(quick, { id: HERO.colo, z: 2, alt: false, variant: null, fair: false, gear: [ITEM.casco] })
   launchQuick(true)
   run.score = 5
   press('r')
@@ -106,4 +106,42 @@ check(textures.length === new Set(textures.map(q => q.src)).size, 'textura repet
   enterTitle()
   check(JSON.stringify(db) === kept, 'sin tocar la partida guardada')
   hard = false
+}
+
+// Al vencer a un jefe queda solo el portal. Los mensajes se leen en el Archivo.
+{
+  hero = 0
+  beginRun(1, false, true)
+  mode('play')
+  r.mobs = []
+  r.pending = false
+  clearRoom()
+  delete r.exitDelay
+  const drawButton = btn,
+    shown = []
+  btn = (text, ...rest) => (shown.push(text), drawButton(text, ...rest))
+  draw()
+  btn = drawButton
+  check(!shown.length, 'botón de más junto al portal: ' + shown)
+  check(db.memories & 2, 'mensajes del piso en el Archivo')
+}
+
+// Un premio que aparece de golpe no se elige sin querer durante un segundo. La tienda abre al toque.
+{
+  hero = 0
+  beginRun(0)
+  check(state === 'choice' && eventType === 'starter' && wait > 1, 'espera del objeto inicial')
+  draw()
+  for (const key of ['1', 'Enter', ' ', 'r']) window.onkeydown({ key, preventDefault() {}, target: null })
+  click(0)
+  check(state === 'choice' && !equipment().length, 'elegido sin querer')
+  wait = 0
+  draw()
+  click(0)
+  check(state === 'play' && equipment().length, 'elegir después de la espera')
+  releaseInput()
+  p.money = 20
+  enter(run.rooms.findIndex(q => q.kind === 'shop'))
+  act()
+  check(state === 'choice' && eventType === 'shop' && wait < 0.2, 'tienda sin espera')
 }

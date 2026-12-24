@@ -1,7 +1,7 @@
 const wavesIn = { trial: 3, fight: 2, boss: 1, faces: 1 }
 
 function update(dt) {
-  if (state !== 'play' || memoOpen) return
+  if (state !== 'play') return
   run.time += dt
   itemTick(dt)
   shake = Math.max(0, shake - dt * 15)
@@ -41,11 +41,11 @@ function update(dt) {
 function updateCombat(dt) {
   hazard(dt)
   updateTraps(dt)
-  if (state !== 'play' || memoOpen) return
+  if (state !== 'play') return
   if (r.pending && (r.delay -= dt) <= 0) wave()
   for (const e of r.mobs) brain(e, dt)
   projectiles(dt)
-  if (state !== 'play' || memoOpen) return
+  if (state !== 'play') return
   r.mobs.filter(e => e.hp <= 0).forEach(farewell)
   r.mobs = r.mobs.filter(e => e.hp > 0)
   if (r.pending || r.mobs.length) return
@@ -83,7 +83,8 @@ function checkExits() {
   }
   p.waitingAt = null
   if (r.kind !== 'boss') return
+  // Como en The Binding of Isaac: si quedaste en el centro, el portal espera a que te alejes.
   const d = dist(p, portal)
-  if (d > 34) r.portal = true
+  if (d > 46) r.portal = true
   if (r.portal && d < 26) nextFloor()
 }

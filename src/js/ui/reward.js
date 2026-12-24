@@ -103,6 +103,9 @@ function drawServices(x) {
 
 let shopFocus = null
 
+// Los premios aparecen de golpe. Este segundo evita elegir sin querer lo que quedó bajo el dedo.
+const pickDelay = 1.14
+
 function reward() {
   let shop = eventType === 'shop',
     starter = eventType === 'starter'
@@ -120,6 +123,7 @@ function reward() {
             : 'Un regalo de los gurises',
     shop ? 'Tienda' : starter ? 'Cuenta suspendida    ·    Apelación' : 'Botín    /    Piso ' + (run.z + 1),
   )
+  const locked = !shop && wait > 0
   const canRoll = has(ITEM.munchkin) && p.reroll !== run.z
   shopFocus = null
   choices.forEach((id, i) => {
@@ -134,7 +138,7 @@ function reward() {
     g.translate(0, 70 * (1 - outBack(rise)))
     let x = 26 + i * 199,
       c = tier.color,
-      on = hot(x, 89, 189, 208, () => choose(i)),
+      on = hot(x, 89, 189, 208, () => choose(i)) && !locked,
       y = on && !poor ? 85 : 89
     if (on) shopFocus = cost
     plate(x, y, 189, 208, poor ? '#12101f' : '#17132b', on ? (poor ? red : c) : edge, 9)
@@ -176,7 +180,8 @@ function reward() {
       plate(x + 12, y + 174, 165, 25, '#33131f', red, 4)
       priceTag('Te faltan ' + missing + '   ·', cost, cx, y + 186.5, 13, '#ff9aa2')
     } else {
-      plate(x + 12, y + 174, 165, 25, on ? c : '#2d2644', c, 4)
+      plate(x + 12, y + 174, 165, 25, on ? c : '#2d2644', locked ? edge : c, 4)
+      if (locked) rect(x + 16, y + 196, 157 * (1 - wait / pickDelay), 2, c)
       const verb =
         swapId === id
           ? shop
@@ -192,7 +197,7 @@ function reward() {
                   ? 'Potenciar ×2'
                   : 'Equipar'
       if (shop) priceTag(verb, cost, cx, y + 186.5, 14, on ? night : c)
-      else head(verb, cx, y + 186, 12, on ? night : c, 'center')
+      else head(verb, cx, y + 186, 12, locked ? dim : on ? night : c, 'center')
     }
     g.restore()
   })

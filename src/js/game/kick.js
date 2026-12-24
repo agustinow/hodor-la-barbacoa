@@ -2,7 +2,7 @@
 const recallDelay = 8
 const kickDuration = 1.4
 function prepareKick(a) {
-  if (state !== 'play' || hero !== HERO.facu || memoOpen) return
+  if (state !== 'play' || hero !== HERO.facu) return
   if (p.cd > 0 || ballInPlay()) return
   p.kickAim = a ?? p.sight ?? frontAngle()
 }

@@ -117,3 +117,28 @@ function photoFlash(shot, tip) {
   rect(0, 0, 640, 360, '#fffaf0')
   g.restore()
 }
+
+// El cuerpo de la cámara y las manos ya están en la ilustración de Fede.
+// Subir el conjunto hacia el visor y soltarlo con el cierre del obturador.
+function liftLens({ row, phase }, paint) {
+  const x = [3, 10, 14][row],
+    lift = 6 * easePose(phase / 0.65)
+  paint()
+  // El borde de la campera queda debajo del objetivo al levantarlo.
+  if (row < 2) rect(x - 6, 42 - lift, 11, lift + 1, '#573428')
+  else rect(x - 7, 42 - lift, 8, lift, '#926651')
+  g.save()
+  g.translate(0, -lift)
+  g.beginPath()
+  g.ellipse(x - 3, 35, row ? 12 : 13, 9.8, 0, 0, T)
+  g.clip()
+  paint()
+  g.restore()
+  g.save()
+  g.translate(x, 35 - lift)
+  g.globalAlpha = phase
+  glow(0, 0, 24, '#c9ffffdd')
+  rect(-5, -1, 10, 2, white)
+  rect(-1, -5, 2, 10, white)
+  g.restore()
+}

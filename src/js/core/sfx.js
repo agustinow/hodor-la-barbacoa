@@ -213,7 +213,8 @@ function pluck(midi, at, { delay = 0, loud = 1, length = 0.5, notes = guitarNote
   const gain = route(source.connect(tint), at, guitarVolume * loud, audio.destination, source)
   gain.gain.setTargetAtTime(0, from + length, 0.1)
   source.start(from, start, long)
-  ringing.push(gain)
+  // Nunca suenan más que estas a la vez.
+  if (ringing.push(gain) > 18) ringing.shift()
 }
 
 // La mano apaga lo que venía sonando antes de la nota siguiente.

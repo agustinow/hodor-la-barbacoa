@@ -29,6 +29,7 @@ function help() {
     ...(hero === HERO.facu
       ? ['Mantené y soltá para patear.', 'Recogé la pelota o llamala con Q.']
       : ['Cada tercer tiro perfora y pega más.']),
+    'Un crítico hace el doble de daño.',
     'Atravesá balas o enemigos con el dash.',
     'La contra te protege durante 0,6 s.',
     'Las paredes frenan los disparos.',
@@ -36,7 +37,7 @@ function help() {
     'Vencé a los jefes de los cinco pisos.',
     'Sumá gatos en las salas de amigos.',
     'Tus logros se guardan entre partidas.',
-  ].forEach((s, j) => label(s, 390, 158 + j * 16, 11, cream, 'left', 207))
+  ].forEach((s, j) => label(s, 390, 156 + j * 15, 11, cream, 'left', 207))
 }
 
 let bestiaryBack = 'help'

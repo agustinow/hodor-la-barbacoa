@@ -57,8 +57,10 @@ function shotDelay() {
   return (tempo * base) / rate
 }
 
+const baseCrit = 0.08
+const critChance = () => Math.min(0.6, baseCrit + 0.08 * has(ITEM.ubicacion) + (p.dice || 0))
 function rollCrit() {
-  const odds = Math.min(0.6, 0.08 + 0.08 * has(ITEM.ubicacion) + p.dice)
+  const odds = critChance()
   if (Math.random() < odds) return true
   if (!has(ITEM.tituloDM) || p.dm) return false
   p.dm = true
@@ -143,45 +145,6 @@ function fire(a, charge = 0, chord = null) {
   }
 }
 
-const weaponSounds = {
-  [HERO.hodor]: 'finger',
-  [HERO.odella]: 'bottle',
-  [HERO.mautone]: 'airsoft',
-  [HERO.fahrmut]: 'shout',
-  [HERO.sheppard]: 'card',
-  [HERO.colo]: 'toss',
-  [HERO.fede]: 'click',
-  [HERO.andy]: 'whip',
-  [HERO.belen]: 'yarn',
-  [HERO.facu]: 'kick',
-}
-
-// El tiro de precisión suena más agudo y fuerte, y la patada según su carga. Si las grabaciones
-// todavía no cargaron, quedan los tonos de la clásica.
-function weaponSound(precision, power, chord) {
-  if (hero === HERO.enzo) return guitarSound(precision, chord)
-  if (!modernAudio() || !recording) return classicShot(precision, power)
-  if (hero === HERO.facu) return sfx('kick', p, 1.12 - 0.24 * power, 0.7 + 0.5 * power)
-  if (hero === HERO.andy && precision) return sfx('lash', p)
-  if (hero === HERO.mautone && p.special > 0) return sfx('rifle', p)
-  if (hero === HERO.fahrmut) {
-    const full = p.special > 0
-    return sfx(precision ? 'hey' : 'shout', p, full ? 0.88 : 1, full ? 1.25 : 1)
-  }
-  if (hero === HERO.fede && p.snapshot.charge > 0.25)
-    return sfx('photo', p, 1, 0.75 + 0.45 * p.snapshot.charge)
-  sfx(weaponSounds[hero], p, precision ? 1.07 : 1, precision ? 1.25 : 1)
-}
-
-function classicShot(precision, power) {
-  if (hero === HERO.fede) return tone(1200, 0.045, 'square', 0.012, 110)
-  if (hero === HERO.fahrmut) return tone(160, 0.17, 'sawtooth', 0.028, 62)
-  if (hero === HERO.andy) return tone(420, 0.095, 'triangle', 0.026, 72)
-  if (hero === HERO.mautone && p.special > 0) return tone(148, 0.085, 'square', 0.03, 48)
-  if (hero !== HERO.facu) return tone(precision ? 735 : 415, 0.056, 'triangle', 0.019, 170)
-  tone(125 + power * 85, 0.09 + 0.09 * power, 'triangle', 0.045 + 0.055 * power, 48)
-}
-
 // Punto a diez unidades del eje de tiro.
 const sideOf = (o, a, side) => ({ x: o.x - side * 10 * Math.sin(a), y: o.y + side * 10 * Math.cos(a) })
 
@@ -213,82 +176,6 @@ function bonusShots(a, precision) {
     sfx('missile', p)
     for (const side of [-1, 1]) bullet(shots, p, a + side * 0.55, 330, 3, ice, 4, 1.4).seek = true
   }
-}
-
-// Encuadre tanto para el visor como para el impacto instantáneo.
-const exposureTime = 0.2
-
-// La cámara de Fede carga sola mientras no saca fotos. Rinde cada vez menos: un segundo de
-// espera ya da tres cuartos del daño extra. El tope suma poco más, pero congela.
-const lensTime = 2.7
-const lensFreeze = 0.5
-const lensBoost = charge => 5 * (1 - (1 - charge) ** 3)
-function chargeLens(dt) {
-  if (p.cd > 0 || r.clear || p.lens >= 1) return
-  const pace =
-    airsoftRate() *
-    coffeeRate() *
-    (1 + 0.2 * has(ITEM.rtx3080)) *
-    (p.solo > 0 ? 1.25 : 1) *
-    (p.special > 0 ? 2 : 1)
-  p.lens = Math.min(1, p.lens + (dt * pace) / lensTime)
-  if (p.lens < 1 - 1e-9) return
-  p.lens = 1
-  tone(540, 0.105, 'triangle', 0.038, 1040)
-}
-
-function photoFrame(a, wide) {
-  return { x: p.x, y: p.y, a, half: (pi / 6) * (wide ? 1.3 : 1), range: 218 }
-}
-
-// Intersección del rayo con las paredes y los límites de la sala.
-function frameReach(frame, a) {
-  const dx = Math.cos(a) || 1e-12,
-    dy = Math.sin(a) || 1e-12
-  let length = Math.min(
-    frame.range,
-    ((dx > 0 ? 606 : 34) - frame.x) / dx,
-    ((dy > 0 ? 321 : 66) - frame.y) / dy,
-  )
-  for (const w of walls) {
-    const x1 = (w.x - frame.x) / dx,
-      x2 = (w.x + w.w - frame.x) / dx,
-      y1 = (w.y - frame.y) / dy,
-      y2 = (w.y + w.h - frame.y) / dy,
-      near = Math.max(0, Math.min(x1, x2), Math.min(y1, y2)),
-      far = Math.min(length, Math.max(x1, x2), Math.max(y1, y2))
-    if (near < far) length = near
-  }
-  return length
-}
-
-function takePhoto(b, wide) {
-  const frame = photoFrame(b.volley.a, wide)
-  const charge = p.lens
-  p.lens = 0
-  p.snapshot = { ...frame, life: exposureTime, charge }
-  // Ordenar por distancia para los bonos de primer impacto. Las crías que
-  // nacen a raíz de una baja quedan fuera de esta exposición.
-  const targets = (r.mobs || [])
-    .filter(e => {
-      const a = angle(frame, e)
-      return (
-        e.hp > 0 &&
-        Math.cos(a - frame.a) >= Math.cos(frame.half) - 1e-9 &&
-        dist(frame, e) <= frameReach(frame, a) + 1e-9
-      )
-    })
-    .sort((e, f) => dist(frame, e) - dist(frame, f))
-  for (const e of targets) {
-    if (e.hp <= 0) continue
-    b.vx = e.x - frame.x
-    b.vy = e.y - frame.y
-    resolveImpact(b, e)
-    if (charge < 1 || e.k === FOE.jefe || e.hp <= 0) continue
-    e.frozen = Math.max(e.frozen || 0, lensFreeze)
-    e.frozenFor = Math.max(e.frozen, lensFreeze)
-  }
-  endBullet(b)
 }
 
 // El dedo y la salida del proyectil usan la misma referencia en las cuatro vistas.

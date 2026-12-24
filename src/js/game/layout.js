@@ -72,8 +72,7 @@ function arrangeFloor(cells, z) {
     tall = Math.max(...Y) - Math.min(...Y) + 1
   // La casa tiene un único portón.
   if (wide > 6 || tall > 4 || degree[0] > (z ? 2 : 1)) return
-  const shuffled = cells.map((_, i) => ({ i, luck: Math.random() })).sort((a, b) => a.luck - b.luck)
-  const order = shuffled.map(q => q.i).filter(Boolean)
+  const order = shuffled([...cells.keys()]).filter(Boolean)
   // El jefe va al final del camino más largo. En el piso 2 queda lugar detrás para Las Caras.
   const roomBehind = i => {
     const [dx, dy] = dirs[(links[i].findIndex(j => j >= 0) + 2) % 4]

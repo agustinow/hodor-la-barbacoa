@@ -33,3 +33,44 @@ for (let i = 0; i < layouts.length; i++)
 // Un gato encima de un bloque no desaparece debajo.
 const [w] = walls
 check(petDepth({ x: w.x + w.w / 2, y: w.y + w.h / 2 }) > wallBox(w).foot, 'gato sobre un bloque')
+
+// Los objetos cubren el lugar que ocupan en todos los ambientes, sin deformarse de más.
+check(blockFrames.length === 9 && blockFrames.every(row => row.length === 4), 'dos objetos por ambiente')
+for (const z of zones.keys())
+  for (const variant of variants[z] ? [false, true] : [false]) {
+    run.z = z
+    run.variant = variant
+    for (let i = 0; i < layouts.length; i++) {
+      Object.assign(r, { layout: i, mirror: false })
+      layoutRoom()
+      for (const w of walls)
+        for (const prop of [0, 1]) {
+          const { frame, wide, tall, behind } = blockShape({ ...w, prop }),
+            where = doorIndex() + '/' + prop + ' de ' + w.w + '×' + w.h,
+            bend = wide / tall / (frame[2] / frame[3])
+          check(wide >= w.w - 2 && wide <= w.w + 6.01, 'ancho del objeto ' + where)
+          check(tall + behind >= w.h + 13.99 && tall <= 62.01, 'alto del objeto ' + where)
+          check(bend > 0.75 && bend < 1.35, 'objeto deformado ' + where + ' ' + bend)
+        }
+    }
+  }
+
+// Se sortean por sala, se conservan al reanudar y las partidas viejas también los reciben.
+hero = 0
+start()
+choose(0)
+{
+  const seen = new Set()
+  for (let i = 0; i < 40; i++) {
+    delete r.props
+    r.layout = 5
+    layoutRoom()
+    seen.add(walls.map(w => w.prop).join(''))
+  }
+  check(seen.size > 6, 'combinaciones distintas')
+  enter(1)
+  const before = JSON.stringify(walls.map(w => [w.prop, w.flip]))
+  checkpoint()
+  resume()
+  check(JSON.stringify(walls.map(w => [w.prop, w.flip])) === before, 'objetos conservados')
+}

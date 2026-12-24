@@ -1,11 +1,10 @@
 // En cada pose los hombros, la cintura y los dos pies pertenecen al mismo
-// dibujo. El eje de apoyo de cuadros.js estabiliza los cambios de zancada.
+// dibujo. El eje de apoyo de frames.js estabiliza los cambios de zancada.
 const strideLength = 1.08
 const compass = a => ((Math.round((a * 4) / pi) % 8) + 8) % 8
 function orientSprite(from, to, dt) {
   if (from == null) return to
-  const delta = Math.atan2(Math.sin(to - from), Math.cos(to - from))
-  return from + clamp(delta, -dt * 22, dt * 22)
+  return from + clamp(turnBetween(from, to), -dt * 22, dt * 22)
 }
 
 function travel(q, dx, dy, h, dt, cat = false) {

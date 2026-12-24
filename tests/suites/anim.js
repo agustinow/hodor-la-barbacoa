@@ -168,3 +168,46 @@ for (let z = 0; z < 5; z++)
       check(Object.values(foePose(e)).every(Number.isFinite), 'andar')
       draw()
     }
+
+// Cada crítico avisa sobre el rival, sin repetir el cartel, y se va solo.
+{
+  hero = 0
+  beginRun(0, false, false, false)
+  if (state === 'choice') choose(0)
+  mode('play')
+  enter(run.rooms.findIndex(q => q.kind === 'fight'))
+  walls = []
+  r.pending = false
+  r.mobs = []
+  spawn(FOE.diablito, 300, 200)
+  spawn(FOE.monitor, 400, 200)
+  for (const e of r.mobs) e.hp = e.max = 1e6
+  const [one, two] = r.mobs
+  const shot = crit => ({
+    main: true,
+    crit,
+    d: 1,
+    base: 1,
+    vx: 1,
+    vy: 0,
+    origin: p,
+    volley: { hit: false, a: 0, crits: new Set(), remaining: 1 },
+    touched: new Set(),
+  })
+  animate(0.01)
+  resolveImpact(shot(false), one)
+  check(!critTexts.length, 'aviso sin crítico')
+  resolveImpact(shot(true), one)
+  resolveImpact(shot(true), one)
+  resolveImpact(shot(true), two)
+  check(critTexts.length === 2, 'un aviso por rival')
+  one.gate = 1
+  critTexts = []
+  resolveImpact(shot(true), one)
+  check(!critTexts.length, 'aviso sin daño durante el cambio de fase')
+  one.gate = 0
+  resolveImpact(shot(true), one)
+  drawWorld()
+  for (let i = 0; i < 80; i++) animate(0.01)
+  check(!critTexts.length, 'el aviso se va')
+}

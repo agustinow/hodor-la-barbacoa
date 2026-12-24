@@ -54,11 +54,9 @@ function tickPlayer(dt) {
     gainPower((100 * dt) / recallDelay)
     p.recall = recallDelay * (1 - p.power / 100)
   }
-  if (p.hand && (p.hand.life -= dt) <= 0) p.hand = null
-  if (p.snapshot && (p.snapshot.life -= dt) <= 0) p.snapshot = null
   p.shutter = Math.max(0, p.shutter - dt)
-  if (p.throwPose && (p.throwPose.life -= dt) <= 0) p.throwPose = null
-  if (p.rollResult && (p.rollResult.life -= dt) <= 0) p.rollResult = null
+  for (const k of ['hand', 'snapshot', 'throwPose', 'rollResult'])
+    if (p[k] && (p[k].life -= dt) <= 0) p[k] = null
   p.special = p.special - dt < 1e-9 ? 0 : p.special - dt
   for (const timer of ['cd', 'inv', 'dc', 'pulse', 'riposte']) p[timer] -= dt
   for (const timer of ['scaleShown', 'shoutWait']) if (p[timer] > 0) p[timer] -= dt
@@ -120,7 +118,7 @@ function dashCD() {
 }
 
 function dash() {
-  if (state !== 'play' || memoOpen || p.cast > 0) return
+  if (state !== 'play' || p.cast > 0) return
   if (p.dc > 0) {
     if (p.dc < 0.125) p.buffered = 0.13
     return

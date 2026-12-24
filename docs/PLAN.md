@@ -51,6 +51,15 @@ La v36 es la referencia para comparar los próximos ataques, los objetos y las p
 - [x] **Textos por personaje.** Los objetos que hacen algo distinto con alguien muestran su propio texto (`ownTexts`). El general no nombra a nadie.
 - [x] **Balance de Enzo.** En 96 peleas simuladas por estrategia gana entre 67 % y 82 %, contra 84 % de Hodor.
 - [x] **Casa nueva.** `casa.png` rehecha con pisos, paredes y muebles ilustrados que arma `tools/house.cjs`. Cada habitante tiene algo suyo: moto, rascador, lana, trípode, guitarra y piano, mesa de rol. Las paredes no cambian y los obstáculos se regeneran con el dibujo. Brasas, pantallas y lámparas titilan.
+- [x] **Casa: choques, heladera y puerta.** Ya no se puede pisar ningún mueble ni los ladrillos del fondo. La heladera y la cómoda van contra la pared de atrás, con el frente hacia el ambiente. La puerta de calle y su felpudo son ilustrados.
+- [x] **Crítico a la vista.** El HUD muestra la probabilidad del próximo ataque debajo de las vidas y se enciende cuando algo la sube. Cada golpe crítico salta con un «¡Crítico!» sobre el rival. «Cómo jugar» explica que hace el doble de daño.
+- [x] **Portal sin chat.** Al vencer a un jefe ya no aparece «Leer el chat». Los mensajes se siguen desbloqueando y se leen en Archivo.
+- [x] **Inicio Rápido rehecho.** Cada piso muestra sus dos ambientes y el número lo deja al azar. «Justo» viene elegido y reparte lo que suele tener una partida normal: 3, 5, 7 y 9 objetos al azar en los pisos 2 a 5, con 8, 12, 16 y 20 monedas y un gato por piso superado, hasta tres. Ir al jefe suma dos objetos. «Elegir objetos» sigue igual. El casillero libre tiene un personaje misterioso.
+- [x] **Portal sin saltos.** Si terminás la pelea en el centro, el portal queda apagado hasta que te alejes. Con mouse se entra caminando o con E, porque un clic ahí suele ser un disparo.
+- [x] **Espera al elegir.** Los premios que aparecen solos no se pueden elegir durante un segundo. La tienda abre al toque.
+- [x] **Obstáculos por ambiente.** Los bloques de las salas dejaron de ser siempre iguales. Cada ambiente tiene dos objetos, en versión angosta y ancha, que se sortean por bloque: leña y cajones, macetas y canteros, rocas y contenedores, barriles y cañones, archivadores y escritorios, cajas y tambores, parlantes y cajas fuertes, arcades y computadoras, columnas y libros. Los choques no cambian. Los arma `tools/blocks.cjs`.
+- [x] **Todo más nítido.** El lienzo coincide píxel a píxel con la pantalla, llega hasta 4K y escala con la mejor calidad del navegador. La casa tiene el doble de detalle y va en seis partes. Fondos y portada pasan a 3840 × 2160. También se ampliaron los obstáculos, los retratos de la casa y los objetos viejos. A cambio, las imágenes pesan más.
+- [x] **Limpieza de código.** Sin cambios en las reglas. El menú abre con la portada y el resto carga detrás: 1,5 s en lugar de 14,8 s a 10 Mbps. El guardado, la foto de Fede, las botellas de Odella y los sonidos de disparo tienen archivo propio, los íconos salen de una sola tabla y el globo de Colo no tapa al personaje.
 - [ ] **Final secreto.** El Cuadro Misterioso abre una pantalla antes del final. Falta definir qué pasa ahí.
 - [x] **Escenarios.** Patio, Fortín, Depósito y El Ciber de Hodor, con selector de ambiente en Inicio Rápido. Las Caras queda conectada al segundo jefe. Los fondos tienen la misma resolución que los originales.
 - [x] **Trazado al azar.** Ocho salas por piso con una forma distinta en cada uno, en `src/js/game/layout.js`. El mapa se descubre al avanzar y Ubicación en vivo lo revela.
@@ -283,7 +292,7 @@ El Blindado usa 40 de armadura. El redondeo solo aparece en la tabla. La compens
 
 **Referencia verificada.** La [hostería del Fortín de Santa Rosa](https://www.fortindesantarosa.com.uy/es/hotel.html) describe la construcción de 1933, las galerías, el bosque frente al mar y los barrancos. Usar la U como motivo visual y conservar salidas legibles. El lugar está en Canelones, Uruguay.
 
-**Sorteo implementado.** Cada ambiente tiene un 50 % de probabilidad en los pisos 1–4. Se guarda en run.variant. El jefe depende únicamente de run.alt. Inicio Rápido ofrece ambas variantes y la opción al azar.
+**Sorteo implementado.** Cada ambiente tiene un 50 % de probabilidad en los pisos 1–4. Se guarda en run.variant. El jefe depende únicamente de run.alt. Inicio Rápido muestra ambas junto a cada piso y la opción al azar.
 
 ## Salidas después del combate
 

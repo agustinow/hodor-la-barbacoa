@@ -5,6 +5,7 @@ const { join } = require('path')
 const sharp = require('sharp')
 const from = join(__dirname, '../art/originales')
 const to = join(__dirname, '../src/assets/img')
+const { enlarged, to: bigger } = require('./upscale.cjs')
 
 // Tamaños distintos del original, tomados de textures.js.
 const textures = fs.readFileSync(join(__dirname, '../src/js/render/textures.js'), 'utf8')
@@ -14,6 +15,11 @@ const divisors = Object.fromEntries(
 
 // Completa con transparente hasta un múltiplo exacto para que los recortes no se corran.
 async function load(file) {
+  if (enlarged.includes(file)) {
+    const big = join(bigger, file)
+    if (!fs.existsSync(big)) throw Error(file + ' va ampliado: corré antes tools/upscale.cjs')
+    return sharp(big)
+  }
   const image = sharp(join(from, file)),
     n = divisors[file] || 1
   if (n === 1) return image

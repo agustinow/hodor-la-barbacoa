@@ -27,4 +27,3 @@ let hero = 0
 let hard = false
 let touch = false
 let sticks = {}
-let memoOpen = false

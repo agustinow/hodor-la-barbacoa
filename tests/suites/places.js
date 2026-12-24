@@ -23,7 +23,27 @@ for (const variant of [false, true])
     check(run.z === 1 && !exitsOpen() && over(portal) < 0, 'portal bloqueado por tecla y toque')
     update(0.01)
     draw()
-    check(run.z === 1 && exitsOpen() && over(portal) >= 0, 'portal disponible sin arrastrar al jugador')
+    check(run.z === 1 && exitsOpen() && !r.portal, 'el portal espera a que se aleje')
+    for (const [x, reached] of [
+      [320, false],
+      [345, false],
+      [320, false],
+      [360, false],
+      [342, false],
+    ]) {
+      p.x = x
+      update(0.01)
+      draw()
+      check(run.z === 1 && !r.portal === !reached && over(portal) < 0, 'pasar sin haberse alejado')
+    }
+    p.x = 380
+    update(0.01)
+    draw()
+    check(r.portal && over(portal) < 0, 'el mouse no lo usa: ahí se dispara')
+    touch = true
+    draw()
+    check(over(portal) >= 0, 'con táctil se toca')
+    touch = false
     check(r.links.some(newFaces) && hint().includes('Las Caras'), 'aviso de la puerta nueva')
     walkTo(8)
     check(
@@ -48,3 +68,18 @@ for (const variant of [false, true])
     act()
     check(run.z === 2 && run.rooms.length === 8, 'portal al piso 3')
   }
+
+// Después de alejarse, caminar hasta el centro pasa de piso.
+hero = 0
+beginRun(0, false, true, false)
+r.mobs = []
+r.pending = false
+clearRoom()
+Object.assign(p, portal)
+for (let i = 0; i < 200; i++) update(0.01)
+check(run.z === 0, 'quieto en el centro no pasa')
+Object.assign(p, { x: 380, y: 184 })
+update(0.01)
+Object.assign(p, { x: 330, y: 184 })
+update(0.01)
+check(run.z === 1, 'al volver pasa')

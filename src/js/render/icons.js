@@ -1,21 +1,48 @@
+// Las filas de la hoja no tienen exactamente la misma altura.
+// El margen transparente de cada pieza evita recortar los filos.
+const gearBounds = [
+  [24, 0, 388, 410],
+  [434, 0, 380, 410],
+  [892, 0, 264, 424],
+  [24, 442, 370, 366],
+  [428, 438, 398, 362],
+  [860, 428, 360, 381],
+  [27, 814, 358, 426],
+  [514, 811, 238, 434],
+  [858, 812, 370, 432],
+]
+
+// De qué hoja y qué recorte sale cada objeto. Lo de más abajo reemplaza a lo de arriba.
+const iconArt = {}
+const cell = (sheet, n, columns, size) => [
+  sheet,
+  (n % columns) * size,
+  Math.floor(n / columns) * size,
+  size,
+  size,
+]
+iconRanges.forEach(([u, end, b, v], i) => (iconArt[i] = [objects, u, v, end - u, b - v]))
+mafiaBounds.forEach((box, n) => (iconArt[48 + n] = [mafiaItems, ...box]))
+for (const i in kitTiles) iconArt[i] = [kitSheet, ...kitTiles[i]]
+specialIcons.forEach((i, n) => (iconArt[i] = cell(specials, n, 5, 320)))
+;[ITEM.chumbera, ITEM.raid, ITEM.cuadro, ITEM.barraOdella, ITEM.escudoHyliano].forEach(
+  (i, n) => (iconArt[i] = cell(photoArt, n, 3, 512)),
+)
+;[ITEM.cejilla, ITEM.piano, ITEM.daga].forEach((i, n) => (iconArt[i] = cell(enzoItems, n, 3, 320)))
+Object.assign(iconArt, {
+  [ITEM.chancletas]: [sandals, 0, 0, 1254, 1254],
+  [ITEM.bataSimpson]: [donutRobe, 0, 0, 1254, 1254],
+  [ITEM.linterna]: [newItemsArt, ...gearBounds[0]],
+  [ITEM.cafe]: [newItemsArt, ...gearBounds[1]],
+  [ITEM.gotita]: [newItemsArt, ...gearBounds[2]],
+  [ITEM.partner]: [newItemsArt, ...gearBounds[3]],
+  [ITEM.herramienta]: [newItemsArt, ...gearBounds[6]],
+})
+
 function icon(i, x, y, s) {
-  if (gearTiles[i] != null) {
-    const mode = i === ITEM.herramienta && p?.bag?.[i] ? p.tool : 0
-    return detailIcon(gearTiles[i] + mode, x, y, s)
-  }
-  const photo = photoItems.indexOf(i)
-  if (photo >= 0) return drawFit(photoArt, (photo % 3) * 512, photo > 2 ? 512 : 0, 512, 512, x, y, s)
-  const musical = [ITEM.cejilla, ITEM.piano, ITEM.daga].indexOf(i)
-  if (musical >= 0) return drawFit(enzoItems, musical * 320, 0, 320, 320, x, y, s)
-  const special = specialIcons.indexOf(i)
-  if (special >= 0)
-    return drawFit(specials, (special % 5) * 320, Math.floor(special / 5) * 320, 320, 320, x, y, s)
-  if (kitTiles[i]) return drawFit(kitSheet, ...kitTiles[i], x, y, s)
-  if (i === ITEM.chancletas) return drawFit(sandals, 0, 0, 1254, 1254, x, y, s)
-  if (i === ITEM.bataSimpson) return drawFit(donutRobe, 0, 0, 1254, 1254, x, y, s)
-  if (mafiaBounds[i - 48]) return drawFit(mafiaItems, ...mafiaBounds[i - 48], x, y, s)
-  const [u, end, b, v] = iconRanges[i]
-  drawFit(objects, u, v, end - u, b - v, x, y, s)
+  // La multiherramienta muestra la punta elegida.
+  if (i === ITEM.herramienta && p?.bag?.[i]) return detailIcon(6 + p.tool, x, y, s)
+  drawFit(...iconArt[i], x, y, s)
 }
 
 function coinIcon(x, y, size) {
@@ -37,27 +64,6 @@ function coinIcon(x, y, size) {
   g.restore()
 }
 
-const photoItems = [ITEM.chumbera, ITEM.raid, ITEM.cuadro, ITEM.barraOdella, ITEM.escudoHyliano]
-const gearTiles = {
-  [ITEM.linterna]: 0,
-  [ITEM.cafe]: 1,
-  [ITEM.gotita]: 2,
-  [ITEM.partner]: 3,
-  [ITEM.herramienta]: 6,
-}
-// Las filas de la hoja no tienen exactamente la misma altura.
-// El margen transparente de cada pieza evita recortar los filos.
-const gearBounds = [
-  [24, 0, 388, 410],
-  [434, 0, 380, 410],
-  [892, 0, 264, 424],
-  [24, 442, 370, 366],
-  [428, 438, 398, 362],
-  [860, 428, 360, 381],
-  [27, 814, 358, 426],
-  [514, 811, 238, 434],
-  [858, 812, 370, 432],
-]
 function detailIcon(tile, x, y, size) {
   drawFit(newItemsArt, ...gearBounds[tile], x, y, size)
 }

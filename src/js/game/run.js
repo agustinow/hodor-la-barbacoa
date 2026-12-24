@@ -17,13 +17,32 @@ function restartRun() {
   beginRun(...(run.setup || [0]))
 }
 
-function beginRun(z, forcedAlt, direct = false, variant = null, gear = []) {
+// Lo que suele tener una partida normal al llegar a cada piso: dos objetos por piso, algo de oro y
+// un gato por sala de amigo. Ir directo al jefe suma los dos del piso que se saltea.
+function fairStart(z, direct, id = hero) {
+  const own = startingCats(id)
+  return {
+    items: z || direct ? 1 + 2 * z + 2 * direct : 0,
+    coins: z ? 4 + 4 * z : 0,
+    cats: [...own, ...[0, 1, 2].filter(i => !own.includes(i)).slice(0, z)],
+  }
+}
+
+// Con las rarezas de siempre y sin pisar lo que ya ocupa una ranura.
+function dealItems(count) {
+  const fits = id => id !== ITEM.espermatrago && !(loot[id].kind in slotIds && slot(loot[id].kind) != null)
+  for (let i = 0; i < count; i++) equip(drawLoot(pool().filter(fits)))
+  refreshLinks()
+}
+
+function beginRun(z, forcedAlt, direct = false, variant = null, gear = [], fair = false) {
+  const start = fair ? fairStart(z, direct) : { items: 0, coins: 0, cats: startingCats(hero) }
   let hp = heroes[hero].lives
   p = {
     hero,
     hp,
     max: hp,
-    money: 0,
+    money: start.coins,
     armorPen: 0,
     bag: {},
     cool: {},
@@ -31,7 +50,7 @@ function beginRun(z, forcedAlt, direct = false, variant = null, gear = []) {
     gameKills: 0,
     enterCount: 0,
     whey: 0,
-    cats: startingCats(hero),
+    cats: start.cats,
     kills: 0,
     power: hero === HERO.enzo ? 0 : 100,
     scale: 0,
@@ -42,7 +61,7 @@ function beginRun(z, forcedAlt, direct = false, variant = null, gear = []) {
     revives: 0,
   }
   run = { lootVersion: 2, p, z, hard, time: 0, score: 0, floorHit: false }
-  run.setup = [z, forcedAlt, direct, variant, gear]
+  run.setup = [z, forcedAlt, direct, variant, gear, fair]
   // Equipar antes de entrar para aplicar también los efectos de inicio de sala.
   for (const id of gear) if (id !== ITEM.espermatrago) equip(id)
   let gambleResult
@@ -52,10 +71,12 @@ function beginRun(z, forcedAlt, direct = false, variant = null, gear = []) {
     gambleResult = notice
   }
   if (gear.length) refreshLinks()
+  if (start.items) dealItems(start.items)
   floor(forcedAlt, direct, variant)
   mode('play')
   if (gambleResult) toast(gambleResult)
-  if (!direct && !gear.length) draft('starter')
+  if (start.items && !direct) toast('Te tocaron ' + start.items + ' objetos · Los ves en Pausa')
+  if (!direct && !gear.length && !start.items) draft('starter')
 }
 
 function floor(forcedAlt, direct = false, variant = null) {
@@ -74,81 +95,6 @@ function floor(forcedAlt, direct = false, variant = null) {
   run.rooms = rooms
   run.floorHit = false
   enter(direct ? rooms.findIndex(q => q.kind === 'boss') : 0)
-}
-
-function checkpoint() {
-  db.save = JSON.parse(JSON.stringify(run))
-  save()
-}
-
-// El Escudo Hyliano reemplazó a la Carta Misteriosa, que era el 14.
-function renewShield() {
-  const old = 14,
-    renew = id => (id === old ? ITEM.escudoHyliano : id)
-  if (run.offer) run.offer.ids = run.offer.ids.map(renew)
-  for (const room of run.rooms) {
-    if (room.stock) room.stock = room.stock.map(renew)
-    if (room.prize === old) room.prize = ITEM.escudoHyliano
-  }
-  const { bag } = run.p
-  if (!bag[old]) return false
-  bag[ITEM.escudoHyliano] = bag[old]
-  delete bag[old]
-  db.seen[ITEM.escudoHyliano] = 1
-  return true
-}
-
-// Fede S pasó a llamarse Sheppard y Fede C quedó como Fede.
-function renameFedes() {
-  const renamed = { 'Fede S': 'Sheppard', 'Fede C': 'Fede' }
-  for (const room of run.rooms) if (room.guest in renamed) room.guest = renamed[room.guest]
-  const { links, lastLost } = run.p
-  if (lastLost in renamed) run.p.lastLost = renamed[lastLost]
-  for (const old in renamed)
-    if (links && old in links) {
-      links[renamed[old]] = links[old]
-      delete links[old]
-    }
-}
-
-function resume() {
-  if (db.save?.lootVersion !== 2) {
-    db.save = null
-    return mode('title')
-  }
-  run = JSON.parse(JSON.stringify(db.save))
-  // El último piso tuvo un segundo jefe hasta la v28.
-  run.alt &&= !!zones[run.z].alt
-
-  // Las partidas anteriores conservan el escenario que ya tenían.
-  run.variant = !!(run.variant && variants[run.z])
-  openFaces()
-  // Antes de la v40 solo el desafío guardaba la espera previa al premio.
-  const room = run.rooms[run.idx]
-  if (room.rewardDelay > 0) {
-    room.exitDelay = room.rewardDelay
-    delete room.rewardDelay
-  }
-  renameFedes()
-  p = run.p
-  p.armorPen ??= 0
-  if (renewShield()) refreshLinks()
-  hard = run.hard
-  hero = p.hero
-  mode('play')
-  enter(run.idx, -1, true)
-  // En v19 la creatina podía estar en la mochila o en uso.
-  if ('creatine' in p) {
-    if (p.creatine > 0) p.bag[ITEM.creatina] = 1
-    delete p.creatine
-    refreshLinks()
-    checkpoint()
-  }
-  if (run.offer) {
-    choices = run.offer.ids
-    eventType = run.offer.type
-    mode('choice')
-  }
 }
 
 // Estado del personaje que no pasa de una sala a otra.
@@ -203,7 +149,6 @@ const isCalm = () => ['home', 'friend', 'shop'].includes(r.kind)
 function enter(i, dir = -1, loading = false) {
   if (dir >= 0) captureRoom(dir)
   updateColo(0, false)
-  memoOpen = false
   ttl = 0
   run.idx = i
   r = run.rooms[i]

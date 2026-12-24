@@ -156,7 +156,7 @@ function music() {
   } else if (restartSong || playing.boss !== boss) {
     const buffer = playing.source.buffer
     if (!boss && playing.boss && !restartSong) {
-      // Pausar o leer el chat no debe volver a arrancar el estribillo.
+      // Pausar no debe volver a arrancar el estribillo.
       if (!paused) {
         playing.source.loopStart = 0
         playing.boss = false

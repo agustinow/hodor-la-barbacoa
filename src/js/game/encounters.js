@@ -41,10 +41,6 @@ function act(hostOnly = false) {
   if (!hostOnly && hasDiceTable() && (r.paid || dist(p, diceTable) < 65)) return openDice()
   if (canDuel() && dist(p, duelDesk) < 65) return talkDuelist()
   if (r.kind === 'boss') {
-    if (memoOpen) {
-      memoOpen = false
-      return
-    }
     if (dist(p, portal) < 42) nextFloor()
     return
   }

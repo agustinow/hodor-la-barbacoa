@@ -7,7 +7,7 @@ Roguelite de navegador en Canvas y JavaScript, sin dependencias. Hodor apela su 
 ## Jugar
 
 - **Desde las fuentes:** `npm run serve` y abrí http://localhost:8000. También podés abrir `src/index.html` directamente, pero algunos navegadores bloquean la música.
-- **Sin servidor:** `npm run build` genera `Hodor-Contraataque.html`, un único archivo de unos 58 MB que funciona sin conexión.
+- **Sin servidor:** `npm run build` genera `Hodor-Contraataque.html`, un único archivo de unos 83 MB que funciona sin conexión.
 
 El guardado queda en el navegador, en `barbacoa.v1`. Depende del perfil y de la dirección desde la que abrís el juego.
 
@@ -32,8 +32,10 @@ src/
   assets/         imágenes, música y tipografías
   js/core/        estado compartido, canvas, colores, guardado, sonido
   js/data/        personajes, objetos, logros, enemigos, pisos, diálogos, recortes
-  js/game/        reglas: sala, movimiento, puntería, disparo, enemigos, objetos, casa
+  js/game/        reglas: sala, movimiento, puntería, disparo, enemigos, objetos, guardado, casa
+                  lo propio de un personaje va aparte: kick, enzo, bottles, photo
   js/render/      dibujo del mundo, actores, íconos, avisos y HUD
+                  también por personaje: hodor, smoke, camera, chains, ball, enzo, colo
   js/ui/          pantallas, menús y entrada
   js/main.js      bucle principal
 tests/            suites, jugador automático y perfil de ejemplo
@@ -47,10 +49,13 @@ Los scripts son clásicos y comparten variables globales, porque los módulos ES
 Las listas de `js/data` definen los identificadores del guardado. Agregá siempre al final y no reordenes. En el código se usan por nombre, por ejemplo `has(ITEM.dados)`, `HERO.facu`, `FOE.jefe` o `award(GOAL.elVar)`.
 
 - **Imágenes:** editá el PNG en `art/originales`, después `npm install --no-save sharp` y `npm run images`. Las que se dibujan chicas se achican según el número de `src/js/render/textures.js`.
-- **Fondo de la casa:** `npm install --no-save @napi-rs/canvas` y `node tools/house.cjs`. Regenera el PNG original y sus obstáculos. Después convertilo con el paso anterior.
-- **Fondos:** los de `art/originales/baja` se ampliaron con Real-ESRGAN (modelo `realesrgan-x4plus`) y se guardaron a 2560 × 1440. El de la casa se dibuja directo a esa calidad. Las escenas generadas en `generadas` siguen el mismo camino. El centro de la pared del fondo queda libre para la puerta, y los muros laterales ocupan los 34 puntos que nadie pisa. Las Caras se dibuja por código en `fountain.js`.
+- **Fondo de la casa:** `npm install --no-save @napi-rs/canvas` y `node tools/house.cjs`. Escribe las seis partes de `casa-*.webp` y sus obstáculos: cada mueble bloquea todo su dibujo. Los límites de las paredes están en `homeFloor`, en `game/house.js`.
+- **Arte ampliado:** lo que se veía estirado pasa por `tools/upscale.cjs`, con Real-ESRGAN, y queda en `art/ampliadas`, fuera del repositorio. Fondos y portada van a 3840 × 2160, y las piezas de la casa y los obstáculos al doble. `images.cjs`, `house.cjs` y `blocks.cjs` leen de ahí, así que corré eso primero.
+- **Obstáculos:** `node tools/blocks.cjs` junta las hojas `generadas/bloques-*.jpg` en `obstaculos.png` y exporta `data/block-frames.js`. Van dos objetos por ambiente, en el orden de las puertas.
+- **Fondos:** los de `art/originales/baja` se ampliaron con Real-ESRGAN (modelo `realesrgan-x4plus`) y se guardaron a 2560 × 1440. Para el juego se vuelven a ampliar a 3840 × 2160. Las escenas generadas en `generadas` siguen el mismo camino. El centro de la pared del fondo queda libre para la puerta, y los muros laterales ocupan los 34 puntos que nadie pisa. Las Caras se dibuja por código en `fountain.js`.
 - **Puertas:** `puertas.png` trae una por ambiente, de frente. `puertas-lado.png` trae las de los costados, anchas y bajas, en el mismo orden. Se rebaten con el muro, sin estirarlas. `src/js/render/doors.js` las dibuja y las abre al habilitarse la salida. Si cambiás la hoja, actualizá los recortes de `doorTiles`.
-- **Resolución:** el lienzo usa los píxeles reales de la pantalla, hasta 3024 de ancho. Si el equipo no llega, baja solo (`watchPace` en `main.js`).
+- **Arranque:** la portada se baja primero y abre el menú. El resto llega detrás, y si entrás antes a otra pantalla aparece la barra de carga (`prepareArt` en `main.js`).
+- **Resolución:** el lienzo usa los píxeles exactos de la pantalla, hasta 3840 de ancho. Si el equipo no llega, baja solo (`watchPace` en `main.js`).
 - **Animaciones:** `src/js/render/anim.js` observa la partida y guarda el estado visual. No cambia reglas ni se guarda. Los movimientos de cada enemigo están en `foes.js`.
 - **Música:** `python3 tools/music/producir.py`, con NumPy, SciPy y FFmpeg. Acepta números de tema del 0 al 5. La composición está en `partitura.py`. La banda nueva sale de `producir_nueva.py` y `partitura_nueva.py`, con temas del 0 al 6, y se guarda en `src/assets/music/nueva`.
 - **Efectos:** `src/js/core/sfx.js` los sintetiza al sonar por primera vez y `listen.js` decide cuándo, mirando la partida sin tocar las reglas. En Banda sonora, «Clásica» vuelve a la música y los efectos de antes.
@@ -78,6 +83,7 @@ En iPhone, si Safari no permite pantalla completa, usá Compartir → Agregar a 
 - Solo disparás cuando apuntás. Se puede en cualquier sala, haya rivales o no. Los gatos atacan por su cuenta.
 - Todos los personajes apuntan en 360° con mouse o palanca táctil. Con flechas hay ocho direcciones. El movimiento no desvía el tiro.
 - Cada tercer tiro hace 75 % más de daño y atraviesa dos rivales más.
+- Un crítico hace el doble de daño. La probabilidad de base es 8 %, sube con objetos hasta 60 % y se ve debajo de las vidas.
 - El Mouse RGB da homing a tus proyectiles desde que salen. Breaking Run por sí sola da homing tras 48 unidades.
 - La cámara y la espada espiral usan el ángulo exacto, o van hacia el rival más cercano si no estás apuntando.
 
@@ -88,6 +94,7 @@ En iPhone, si Safari no permite pantalla completa, usá Compartir → Agregar a 
 - Las paredes frenan los disparos. Los rombos son balas rápidas y los círculos, lentas.
 - Las flechas en el piso marcan una carga. Si el rival choca, queda aturdido. Las franjas y los círculos se cierran antes del impacto.
 - Al perder la mitad de la vida, el jefe cambia de fase y puede anunciar una descarga radial con una corona de luces.
+- El portal se abre al vencer al jefe. Si estás en el centro, alejate y volvé.
 - Al subir de piso recuperás una vida. En los primeros cuatro pisos puede tocar Patio, Fortín, Depósito o El Ciber de Hodor, respectivamente. El ambiente y el jefe se sortean por separado.
 - Cada sala muestra puertas solo donde hay salida. La de abajo se ve como luz en el piso. Se abren un segundo después de la última baja. Si quedaste parado en una puerta, avanzá hacia ella o tocá su cartel.
 - Al vencer al jefe del piso 2 se abre una puerta hacia Las Caras. Podés volver por el mismo camino para usar el portal al tercer piso.
@@ -99,7 +106,7 @@ En iPhone, si Safari no permite pantalla completa, usá Compartir → Agregar a 
 - El mapa muestra las salas visitadas y sus vecinas. Ubicación en vivo lo revela entero.
 - Cada piso sortea uno de dos jefes, salvo el último, y cuatro diseños de sala. La tienda vende una mejora por piso, los amigos suman un gato y los desafíos dan un objeto por tres oleadas.
 - Se guarda al entrar y al completar cada sala. Si salís en medio de un combate, volvés al comienzo de esa sala. Una derrota termina la partida, pero conservás logros y recuerdos.
-- **Inicio Rápido** está siempre en la portada. Elegí personaje, piso, ambiente y jefe. En «Elegir objetos» podés equipar cualquier objeto antes de ir a la base o al jefe. El equipo elegido reemplaza el sorteo inicial. Se conserva hasta que lo limpies o recargues la página. La práctica no se guarda y mantiene intacta tu partida de «Continuar».
+- **Inicio Rápido** está siempre en la portada. Elegí personaje, piso con su ambiente y jefe. «Justo» te da objetos al azar, monedas y gatos según el piso (`fairStart` en `run.js`). En «Elegir objetos» podés equipar cualquier objeto antes de ir a la base o al jefe. El equipo elegido reemplaza el sorteo inicial. Se conserva hasta que lo limpies o recargues la página. La práctica no se guarda y mantiene intacta tu partida de «Continuar».
 - Cinco toques seguidos en HODOR activan el modo debug con todo desbloqueado. Cinco toques más vuelven al perfil normal.
 
 ### Objetos

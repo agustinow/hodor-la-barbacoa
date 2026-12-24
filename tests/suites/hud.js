@@ -103,3 +103,41 @@
   ]
   hud()
 }
+
+// El crítico del HUD es el que usan los ataques, con su tope y el golpe seguro de Shunpo.
+{
+  const drawHead = head
+  let texts = []
+  head = s => texts.push(String(s))
+  const shown = () => {
+    texts = []
+    critHUD()
+    return texts.find(s => s.endsWith('%'))
+  }
+  hero = 0
+  beginRun(0)
+  p.bag = {}
+  p.dice = 0
+  p.shunpo = false
+  check(shown() === '8%', 'crítico de base')
+  p.bag[ITEM.ubicacion] = 1
+  check(shown() === '16%', 'crítico con Ubicación')
+  p.dice = 0.35
+  check(shown() === '51%', 'crítico con dados')
+  p.dice = 0.9
+  check(shown() === '60%', 'tope de crítico')
+  p.shunpo = true
+  check(shown() === '100%', 'crítico seguro')
+  const random = Math.random
+  p.shunpo = false
+  p.dice = 0
+  for (const [luck, crit] of [
+    [0.159, true],
+    [0.161, false],
+  ]) {
+    Math.random = () => luck
+    check(rollCrit() === crit, 'la tirada usa lo que muestra el HUD')
+  }
+  Math.random = random
+  head = drawHead
+}

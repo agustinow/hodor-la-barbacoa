@@ -1,4 +1,5 @@
-// El segundo número es el tamaño respecto del original, para lo que se dibuja chico.
+// El segundo número es el tamaño respecto del original: menor para lo que se dibuja chico, mayor
+// para lo que amplía tools/upscale.cjs.
 // tools/images.cjs lo lee de acá.
 const cover = texture('assets/img/portada.webp')
 const grill = texture('assets/img/parrilla.webp')
@@ -22,7 +23,7 @@ const joystickArt = texture('assets/img/joysticks.webp')
 const deskArt = lateTexture('assets/img/escritorio.webp')
 const party = texture('assets/img/amigos.webp')
 const specials = texture('assets/img/especiales.webp')
-const objects = texture('assets/img/items.webp')
+const objects = texture('assets/img/items.webp', 1.5)
 const donutRobe = texture('assets/img/bata.webp', 1 / 4)
 const sandals = texture('assets/img/chancletas.webp', 1 / 4)
 const mafiaItems = texture('assets/img/mafia.webp', 1 / 2)
@@ -45,6 +46,7 @@ const variantArt = [
   'assets/img/ciber.webp',
 ].map(lateTexture)
 const doorArt = texture('assets/img/puertas.webp')
+const blockArt = texture('assets/img/obstaculos.webp')
 const sideDoorArt = texture('assets/img/puertas-lado.webp')
 const newItemsArt = texture('assets/img/objetos38.webp')
 const photoArt = texture('assets/img/objetos42.webp')
@@ -63,15 +65,24 @@ const walkArt = [
   'assets/img/andar7.webp',
   'assets/img/andar8.webp',
   'assets/img/andar9.webp',
+  'assets/img/andar11.webp',
+  'assets/img/andar10.webp',
 ].map(src => texture(src))
-walkArt.push(texture('assets/img/andar11.webp'))
 // Los gatos van después del último personaje.
-const catWalk = walkArt.push(texture('assets/img/andar10.webp')) - 1
+const catWalk = walkArt.length - 1
 const noteArt = texture('assets/img/notas.webp')
 const bottleArt = texture('assets/img/botellas.webp')
 const cardArt = texture('assets/img/cartas.webp')
 const rifleArt = texture('assets/img/m4.webp')
-const standingArt = texture('assets/img/reposo.webp')
+const standingArt = texture('assets/img/reposo.webp', 2)
+const enzoStanding = texture('assets/img/enzo-reposo.webp', 2)
 const kickArt = texture('assets/img/facu.webp')
-// El mapa usa las coordenadas del croquis. Los IDs de gatos son los del guardado.
-const houseArt = texture('assets/img/casa.webp')
+// La casa va en seis partes, de a dos por fila: entera no entra en la memoria de un celular.
+const houseArt = [
+  'assets/img/casa-0.webp',
+  'assets/img/casa-1.webp',
+  'assets/img/casa-2.webp',
+  'assets/img/casa-3.webp',
+  'assets/img/casa-4.webp',
+  'assets/img/casa-5.webp',
+].map(src => texture(src))

@@ -15,6 +15,8 @@ const hint = { textContent: 'Cargando HODOR…' }
 const wide = { parentNode: { dataset: {} }, querySelector: fakeContext, setAttribute() {} }
 const pending = new Promise(() => {})
 const frames = []
+// Al principio solo llega la portada, como en una conexión lenta.
+let everything = false
 const context = vm.createContext(vm.constants.DONT_CONTEXTIFY)
 Object.assign(context, {
   window: context,
@@ -33,9 +35,14 @@ Object.assign(context, {
   matchMedia: () => ({ matches: false }),
   requestAnimationFrame: fn => frames.push(fn),
   Image: class {
-    complete = true
-    naturalWidth = 640
+    src = ''
     naturalHeight = 360
+    get complete() {
+      return everything || !this.src || this.src.endsWith('portada.webp')
+    }
+    get naturalWidth() {
+      return this.src && this.complete ? 640 : 0
+    }
     decode() {
       return pending
     }
@@ -52,5 +59,9 @@ assert.ok(texts.includes('NUEVA PARTIDA'))
 context.onkeydown({ key: 'Enter', preventDefault() {} })
 texts.length = 0
 advance(32)
+assert.ok(texts.includes('PRENDIENDO LA PARRILLA'), 'espera el arte que falta')
+assert.ok(!texts.some(s => s.includes('No se cargó')))
+everything = true
+advance(48)
 assert.ok(texts.some(s => s.includes('EMPEZAR CON HODOR')))
-console.log('OK    sitio · portada y hub con fuentes y decode pendientes')
+console.log('OK    sitio · portada y hub con fuentes, decode y arte pendientes')

@@ -9,7 +9,6 @@ const sun = '#ffad48'
 const cream = '#fff2d6'
 const ice = '#4af2d6'
 const edge = '#514565'
-const wine = '#271832'
 // Las guías se cierran hacia el centro. El borde exterior delimita el daño.
 const danger = '#ff3159'
 const ember = '#ff8740'

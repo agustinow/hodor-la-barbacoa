@@ -27,7 +27,7 @@ function mode(s) {
   swapId = null
   state = s
   cursor = s === 'heroes' ? -1 : 0
-  wait = 0.14
+  wait = s === 'choice' && eventType !== 'shop' ? pickDelay : 0.14
   buttons = []
   releaseInput()
   if (p) {

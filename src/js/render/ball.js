@@ -62,3 +62,32 @@ function football(x, y, r, spin) {
   g.drawImage(tile, x - r, y - r, r * 2, r * 2)
   g.restore()
 }
+
+function drawBall(b) {
+  if (b.loose) {
+    shadow(b.x, b.y + 6, 7)
+    ringAt(b.x, b.y, 10 + Math.sin(t * 6), gold, 1.6)
+    return football(b.x, b.y, b.size, b.roll)
+  }
+  const h = b.high ? 25 : b.altitude
+  if (b.recall) {
+    // Estela de la llamada, que también hace daño.
+    const speed = Math.hypot(b.vx, b.vy) || 1,
+      [dx, dy] = [b.vx / speed, b.vy / speed],
+      wake = g.createLinearGradient(b.x - dx * 42, b.y - h - dy * 42, b.x, b.y - h)
+    wake.addColorStop(0, '#ffcb7700')
+    wake.addColorStop(1, '#ffe9b0dd')
+    poly(
+      [
+        [b.x - dx * 42, b.y - h - dy * 42],
+        [b.x - dy * b.size, b.y - h + dx * b.size],
+        [b.x + dy * b.size, b.y - h - dx * b.size],
+      ],
+      wake,
+    )
+  }
+  shadow(b.x, b.y + b.size, b.size * (1 - h / 52))
+  if (b.charge === 1 || b.back)
+    glow(b.x, b.y - h, b.size * 2, b.recall ? '#ffd36bcc' : b.back ? '#55f5ea77' : '#ffca5788')
+  football(b.x, b.y - h, b.size, b.roll)
+}

@@ -1,7 +1,16 @@
 let walls = []
 let nodes = []
 function layoutRoom() {
-  walls = (layouts[r.layout] || []).map(([x, y, w, h]) => ({ x: r.mirror ? 640 - x - w : x, y, w, h }))
+  // Dos bits por bloque: cuál de los dos objetos del ambiente va y si se da vuelta.
+  if (layouts[r.layout]) r.props ??= Math.floor(Math.random() * 65536)
+  walls = (layouts[r.layout] || []).map(([x, y, w, h], i) => ({
+    x: r.mirror ? 640 - x - w : x,
+    y,
+    w,
+    h,
+    prop: (r.props >> (2 * i)) & 1,
+    flip: (r.props >> (2 * i + 1)) & 1,
+  }))
   if (r.kind === 'faces')
     walls = [
       { x: 294, y: 171, w: 52, h: 28, fountain: true },
@@ -81,4 +90,25 @@ function slide(o, x, y, s) {
   o.x = x
   o.y = y
   return !!(a || b)
+}
+
+// Intersección del rayo con las paredes y los límites de la sala.
+function frameReach(frame, a) {
+  const dx = Math.cos(a) || 1e-12,
+    dy = Math.sin(a) || 1e-12
+  let length = Math.min(
+    frame.range,
+    ((dx > 0 ? 606 : 34) - frame.x) / dx,
+    ((dy > 0 ? 321 : 66) - frame.y) / dy,
+  )
+  for (const w of walls) {
+    const x1 = (w.x - frame.x) / dx,
+      x2 = (w.x + w.w - frame.x) / dx,
+      y1 = (w.y - frame.y) / dy,
+      y2 = (w.y + w.h - frame.y) / dy,
+      near = Math.max(0, Math.min(x1, x2), Math.min(y1, y2)),
+      far = Math.min(length, Math.max(x1, x2), Math.max(y1, y2))
+    if (near < far) length = near
+  }
+  return length
 }

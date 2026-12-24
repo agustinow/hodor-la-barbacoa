@@ -343,11 +343,19 @@ function effectsHUD() {
     p.fernet && 'Fernet',
     p.ball && 'Ovillo',
     p.guard && 'DM',
-    p.dice && '+' + Math.round(p.dice * 100) + '% CRIT',
   ].filter(Boolean)
   if (!effects.length) return
-  plate(8, 49, 166, 16, night, edge)
-  head(effects.join(' · '), 15, 57, 11, gold, 'left', 152)
+  plate(78, 49, 134, 16, night, edge)
+  head(effects.join(' · '), 85, 57, 11, gold, 'left', 121)
+}
+
+// Probabilidad de crítico del próximo ataque. Se enciende cuando algo la sube.
+function critHUD() {
+  const odds = p.shunpo ? 1 : critChance(),
+    c = odds > baseCrit ? gold : dim
+  plate(8, 49, 66, 16, night, odds > baseCrit ? gold : edge)
+  head('Crítico', 15, 57, 10, c)
+  head(Math.round(odds * 100) + '%', 68, 57, 11, odds > baseCrit ? gold : cream, 'right')
 }
 
 function stickHUD(s) {
@@ -361,8 +369,8 @@ function stickHUD(s) {
 function hud() {
   vitalHUD()
   stageHUD()
-  if (memoOpen) return
   itemHUD()
+  critHUD()
   effectsHUD()
   const bosses = (r.mobs || []).filter(e => e.k === FOE.jefe && e.hp > 0)
   if (bosses.length) bossHUD(bosses)

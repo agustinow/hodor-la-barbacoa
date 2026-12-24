@@ -76,3 +76,42 @@ for (const q of casa.kittens)
       !furnishings.some(([a, b, w, h]) => x > a && x < a + w && q.y > b && q.y < b + h),
       'paso de ' + q.name,
     )
+// No se puede pisar el dibujo de ningún mueble ni los ladrillos del fondo.
+for (const [a, b, w, h] of furnishings)
+  for (const [x, y] of [
+    [a + 2, b + 1],
+    [a + w - 2, b + 1],
+    [a + w / 2, b + h / 2],
+    [a + w / 2, b + h],
+  ])
+    check(!freeHome(x, y), 'parado sobre un mueble en ' + a + ', ' + b)
+for (const [x, y] of [
+  [258, 212],
+  [360, 180],
+  [470, 155],
+  [586, 362],
+  [340, 398],
+  [600, 750],
+])
+  check(!freeHome(x, y), 'parado sobre la pared en ' + x + ', ' + y)
+
+// El globo de Colo se abre hacia abajo cerca del borde y no tapa a quien camina.
+{
+  const drawPlate = plate
+  let box
+  plate = (x, y, w, h) => (box ??= { x, w })
+  coloIdle.last = 0
+  coloIdle.left = 5
+  for (const [colo, person] of [
+    [330, 320],
+    [300, 320],
+    [420, 320],
+    [320, 320],
+  ]) {
+    box = null
+    coloBubble(colo, 60, person)
+    check(person < box.x - 12 || person > box.x + box.w + 12, 'globo sobre el personaje en ' + colo)
+  }
+  coloIdle.left = 0
+  plate = drawPlate
+}

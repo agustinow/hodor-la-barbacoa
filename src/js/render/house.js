@@ -2,7 +2,7 @@
 const homeLights = [
   [112, 332, 26, '#ff7a2a70', 7],
   [97, 336, 13, '#ffc04a80', 11],
-  [430, 197, 20, '#3affd060', 5],
+  [434, 197, 20, '#3affd060', 5],
   [527, 166, 34, '#4aa8ff48', 3],
   [654, 765, 30, '#b06aff58', 2],
   [609, 386, 20, '#ffd27a66', 1.3],
@@ -10,6 +10,18 @@ const homeLights = [
   [601, 945, 18, '#ffd27a66', 1.2],
   [712, 945, 18, '#ffd27a66', 1.4],
 ]
+// Solo las partes a la vista. Cada una trae una unidad de más para que no se note la unión.
+function drawHouseFloor(cx, cy) {
+  const w = 400,
+    h = 1120 / 3
+  houseArt.forEach((art, i) => {
+    const x = (i % 2) * w,
+      y = Math.floor(i / 2) * h
+    if (x > cx + 270 || x + w < cx - 270 || y > cy + 160 || y + h < cy - 160) return
+    g.drawImage(art, x, y, w + 1, h + 1)
+  })
+}
+
 function drawHome() {
   const h = casa,
     a = h.body
@@ -18,7 +30,7 @@ function drawHome() {
   g.translate(320, 187)
   g.scale(1.2, 1.2)
   g.translate(-h.cx, -h.cy)
-  g.drawImage(houseArt, 0, 0, 800, 1120)
+  drawHouseFloor(h.cx, h.cy)
   homeLights.forEach(([x, y, size, color, speed], i) =>
     glow(x, y, size * (1 + 0.1 * Math.sin(t * speed + i * 2) + 0.05 * Math.sin(t * speed * 2.7)), color),
   )
@@ -101,10 +113,10 @@ function drawHome() {
     if (Array.isArray(greetings[i])) btn('Otra frase', 463, 297, 114, 34, () => nextGreeting(q))
     return
   }
-  const colo = h.people[5],
+  const colo = h.people[HERO.colo],
     cx = 320 + (colo.x - h.cx) * 1.2,
     cy = 187 + (colo.y - h.cy) * 1.2
-  if (cx > 20 && cx < 620 && cy > 80 && cy < 298) coloBubble(cx, cy - 90)
+  if (cx > 20 && cx < 620 && cy > 80 && cy < 298) coloBubble(cx, cy - 90, 320 + (a.x - h.cx) * 1.2)
   const s = sticks.left
   if (s) {
     glow(s.a, s.b, 34, '#53ebdb90')

@@ -1,10 +1,11 @@
 // Arma la casa con las piezas de art/originales/generadas/casa-*.jpg y exporta por dónde no se camina.
-// Antes: npm install --no-save @napi-rs/canvas. Después: node tools/images.cjs casa.png
+// Antes: tools/upscale.cjs y npm install --no-save @napi-rs/canvas.
 const fs = require('fs')
 const { join } = require('path')
 const { createCanvas, loadImage } = require('@napi-rs/canvas')
+const { cutOut, slice } = require('./cutout.cjs')
 const root = join(__dirname, '..')
-const S = 3,
+const S = 6,
   W = 800,
   H = 1120
 const c = createCanvas(W * S, H * S),
@@ -14,89 +15,7 @@ g.imageSmoothingQuality = 'high'
 const blocks = []
 const night = '#0d0a18'
 
-const piece = name => loadImage(join(root, `art/originales/generadas/casa-${name}.jpg`))
-
-// Quita el fondo plano desde los bordes y desde los huecos cerrados.
-function cutOut(img) {
-  const w = img.width,
-    h = img.height,
-    k = createCanvas(w, h),
-    q = k.getContext('2d')
-  q.drawImage(img, 0, 0)
-  const data = q.getImageData(0, 0, w, h),
-    p = data.data,
-    bg = [0, 1, 2].map(n => p[(6 * w + 6) * 4 + n]),
-    green = bg[1] > bg[0] && bg[1] > bg[2],
-    blue = bg[2] > 200,
-    apart = i => Math.hypot(p[i * 4] - bg[0], p[i * 4 + 1] - bg[1], p[i * 4 + 2] - bg[2]),
-    // En la hoja rosa hay flores rosadas y en la azul, lana azul: ahí cuenta la distancia al fondo.
-    key = i =>
-      green
-        ? p[i * 4 + 1] - Math.max(p[i * 4], p[i * 4 + 2])
-        : blue
-          ? p[i * 4 + 2] - Math.max(p[i * 4], p[i * 4 + 1])
-          : 130 - apart(i),
-    [seed, spread] = green ? [74, 26] : blue ? [0, 62] : [70, 34],
-    out = new Uint8Array(w * h),
-    list = []
-  for (let i = 0; i < w * h; i++) if (blue ? apart(i) < 34 : key(i) > seed) out[(list.push(i), i)] = 1
-  while (list.length) {
-    const i = list.pop()
-    for (const n of [i - 1, i + 1, i - w, i + w])
-      if (n >= 0 && n < w * h && !out[n] && key(n) > spread) out[(list.push(n), n)] = 1
-  }
-  for (let i = 0; i < w * h; i++) {
-    if (out[i]) p[i * 4 + 3] = 0
-    else if (green) p[i * 4 + 1] = Math.min(p[i * 4 + 1], Math.max(p[i * 4], p[i * 4 + 2]) + 26)
-  }
-  q.putImageData(data, 0, 0)
-  return k
-}
-
-// Separa los objetos de una hoja por manchas, no por celdas: algunos ocupan más que la suya.
-function slice(sheet, rows) {
-  const { width: w, height: h } = sheet,
-    p = sheet.getContext('2d').getImageData(0, 0, w, h).data,
-    seen = new Uint8Array(w * h)
-  let found = []
-  for (let i = 0; i < w * h; i++) {
-    if (seen[i] || p[i * 4 + 3] < 120) continue
-    const spot = { a: w, b: h, u: 0, v: 0, n: 0 },
-      list = [i]
-    seen[i] = 1
-    while (list.length) {
-      const j = list.pop(),
-        x = j % w,
-        y = (j - x) / w
-      spot.n++
-      spot.a = Math.min(spot.a, x)
-      spot.u = Math.max(spot.u, x)
-      spot.b = Math.min(spot.b, y)
-      spot.v = Math.max(spot.v, y)
-      for (const n of [j - 1, j + 1, j - w, j + w])
-        if (n >= 0 && n < w * h && !seen[n] && p[n * 4 + 3] >= 120) seen[(list.push(n), n)] = 1
-    }
-    if (spot.n > 60) found.push(spot)
-  }
-  // Une las partes sueltas de un mismo objeto.
-  found.sort((x, y) => y.n - x.n)
-  const whole = []
-  for (const q of found) {
-    const near = whole.find(o => q.a < o.u + 14 && q.u > o.a - 14 && q.b < o.v + 14 && q.v > o.b - 14)
-    if (near)
-      Object.assign(near, {
-        a: Math.min(near.a, q.a),
-        b: Math.min(near.b, q.b),
-        u: Math.max(near.u, q.u),
-        v: Math.max(near.v, q.v),
-      })
-    else if (q.n > 3000) whole.push(q)
-  }
-  const row = q => Math.floor((((q.b + q.v) / 2) * rows) / h)
-  return whole
-    .sort((x, y) => row(x) - row(y) || x.a - y.a)
-    .map(q => ({ sheet, x: q.a, y: q.b, w: q.u - q.a + 1, h: q.v - q.b + 1 }))
-}
+const piece = name => loadImage(join(root, `art/ampliadas/casa-${name}.png`))
 
 function rect(x, y, w, h, color) {
   g.fillStyle = color
@@ -157,12 +76,13 @@ function light(x, y, r, color, strength = 1) {
   g.restore()
 }
 
-// `solid` es la parte que ocupa piso, medida desde la base. Lo que sobra es altura contra la pared.
-function put(item, x, base, w, solid = 0, flip = false) {
+// Cada mueble ocupa todo su dibujo: el personaje se pinta encima y si no, quedaría parado sobre él.
+// `behind` cierra además el hueco que queda contra la pared.
+function put(item, x, base, w, { behind = 0, flip = false } = {}) {
   const h = (w * item.h) / item.w
   g.save()
   // Sombra de contacto.
-  g.filter = 'blur(6px)'
+  g.filter = `blur(${2 * S}px)`
   g.fillStyle = '#05030cb0'
   g.beginPath()
   g.ellipse(x + w / 2 + 2, base - 2, w * 0.52, Math.min(9, h * 0.16), 0, 0, 7)
@@ -172,12 +92,12 @@ function put(item, x, base, w, solid = 0, flip = false) {
   g.scale(flip ? -1 : 1, 1)
   g.drawImage(item.sheet, item.x, item.y, item.w, item.h, 0, 0, w, h)
   g.restore()
-  if (solid) blocks.push([x, base - solid, w, solid].map(Math.round))
+  blocks.push([x, base - h - behind, w, h + behind].map(Math.round))
 }
 function flat(item, x, y, w, h) {
   g.save()
   g.shadowColor = '#05030c99'
-  g.shadowBlur = 9
+  g.shadowBlur = 3 * S
   g.drawImage(item.sheet, item.x, item.y, item.w, item.h, x, y, w, h)
   g.restore()
 }
@@ -186,9 +106,12 @@ async function main() {
   const [wood, slate, paver, lawn, ceramic, walls] = await Promise.all(
     ['madera', 'pizarra', 'baldosa', 'pasto', 'azulejo', 'muros'].map(piece),
   )
+  // Las hortensias y el ovillo celeste de Belén tienen el color del fondo de su hoja.
+  // prettier-ignore
+  const keep = { m5: [[2156, 190, 37],[2279, 247, 41],[2041, 249, 41],[2353, 336, 40],[1972, 356, 38],[2166,318,62],[2072,432,59],[2277,418,55],[2197,511,44],[2381,457,32],[1977,487,32]], m7: [[242, 897, 53]] }
   const sheets = []
-  for (const [name, count] of Object.entries({ m1: 6, m2: 6, m3: 6, m4: 6, m5: 8, m6: 4, m7: 10 })) {
-    const list = slice(cutOut(await piece(name)), 2)
+  for (const [name, count] of Object.entries({ m1: 6, m2: 6, m3: 6, m4: 6, m5: 8, m6: 4, m7: 10, m8: 2 })) {
+    const list = slice(cutOut(await piece(name), keep[name]), 2)
     if (list.length !== count) throw Error(name + ': ' + list.length + ' objetos en lugar de ' + count)
     sheets.push(list)
   }
@@ -200,6 +123,7 @@ async function main() {
     [monstera, snake, fern, hydrangea, daisies, mateTable, amp, arcade],
     [persian, slateRug, plum, runner],
     [bike, catTree, catBed, pacifica, tripod, yarn, mic, crate, soccer, gameTable],
+    [door, doormat],
   ] = sheets
   // Franjas del frente de las paredes, en píxeles de la imagen.
   const k = walls.width / 1024,
@@ -245,7 +169,7 @@ async function main() {
     // Borde irregular del camino.
     for (let y = 382; y < 1035; y += 9) {
       const n = Math.sin(y * 1.7) * 3
-      g.drawImage(lawn, 100, (y * 3) % 900, 40, 40, 172 + n, y, 9, 10)
+      g.drawImage(lawn, 200, (y * 6) % 1800, 80, 80, 172 + n, y, 9, 10)
     }
   })
 
@@ -407,15 +331,8 @@ async function main() {
     else for (let i = y + 9; i < y + h; i += 12) rect(x + 1, i, w - 2, 1, '#5b3628')
   }
   // Puerta de calle.
-  rect(650, 344, 58, 27, '#1b1020')
-  rect(653, 346, 52, 25, '#5a3426')
-  for (const x of [656, 681]) {
-    rect(x, 349, 21, 19, '#7b4a32')
-    rect(x + 2, 351, 17, 15, '#93593a')
-  }
-  rect(676, 358, 3, 3, '#ffd27a')
-  rect(654, 373, 50, 13, '#3d2b3f')
-  rect(656, 375, 46, 9, '#6b4a5b')
+  flat(door, 655, 321, 48, 54.5)
+  flat(doormat, 657, 378, 44, 14)
 
   // Cerco del jardín.
   function fence(points, along) {
@@ -437,66 +354,69 @@ async function main() {
   )
 
   // Quincho.
-  put(screens, 464, 200, 126, 50)
-  put(arcade, 414, 219, 32, 40)
-  put(sofa, 236, 263, 106, 48)
-  put(snake, 98, 292, 19, 14)
-  put(mateTable, 166, 324, 58, 48)
-  put(grill, 76, 369, 86, 48)
-  put(fridge, 249, 373, 42, 70)
-  put(bar, 298, 373, 124, 44)
-  put(bench, 428, 368, 96, 32)
-  put(monstera, 543, 350, 32, 16)
+  put(screens, 464, 200, 126)
+  put(arcade, 418, 219, 32)
+  put(sofa, 236, 263, 106, { behind: 20 })
+  put(snake, 98, 292, 19)
+  put(mateTable, 166, 324, 58)
+  put(grill, 76, 369, 86)
+  put(monstera, 254, 372, 34)
+  put(fridge, 378, 230, 34)
+  put(bar, 298, 373, 124)
+  put(bench, 428, 368, 96)
+  put(monstera, 556, 350, 32)
 
   // Cocina y living.
-  put(counter, 291, 440, 88, 52)
-  put(stove, 383, 440, 46, 52)
-  put(fern, 434, 432, 32, 22)
-  put(piano, 477, 452, 66, 58)
-  put(pacifica, 545, 434, 21, 12)
-  put(amp, 565, 416, 23, 18)
-  put(books, 590, 420, 60, 34)
-  put(snake, 694, 428, 20, 14)
-  put(dining, 290, 575, 100, 62)
-  put(corner, 556, 640, 134, 0)
-  blocks.push([556, 538, 134, 46], [556, 584, 46, 56])
-  put(coffee, 621, 634, 56, 30)
-  put(vinyl, 296, 730, 80, 44)
-  put(monstera, 384, 726, 32, 18)
-  put(catTree, 684, 500, 34, 22)
-  put(catBed, 428, 692, 44, 14)
-  put(yarn, 418, 506, 24, 12)
-  put(gameTable, 600, 474, 42, 20)
-  put(crate, 352, 640, 28, 16)
-  put(fern, 424, 728, 32, 18)
+  put(counter, 291, 440, 88)
+  put(stove, 383, 440, 46)
+  put(fern, 434, 432, 32)
+  put(piano, 477, 452, 66)
+  put(pacifica, 545, 434, 21)
+  put(amp, 565, 416, 23)
+  put(books, 590, 420, 60)
+  put(snake, 694, 428, 20)
+  put(dining, 290, 575, 100)
+  put(corner, 556, 640, 134)
+  // El sillón es una L: se puede pasar por delante de la mesa ratona.
+  const [left, top] = blocks.pop()
+  blocks.push([left, top, 134, 584 - top], [left, 584, 120, 50], [left, 634, 46, 6])
+  put(coffee, 621, 634, 56)
+  put(vinyl, 296, 730, 80)
+  put(monstera, 384, 726, 32)
+  put(catTree, 684, 500, 34)
+  put(catBed, 428, 692, 44)
+  put(yarn, 418, 506, 24)
+  put(gameTable, 600, 474, 42)
+  put(crate, 352, 640, 28)
+  put(fern, 424, 728, 32)
 
   // Quincho: el micrófono de Fahrmut.
-  put(mic, 346, 300, 32, 14)
+  put(mic, 346, 300, 32)
 
   // Baño.
-  put(tub, 294, 862, 52, 96)
-  put(toilet, 354, 803, 27, 46)
-  put(sink, 396, 788, 42, 36)
+  put(tub, 294, 862, 52)
+  put(toilet, 354, 803, 27)
+  put(sink, 396, 802, 42)
 
   // Pasillo y cuartos.
-  put(drawers, 487, 1027, 60, 42)
-  put(wardrobe, 298, 935, 66, 44)
-  put(wideBed, 316, 1031, 108, 90)
-  put(lamp, 432, 1029, 23, 28)
-  put(desk, 610, 806, 88, 54)
-  put(fern, 690, 858, 30, 18)
-  put(tripod, 666, 862, 21, 12)
-  put(snake, 574, 872, 20, 14)
-  put(bed, 616, 1029, 82, 86)
-  put(lamp, 590, 984, 22, 28)
-  put(lamp, 702, 984, 20, 28)
+  put(drawers, 392, 932, 60)
+  put(wardrobe, 298, 935, 66)
+  put(wideBed, 316, 1031, 108)
+  put(lamp, 432, 1029, 23)
+  put(desk, 610, 806, 88)
+  put(fern, 690, 858, 30)
+  put(tripod, 666, 862, 21)
+  put(snake, 574, 872, 20)
+  put(bed, 616, 1029, 82)
+  put(lamp, 590, 984, 22)
+  put(lamp, 702, 984, 20)
 
   // Jardín.
   for (const [i, y] of [424, 470, 652, 696, 740, 912, 958, 1004].entries())
-    put(i % 3 === 1 ? daisies : hydrangea, 74 + (i % 2) * 5, y + 18, 50, 0, i % 2 > 0)
+    put(i % 3 === 1 ? daisies : hydrangea, 74 + (i % 2) * 5, y + 18, 50, { flip: i % 2 > 0 })
 
-  put(bike, 212, 530, 62, 24)
-  put(soccer, 98, 606, 36, 14)
+  put(bike, 212, 530, 62)
+  put(soccer, 98, 606, 36)
 
   // Guirnalda de luces sobre el camino.
   g.strokeStyle = '#1a1020cc'
@@ -521,6 +441,7 @@ async function main() {
   // Luz cálida de lámparas y brasas, y la fría de las pantallas.
   for (const [x, y, r, color] of [
     [115, 325, 78, '#ff7a2a5c'],
+    [679, 368, 46, '#ffc56a48'],
     [527, 178, 92, '#4aa8ff4a'],
     [430, 196, 44, '#3affd052'],
     [360, 330, 90, '#ffb35a30'],
@@ -542,7 +463,15 @@ async function main() {
   ])
     light(x, y, r, color)
 
-  fs.writeFileSync(join(root, 'art/originales/casa.png'), c.toBuffer('image/png'))
+  // Seis partes con una unidad de más hacia la derecha y abajo.
+  const part = createCanvas(401 * S, (H / 3 + 1) * S),
+    q = part.getContext('2d')
+  for (let i = 0; i < 6; i++) {
+    q.fillStyle = night
+    q.fillRect(0, 0, part.width, part.height)
+    q.drawImage(c, -(i % 2) * 400 * S, (-Math.floor(i / 2) * H * S) / 3)
+    fs.writeFileSync(join(root, `src/assets/img/casa-${i}.webp`), part.toBuffer('image/webp', 90))
+  }
   fs.writeFileSync(
     join(root, 'src/js/data/house-plan.js'),
     `// Generado por tools/house.cjs. Muebles como [x, y, ancho, alto].

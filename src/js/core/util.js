@@ -9,3 +9,10 @@ const easePose = x => {
   x = clamp(x, 0, 1)
   return x * x * (3 - 2 * x)
 }
+// Giro más corto para ir de un ángulo a otro.
+const turnBetween = (from, to) => Math.atan2(Math.sin(to - from), Math.cos(to - from))
+const shuffled = list =>
+  list
+    .map(value => ({ value, luck: Math.random() }))
+    .sort((a, b) => a.luck - b.luck)
+    .map(q => q.value)

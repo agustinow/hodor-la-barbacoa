@@ -3,10 +3,10 @@ let stoneFloor
 function courtyard() {
   if (!stoneFloor) {
     stoneFloor = document.createElement('canvas')
-    stoneFloor.width = 2560
-    stoneFloor.height = 1440
+    stoneFloor.width = 3840
+    stoneFloor.height = 2160
     const c = stoneFloor.getContext('2d')
-    c.scale(4, 4)
+    c.scale(6, 6)
     let seed = 428
     function noise() {
       seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
@@ -58,7 +58,7 @@ function courtyard() {
     dark.addColorStop(0.42, '#0f1b3522')
     dark.addColorStop(1, '#06061ae6')
     block(-320, -300, 640, 580, dark)
-    c.setTransform(4, 0, 0, 4, 0, 0)
+    c.setTransform(6, 0, 0, 6, 0, 0)
     courtyardWalls(c, block, noise)
   }
   g.drawImage(stoneFloor, 0, 0, 640, 360)

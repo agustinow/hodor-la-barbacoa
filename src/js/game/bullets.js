@@ -95,8 +95,7 @@ function guide(b, dt) {
   const q = b.homing ? homingTarget(b) : nearest(b)
   if (!q) return
   const current = Math.atan2(b.vy, b.vx),
-    target = angle(b, q)
-  const change = Math.atan2(Math.sin(target - current), Math.cos(target - current))
+    change = turnBetween(current, angle(b, q))
   const speed = Math.hypot(b.vx, b.vy)
   // Acortar el radio cerca del blanco evita que el tiro quede girando alrededor.
   const turn = dt * (b.homing ? speed / clamp(dist(b, q) * 0.45, 14, 40) : 5)
@@ -246,6 +245,7 @@ function resolveImpact(b, e) {
   if (b.crit) sfx('crit', e)
   if (b.roll) dieImpact(b, e)
   if (counts) {
+    if (b.crit) showCrit(e)
     mainImpact(b, e, d, e.hp <= 0)
     if (b.chord) chordImpact(b, e)
     if (b.roll === 20 && !b.detonated) {

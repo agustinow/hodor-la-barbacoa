@@ -1,17 +1,23 @@
 const cv = document.querySelector('canvas')
 const g = cv.getContext('2d')
 
-// El mundo mide 640 × 360. El lienzo usa los píxeles reales de la pantalla para verse nítido.
-const maxWidth = 3024
+// El mundo mide 640 × 360. El lienzo usa los píxeles exactos de la pantalla: con uno solo de
+// diferencia el navegador lo reescala y todo se ve blando.
+const maxWidth = 3840
 let quality = 1,
-  fitted = 0
-function fitCanvas() {
-  const shown = (cv.clientWidth || 640) * (window.devicePixelRatio || 1),
-    w = Math.round((clamp(shown, 1280, maxWidth) * quality) / 16) * 16
+  fitted = 0,
+  screenWidth = 0
+function fitCanvas(sizes) {
+  const exact = sizes?.[0]?.devicePixelContentBoxSize?.[0]?.inlineSize,
+    measured = (cv.getBoundingClientRect?.().width || 640) * (window.devicePixelRatio || 1)
+  if (sizes || !screenWidth) screenWidth = exact || measured
+  const w = Math.round(clamp(screenWidth, 1280, maxWidth) * quality)
   if (fitted === w) return
   fitted = cv.width = w
-  cv.height = (w * 9) / 16
+  cv.height = Math.round((w * 9) / 16)
+  // Cambiar el tamaño devuelve estos dos a su valor inicial.
   g.setTransform(w / 640, 0, 0, w / 640, 0, 0)
+  g.imageSmoothingQuality = 'high'
 }
 fitCanvas()
 
@@ -43,12 +49,18 @@ function drawSafely(draw) {
 }
 
 const textures = []
+const queued = []
+// La primera es la portada, que abre el menú. Las demás esperan a que llegue para no frenarla.
 // `scale` permite achicar un archivo sin tocar las tablas de recortes, que usan el original.
 function texture(src, scale = 1) {
   const image = new Image()
-  image.src = src
-  // Adelantá la decodificación sin bloquear el menú si la promesa no se resuelve.
-  image.decode?.().catch(() => {})
+  const start = () => {
+    image.src = src
+    // Adelantá la decodificación sin bloquear el menú si la promesa no se resuelve.
+    image.decode?.().catch(() => {})
+  }
+  if (textures.length) queued.push(start)
+  else start()
   image.scale = scale
   textures.push(image)
   return image

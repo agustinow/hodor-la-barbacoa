@@ -42,6 +42,7 @@ const before = {}
 let ghosts = []
 let puffs = []
 let pops = []
+let critTexts = []
 
 const outCubic = x => 1 - (1 - clamp(x, 0, 1)) ** 3
 const outBack = x => {
@@ -62,6 +63,7 @@ function animate(dt) {
   ghosts = ghosts.filter(alive)
   puffs = puffs.filter(alive)
   pops = pops.filter(alive)
+  critTexts = critTexts.filter(alive)
   anim.hearts = anim.hearts.filter(alive)
   if (state !== 'play') return
   if (before.p !== p || before.r !== r) newRoom()
@@ -75,6 +77,7 @@ function newRoom() {
   ghosts = []
   puffs = []
   pops = []
+  critTexts = []
   anim.hearts = []
   anim.look = anim.aim = null
   anim.stance = anim.hurt = anim.blink = anim.shieldUp = anim.shieldDown = 0
@@ -283,6 +286,41 @@ function drawPuffs() {
     g.save()
     g.globalAlpha = 0.34 * (1 - u)
     dot(q.x + q.vx * q.age, q.y + q.vy * q.age, q.size * (0.6 + u), '#cfc3d8')
+    g.restore()
+  }
+}
+
+// Un aviso por rival: si le entran varios críticos seguidos, el mismo vuelve a saltar.
+function showCrit(e) {
+  const boss = e.k === FOE.jefe
+  critTexts = critTexts.filter(q => q.e !== e)
+  critTexts.push({
+    e,
+    x: e.x,
+    y: Math.max(80, e.y - (boss ? 48 : 34)),
+    size: boss ? 13 : 10,
+    age: 0,
+    life: 0.7,
+  })
+  pop(e.x, e.y, boss ? 40 : 24, gold, 0.28)
+}
+
+function drawCrits() {
+  for (const { x, y, size, age, life } of critTexts) {
+    const u = age / life,
+      k = 1 + 0.5 * (1 - outCubic(age / 0.16))
+    g.save()
+    g.globalAlpha = Math.min(1, (1 - u) / 0.35)
+    g.translate(clamp(x, 60, 580), y - 11 * outCubic(u))
+    g.scale(k, k)
+    for (const [dx, dy] of [
+      [-0.8, 0],
+      [0.8, 0],
+      [0, -0.8],
+      [0, 1.2],
+    ])
+      head('¡Crítico!', dx, dy, size, night, 'center')
+    head('¡Crítico!', 0, 0, size, gold, 'center')
     g.restore()
   }
 }

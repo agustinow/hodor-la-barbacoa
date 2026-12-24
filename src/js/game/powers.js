@@ -47,7 +47,7 @@ const powers = {
 
 function special() {
   if (hero === HERO.enzo) return nextScale()
-  if (state !== 'play' || memoOpen || p.power < 100) return
+  if (state !== 'play' || p.power < 100) return
   if (p.cast > 0 || p.round || p.special > 0 || (hero === HERO.hodor && p.dash > 0)) return
   if (hero === HERO.sheppard && p.hp >= p.max) return toast('Vida completa')
   const power = powers[hero]

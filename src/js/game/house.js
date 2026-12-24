@@ -44,21 +44,31 @@ function followBody(k) {
   casa.cy = k === 1 ? y : casa.cy + (y - casa.cy) * k
 }
 
-function freeHome(x, y) {
-  const inside = (a, b, c, d) => x >= a && y >= b && x <= c && y <= d
-  const floor =
-    (inside(84, 144, 589, 365) && y > Math.max(326 - x * 0.56, 290 - x * 0.31, 237 - x * 0.19)) ||
-    inside(181, 359, 227, 400) ||
-    inside(86, 395, 270, 1020) ||
-    inside(264, 592, 304, 654) ||
-    (inside(300, 395, 710, 718) && !(x > 457 && x < 483 && y < 454)) ||
-    inside(483, 715, 551, 902) ||
-    inside(300, 747, 456, 860) ||
-    inside(451, 781, 580, 814) ||
-    inside(300, 889, 551, 1020) ||
-    inside(579, 747, 710, 1020)
-  return floor && !furnishings.some(([a, b, w, h]) => inside(a - 8, b - 4, a + w + 8, b + h + 9))
+// Dónde se puede apoyar los pies. Los límites de arriba arrancan debajo del frente de cada pared.
+const within = (x, y, a, b, c, d) => x >= a && y >= b && x <= c && y <= d
+function homeFloor(x, y) {
+  const slope = x * 0.284
+  return (
+    // Quincho, con las paredes inclinadas.
+    (within(x, y, 84, 151, 589, 365) &&
+      y > Math.max(336.5 - x * 0.564, 299.4 - x * 0.3135, 250.7 - x * 0.1917) &&
+      y < 518 - slope) ||
+    within(x, y, 181, 359, 227, 400) ||
+    within(x, y, 86, 399, 270, 1020) ||
+    within(x, y, 264, 592, 304, 654) ||
+    // Living y cocina, menos el tabique.
+    (within(x, y, 300, 376, 710, 718) &&
+      y > Math.min(401, 547 - slope) &&
+      !(x > 456 && x < 484 && y < 454)) ||
+    within(x, y, 483, 715, 551, 902) ||
+    within(x, y, 300, 756, 456, 860) ||
+    within(x, y, 451, 781, 580, 814) ||
+    within(x, y, 300, 896, 551, 1020) ||
+    within(x, y, 579, 754, 710, 1020)
+  )
 }
+const freeHome = (x, y) =>
+  homeFloor(x, y) && !furnishings.some(([a, b, w, h]) => within(x, y, a - 8, b - 4, a + w + 8, b + h + 9))
 
 // Caminos cortos por las puertas, incluso al tocar un personaje desde otra habitación.
 function walkHome(x, y, target = null) {
@@ -170,7 +180,7 @@ function updateHome(dt) {
     a = h.body
   followBody(1 - Math.exp(-9 * dt))
   h.moving = false
-  const colo = h.people[5]
+  const colo = h.people[HERO.colo]
   updateColo(dt, !h.list && !h.talk && !h.movingLast && dist(a, colo) < 185 && !h.route.length)
   if (h.talk || h.list) {
     a.walk = false

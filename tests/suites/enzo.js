@@ -280,6 +280,12 @@ pluck = realPluck
   check(first.gain.ends === 2 && !ringing.length, 'mano que apaga')
   guitarSound(false, { scale: 1, notes: 4, seventh: true })
   check(made.length === 6 && made.at(-2).args[0] > made[1].args[0], 'acorde rasgueado')
+  // Las notas del piano no se acumulan con quien no apaga las cuerdas.
+  for (let i = 0; i < 60; i++) {
+    sfxVoices = 0
+    pluck(70, p, { notes: pianoNotes })
+  }
+  check(ringing.length === 18, 'notas guardadas de más')
   ringing = []
   strings = null
   audio = undefined

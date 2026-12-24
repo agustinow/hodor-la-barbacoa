@@ -121,7 +121,7 @@ window.onkeydown = e => {
   if (k === 'm') return sound()
   if (state === 'heroes') return homeKey(k)
   if (state === 'play') return playKey(k)
-  if (state === 'choice' && k === 'r') return reroll()
+  if (state === 'choice' && k === 'r') return wait > 0 ? undefined : reroll()
   if (k === 'escape' || k === 'p') return goBack()
   if (state === 'choice' && ['1', '2', '3'].includes(k)) click(+k - 1)
   if (confirms) click(cursor)
@@ -138,8 +138,7 @@ function playKey(k) {
   else if (k === 'q') special()
   else if (k === 'r' || k === 'x') useItem(k === 'x')
   else if (k === 'p' || k === 'escape') {
-    if (memoOpen) memoOpen = false
-    else stopGame()
+    stopGame()
   } else if (k === 'tab') {
     stopGame()
     tab = 1

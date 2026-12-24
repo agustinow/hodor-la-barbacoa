@@ -68,7 +68,7 @@ const itemUses = {
 }
 
 function useItem(consumable = false) {
-  if (state !== 'play' || memoOpen) return
+  if (state !== 'play') return
   const id = slot(consumable ? 'Consumible' : 'Activable')
   if (id == null) return
   if (id === ITEM.munchkin) return toast('Usá Munchkin al elegir una recompensa')

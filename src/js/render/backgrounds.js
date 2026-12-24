@@ -71,28 +71,30 @@ function wallBox({ x, y, w, h }) {
   return { x, w, top, foot, bottom: Math.min(foot, 334) }
 }
 
+// Cada bloque es uno de los dos objetos del ambiente, en su versión angosta o ancha. Se ajusta al
+// lugar que ocupa sin deformarse más de lo justo.
+function blockShape({ w, h, prop = 0 }) {
+  const frame = blockFrames[doorIndex()][prop * 2 + (w > 45)],
+    [, , sw, sh] = frame,
+    k = Math.min((w + 6) / sw, Math.min(62, h + 32) / sh)
+  const tall = clamp(h + 14, sh * k, sh * k * 1.25)
+  // Si ni así llega al fondo del bloque, asoma otra fila por detrás.
+  return { frame, wide: Math.max(w - 2, sw * k), tall, behind: Math.max(0, h + 14 - tall) }
+}
+
 function drawWall(wall) {
-  const c = [sun, '#79cee7', '#d592fb', teal, '#ff785e'][run.z]
-  const { x, w, top, bottom } = wallBox(wall),
-    y = top + 4,
-    h = bottom - y
-  plate(x - 3, y + 4, w + 6, h + 3, '#090615ab', '#09061555')
-  plate(x, y, w, h, '#100e1c', '#080716', 4)
-  for (let j = 8; j < w - 5; j += 7) line(x + j, y + h - 10, x + j - 2, y + h - 3, c + '42', 2)
-  plate(x, y - 4, w, h - 6, '#282337', c + '99', 4)
-  gradient(x + 2, y - 3, w - 4, h - 9, c + '36', '#0e0b20a0', true)
-  for (let k = 1; k < Math.ceil(w / 59); k++) {
-    let u = x + Math.round((w * k) / Math.ceil(w / 59))
-    line(u, y - 3, u, y + h - 11, '#110e20', 2)
-    line(u + 2, y - 3, u + 2, y + h - 11, c + '40')
-  }
-  for (const a of [x + 6, x + w - 6])
-    for (const b of [y + 2, y + h - 16]) {
-      dot(a, b, 2, '#100c1e')
-      dot(a, b - 0.6, 1, c + '99')
-    }
-  for (let j = 0; j < 3; j++)
-    line(x + w / 2 - 9 + j * 7, y + h / 2 - 3, x + w / 2 - 5 + j * 7, y + h / 2 - 11, c + '95', 3)
-  rect(x + 6, y + h - 10, w - 12, 1, c)
-  glow(x + w / 2, y + h - 9, 17, c + '36')
+  const { bottom } = wallBox(wall),
+    { frame, wide, tall, behind } = blockShape(wall),
+    [u, v, sw, sh] = frame,
+    middle = wall.x + wall.w / 2
+  g.fillStyle = '#05030cb8'
+  g.beginPath()
+  g.ellipse(middle, bottom - 3, wide * 0.56, 7, 0, 0, T)
+  g.fill()
+  g.save()
+  g.translate(middle, bottom)
+  if (wall.flip) g.scale(-1, 1)
+  if (behind) drawPart(blockArt, u, v, sw, sh, -wide / 2, -tall - behind, wide, tall)
+  drawPart(blockArt, u, v, sw, sh, -wide / 2, -tall, wide, tall)
+  g.restore()
 }

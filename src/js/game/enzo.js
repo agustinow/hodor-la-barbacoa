@@ -106,7 +106,7 @@ const songRoots = [62, 64, 58, 61, 57, 62, 57]
 const tonic = () => songRoots[songIndex()]
 
 function nextScale() {
-  if (state !== 'play' || memoOpen) return
+  if (state !== 'play') return
   p.scale = (p.scale + 1) % scales.length
   p.scaleShown = 1.2
   riff = null
