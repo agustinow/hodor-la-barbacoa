@@ -30,8 +30,8 @@ function help() {
       ? ['Mantené y soltá para patear.', 'Recogé la pelota o llamala con Q.']
       : ['Cada tercer tiro perfora y pega más.']),
     'Un crítico hace el doble de daño.',
-    'Atravesá balas o enemigos con el dash.',
-    'La contra te protege durante 0,6 s.',
+    'El dash atraviesa balas y enemigos.',
+    'Atravesar una bala te cubre 0,6 s más.',
     'Las paredes frenan los disparos.',
     'Acercate para juntar las monedas.',
     'Vencé a los jefes de los cinco pisos.',

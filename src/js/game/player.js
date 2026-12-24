@@ -114,7 +114,7 @@ function walkForBurger(moved) {
 }
 
 function dashCD() {
-  return 1.05 * (1 - 0.1 * has(ITEM.championes)) * (linked('Transporte') ? 0.85 : 1)
+  return 1.2 * (1 - 0.1 * has(ITEM.championes)) * (linked('Transporte') ? 0.85 : 1)
 }
 
 function dash() {
@@ -132,30 +132,31 @@ function dash() {
   if (linked('Enzo') && !r.clear) p.shunpo = true
   p.dash = 0.135 * (has(ITEM.nafta) ? 1.25 : 1)
   p.dc = dashCD()
-  p.countered = false
+  p.dodged = false
   p.inv = Math.max(p.inv, 0.23)
   tone(100, 0.13, 'triangle', 0.065, 450)
   if (has(ITEM.auriculares) && !r.clear) itemArea(p, 73, 5, gold)
 }
 
-function counter() {
-  if (p.countered) return
+// Atravesar una bala no devuelve el golpe: alarga la protección, para no castigar a quien se tira
+// en medio de una lluvia de balas. Los objetos que reaccionan lo hacen una vez por esquiva.
+const dodgeCover = 0.6
+function dodged() {
+  p.inv = Math.max(p.inv, dodgeCover)
+  if (p.dodged) return
+  p.dodged = true
+  p.pulse = 0.32
+  tone(620, 0.1, 'triangle', 0.035, 980)
   if (has(ITEM.bataSimpson)) donutRing()
   if (linked('Chat')) for (const b of bad) if (dist(b, p) < 60) b.muted = true
-  p.countered = true
-  p.inv = Math.max(p.inv, 0.6)
-  p.dc *= has(ITEM.jager) ? 0.45 : 0.9
-  p.pulse = 0.32
-  p.riposte = 0.85 * (has(ITEM.unaMas) ? 2 : 1)
-  gainPower(10)
-  tone(550, 0.22, 'triangle', 0.07, 1200)
-  sparks(p.x, p.y, gold, 13)
-  run.counters = (run.counters || 0) + 1
-  if (run.counters === 10) award(GOAL.elVar)
+  if (has(ITEM.jager)) p.dc *= 0.45
+  if (has(ITEM.unaMas)) p.riposte = riposteTime
   if (has(ITEM.teclaEnter) && ++p.enterCount % 2 === 0 && p.shield < 2) p.shield++
-  const e = nearest(p)
-  if (e) for (let i = -1; i <= 1; i++) playerShot(p, angle(p, e) + i * 0.16, 415, 4 + run.z, gold, 4, 0.9)
+  run.dodges = (run.dodges || 0) + 1
+  if (run.dodges === 10) award(GOAL.elVar)
 }
+// Cuánto acelera los ataques «Una más y me voy».
+const riposteTime = 1.7
 
 function hurt() {
   if (p.inv > 0 || p.dash > 0 || state !== 'play') return

@@ -17,7 +17,7 @@ function targetAt(x, y = 190, k = FOE.monitor) {
 const almostEqual = (a, b) => Math.abs(a - b) < 1e-6
 
 loadKit(HERO.odella, ITEM.partner)
-const tagPrices = () => [0, 3, 4, 5].map(price).join()
+const tagPrices = () => oneOfEach().map(price).join()
 check(tagPrices() === '2,3,4,5' && serviceCost() === 3 && dicePrice === 5, 'Partner redondea solo en tienda')
 give(ITEM.emulador)
 check(tagPrices() === '1,2,3,4' && serviceCost() === 3, 'Emulador primero, solo en artículos')

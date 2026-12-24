@@ -73,7 +73,7 @@ function armorDamage(damage, armor, pen) {
 // Puntos fijos más la parte que ignora la Chumbera.
 const armorPenetration = e => p.armorPen + (has(ITEM.chumbera) ? 0.75 * e.armor : 0)
 
-function hit(e, d, dashKill = false) {
+function hit(e, d) {
   if (e.hp <= 0 || e.gate > 0) return
   if (e.marked > 0) d *= markBoost
   if (hero !== HERO.facu && hero !== HERO.enzo)
@@ -85,7 +85,7 @@ function hit(e, d, dashKill = false) {
   if (e.hp <= 0) {
     sparks(e.x, e.y, red, 16)
     spreadCurse(e)
-    if (e.k === FOE.murcielago && !e.pup && !dashKill) splitBat(e)
+    if (e.k === FOE.murcielago && !e.pup) splitBat(e)
     run.score += e.k === FOE.jefe ? 500 : e.pup ? 5 : 25
     p.kills++
     if (e.original) dropCoins(e)

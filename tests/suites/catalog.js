@@ -171,7 +171,7 @@
     return 200 - e.hp
   }
   const tests = [
-    () => dashCD() === 0.9450000000000001,
+    () => Math.abs(dashCD() - 1.08) < 1e-9,
     () => {
       useItem(true)
       return p.max === 6 && p.hp === 6
@@ -334,14 +334,14 @@
     null, // ID 41 retirado
     null, // ID 42 retirado
     () => {
-      counter()
+      dodged()
       if (p.shield) return false
-      p.countered = false
-      counter()
+      p.dodged = false
+      dodged()
       return p.shield === 1
     },
     () => {
-      counter()
+      dodged()
       return p.riposte === 1.7
     },
     null, // ID 45 retirado
@@ -349,7 +349,7 @@
     null, // ID 47 retirado
     () => {
       p.dc = 1
-      counter()
+      dodged()
       return p.dc === 0.45
     },
     () => {
@@ -375,8 +375,9 @@
       return shots.filter(b => b.seek).length === 2
     },
     () => {
-      counter()
-      counter()
+      dodged()
+      dodged()
+      if (shots.some(b => !b.donut)) return false
       shots = shots.filter(b => b.donut)
       if (shots.length !== 8) return false
       projectiles(0.21)
@@ -533,7 +534,7 @@
       shoot()
       return r.mobs[0].glue > 0
     },
-    () => price(5) === 5,
+    () => oneOfEach().map(price).join() === '2,3,4,5',
     () => {
       useItem()
       return p.tool === 1 && p.toolWait === 1
@@ -626,8 +627,8 @@
     }
   }
   for (let j = 0; j < 10; j++) {
-    p.countered = false
-    counter()
+    p.dodged = false
+    dodged()
   }
   check(db.ach[17] && db.ach[13] && !pool().includes(46) && !pool().includes(47), 'desbloqueos')
 }

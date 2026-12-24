@@ -117,7 +117,7 @@ function nextScale() {
     .forEach((n, i) => pluck(tonic() + n, p, { delay: i * 0.05, loud: 0.45, length: 0.12 }))
 }
 
-// La energía de los objetos y de las contras hace cargar al doble hasta gastarse.
+// La energía de los objetos hace cargar al doble hasta gastarse.
 function chargeChord(dt) {
   const before = p.chord,
     rush = p.power > 0 ? 2 : 1,

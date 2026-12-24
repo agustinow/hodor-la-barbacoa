@@ -161,9 +161,5 @@ function settle(e, ox, oy) {
     e.shortCharge = e.range < chargeSpeed * chargeTime
   }
   if (e.tell <= 0) e.range = null
-  if (p.dash > 0 && dist(e, p) < e.size + 9 && !p.countered) {
-    hit(e, 7 + run.z, true)
-    counter()
-  }
   if (dist(e, p) < e.size + 6) hurt()
 }

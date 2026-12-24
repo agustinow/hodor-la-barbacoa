@@ -217,6 +217,8 @@ for (let z = 0; z < 5; z++) {
       runs = line.slice(5).map((_, i) => line.slice(i, i + 6).join())
     check(new Set(line).size >= 11, 'pocas notas en ' + scale.name + ': ' + new Set(line).size)
     check(new Set(runs).size > runs.length * 0.9, 'frases repetidas en ' + scale.name)
+    // Azar fijo: con mala suerte, cuarenta acordes no alcanzaban para ver los cuatro.
+    luck = 2077 + s
     const chords = new Set()
     for (let i = 0; i < 40; i++) {
       const from = heardNotes.length

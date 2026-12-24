@@ -89,7 +89,7 @@ function updateTraps(dt) {
     if (q.kind === 'mine') {
       if (p.dash > 0 && dist(p, q) < q.radius + 6) {
         sparks(q.x, q.y, teal)
-        counter()
+        dodged()
         return false
       }
       if (q.left <= 0) {

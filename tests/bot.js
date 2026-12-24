@@ -155,3 +155,6 @@ function playBot(nightmare) {
     }
   })
 }
+
+// Un objeto cualquiera de cada rareza, para probar precios sin atarse a uno.
+const oneOfEach = () => Object.keys(tiers).map(tier => activeIds.find(i => loot[i].tier === tier))

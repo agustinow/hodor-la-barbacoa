@@ -265,11 +265,10 @@ function drawPlayerBack(foot, height) {
   if (p.pulse > 0) {
     g.save()
     g.globalAlpha = Math.min(1, p.pulse * 6)
-    ringAt(p.x, p.y, 12 + (0.32 - p.pulse) * 135, gold, 1.6)
-    head('¡Contra!', p.x, p.y - 36 + p.pulse * 12, 11, gold, 'center')
+    ringAt(p.x, p.y, 12 + (0.32 - p.pulse) * 135, ice, 1.6)
     g.restore()
   }
-  if (p.riposte > 0) ringAt(p.x, p.y, 15, gold, 1.6, p.riposte / (has(ITEM.unaMas) ? 1.7 : 0.85))
+  if (p.riposte > 0) ringAt(p.x, p.y, 15, gold, 1.6, p.riposte / riposteTime)
 }
 
 function muzzle(a, k, x = p.x + Math.cos(a) * 14, y = p.y + Math.sin(a) * 14) {

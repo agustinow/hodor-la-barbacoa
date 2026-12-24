@@ -57,7 +57,7 @@ check(p.y > 198 && p.x > 338, 'giro')
 spawn(FOE.diablito, 320, 120)
 bullet(bad, p, 0, 80, 1, red)
 projectiles(0.01)
-check(p.pulse > 0 && shots.length === 3, 'contra')
+check(p.pulse > 0 && p.inv === 0.6 && !shots.length && !(p.riposte > 0), 'esquivar solo protege')
 Object.assign(p, { focused: 0 })
 shots = []
 hero = 0

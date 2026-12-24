@@ -8,14 +8,14 @@ dash()
 tickPlayer(0.1)
 takeBullet()
 const hp = p.hp
-check(p.inv === 0.6 && run.counters === 1, 'invulnerabilidad desde la contra')
+check(p.inv === 0.6 && run.dodges === 1, 'protección al atravesar una bala')
 tickPlayer(0.05)
 for (let i = 0; i < 50; i++) {
   tickPlayer(0.01)
   takeBullet()
   hurt()
 }
-check(p.hp === hp && run.counters === 1, 'ráfaga después del dash')
+check(p.hp === hp && run.dodges === 1, 'ráfaga después del dash')
 tickPlayer(0.06)
 takeBullet()
 check(p.hp === hp - 1, 'se termina la protección')
@@ -24,6 +24,27 @@ p.dc = 0
 dash()
 takeBullet()
 check(p.inv === 3, 'respeta una inmunidad más larga')
+
+// Cada bala atravesada renueva la protección, pero los objetos reaccionan una vez por esquiva.
+{
+  const dodges = run.dodges,
+    power = p.power
+  Object.assign(p, { inv: 0, dc: 0, riposte: 0, bag: { [ITEM.jager]: 1, [ITEM.unaMas]: 1 } })
+  shots = []
+  dash()
+  const cooldown = p.dc
+  check(Math.abs(cooldown - 1.2) < 1e-9, 'espera de la esquiva')
+  tickPlayer(0.05)
+  takeBullet()
+  tickPlayer(0.05)
+  check(p.inv < 0.6, 'la protección corre')
+  takeBullet()
+  check(p.inv === 0.6 && run.dodges === dodges + 1, 'se renueva sin contar dos veces')
+  check(Math.abs(p.dc - ((cooldown - 0.05) * 0.45 - 0.05)) < 1e-9, 'Jäger una sola vez')
+  check(p.riposte > 1.6 && !shots.length && p.power === power, 'sin tiros ni energía')
+  p.bag = {}
+  p.riposte = 0
+}
 
 enter(1)
 clearRoom()

@@ -148,7 +148,7 @@ function intercepted(b) {
 }
 
 function takeBullet() {
-  if (p.dash > 0) return counter()
+  if (p.dash > 0) return dodged()
   if (p.inv > 0) return
   if (has(ITEM.bataBob) && !r.soaked) {
     r.soaked = true

@@ -89,7 +89,7 @@ En iPhone, si Safari no permite pantalla completa, usá Compartir → Agregar a 
 
 ### Combate
 
-- El dash se recarga en 1,05 s y podés girar durante el movimiento. Atravesar una bala o un rival es una contra: devuelve tres tiros, da energía y acelera la cadencia.
+- El dash se recarga en 1,2 s y podés girar durante el movimiento. Pasa por balas y rivales sin recibir daño ni hacerlo. Atravesar una bala te protege 0,6 s más, y algunos objetos reaccionan a eso.
 - Con las flechas, los proyectiles heredan parte de tu movimiento: si subís mientras tirás a la derecha, salen un poco hacia arriba. Con mouse o táctil van a donde apuntaste.
 - Las paredes frenan los disparos. Los rombos son balas rápidas y los círculos, lentas.
 - Las flechas en el piso marcan una carga. Si el rival choca, queda aturdido. Las franjas y los círculos se cierran antes del impacto.
@@ -145,7 +145,7 @@ Cada poder carga a su ritmo según lo que vale (`cost` en `heroes.js`). Curació
 
 Fede hace daño en cono con el ataque básico. Si dejás de disparar, la cámara carga: en un segundo la foto pega casi cinco veces más y a los tres llega al tope, seis veces, y congela medio segundo a los enemigos comunes. Su especial acelera las fotos y la carga al doble. Cualquier personaje puede equiparse la Cámara Full Frame y usar R para congelar a los enemigos de toda la sala 3 s y a los jefes 1 s. Recarga en 3 salas o en 2 con Overclock. Se puede volver a usar cada vez que se recarga.
 
-Enzo tira una nota con cada toque. Si mantenés, arma un acorde que sale al soltar: tríada a los 0,8 s y séptima a los 1,6 s. Q cambia de escala, incluso mientras carga. Mayor empuja y borra balas, Menor frena y congela, Blues salta y explota, y Disminuida marca para que el rival reciba 20 % más de daño. Tres acordes seguidos en Disminuida, Blues y Menor duplican el último efecto. Las notas son de una guitarra real y siguen la tonalidad del piso. La energía de objetos y contras no tiene barra: hace que cargue al doble.
+Enzo tira una nota con cada toque. Si mantenés, arma un acorde que sale al soltar: tríada a los 0,8 s y séptima a los 1,6 s. Q cambia de escala, incluso mientras carga. Mayor empuja y borra balas, Menor frena y congela, Blues salta y explota, y Disminuida marca para que el rival reciba 20 % más de daño. Tres acordes seguidos en Disminuida, Blues y Menor duplican el último efecto. Las notas son de una guitarra real y siguen la tonalidad del piso. La energía de los objetos no tiene barra: hace que cargue al doble.
 
 Facu carga la patada en 1,4 s, o 1,12 s con la M4. Hace 5 de daño con un toque y 28 a carga completa. Si erra, tiene que recoger la pelota o llamarla. Al llamarla golpea a los rivales del camino con toda la fuerza de la patada, y se recarga en 8 s.
 

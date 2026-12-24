@@ -15,7 +15,7 @@
     r.traps = []
     r.mobs = []
     r.pending = false
-    Object.assign(p, { x: 352, y: 190, inv: 0, hp: 6, shield: 0, dash: 0, countered: false })
+    Object.assign(p, { x: 352, y: 190, inv: 0, hp: 6, shield: 0, dash: 0, dodged: false })
     spawn(k, 200, 190)
     const e = r.mobs[0]
     e.fire = 0
@@ -58,9 +58,18 @@
   check(r.mobs.filter(q => q.pup).length === 2, 'división')
   hit(r.mobs[1], 999)
   check(r.mobs.length === 3, 'sin recursión')
+  // La esquiva pasa por el rival sin pegarle, sin que le peguen y sin protección extra.
   e = setup(3)
-  hit(e, 999, true)
-  check(r.mobs.length === 1, 'remate')
+  {
+    const { hp } = e,
+      power = p.power
+    Object.assign(p, { x: e.x, y: e.y, dash: 0.1, inv: 0 })
+    brain(e, 0.01)
+    check(e.hp === hp && p.hp === 6 && !p.dodged && p.inv <= 0 && p.power === power, 'atravesar un rival')
+    p.dash = 0
+    brain(e, 0.01)
+    check(p.hp === 5, 'quedarse encima sí duele')
+  }
   e = setup(4)
   spawn(0, 278, 190)
   check(shieldLink(e) === r.mobs[1] && rangedDamage(r.mobs[1], front) < 5, 'enlace')
@@ -72,7 +81,7 @@
   setup(5)
   p.dash = 0.1
   updateTraps(0.02)
-  check(p.countered && !r.traps.length && !bad.length, 'desactivación')
+  check(p.dodged && !r.traps.length && !bad.length, 'desactivación')
   e = setup(7)
   const x = e.x
   p.inv = 10

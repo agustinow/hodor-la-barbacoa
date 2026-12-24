@@ -133,7 +133,7 @@ check(state === 'play' && hasDiceTable(), 'cancelar sin gastar')
   choose(0)
   enter(run.rooms.findIndex(q => q.kind === 'shop'))
   act()
-  choices = r.stock = [ITEM.boletera, ITEM.chumbera, ITEM.guitarra]
+  choices = r.stock = oneOfEach().filter((_, i) => i !== 1)
   const read = (money, at) => {
     p.money = money
     cursor = at

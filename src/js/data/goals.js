@@ -22,7 +22,7 @@ const goals = [
   ['sinFiltro', 'Sin filtro', 'Ganá con Fahrmut.', 'Insignia de Fahrmut'],
   ['servidorEstable', 'Servidor estable', 'Ganá con Sheppard.', 'Insignia de admin'],
   ['creditos', 'Créditos', 'Ganá con Colo.', 'Insignia de experto'],
-  ['elVar', 'Pedí el VAR', 'Hacé diez contras en una partida.', 'Insignia de reflejos'],
+  ['elVar', 'Pedí el VAR', 'Atravesá diez balas en una partida.', 'Insignia de reflejos'],
   ['dobleTurno', 'Doble turno', 'Vencé a los nueve jefes.', 'Insignia del tribunal'],
   ['inventarioLleno', 'Inventario lleno', `Descubrí los ${activeIds.length} objetos.`, 'Archivo completo'],
 ].map(([key, name, task, reward]) => ({ key, name, task, reward }))

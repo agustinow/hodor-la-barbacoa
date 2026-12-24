@@ -43,9 +43,9 @@
     }
     allItems = true
     ok(activeIds.length === new Set(activeIds).size && activeIds.every(i => tiers[loot[i].tier]), 'catálogo')
-    ok(price(0) === 3 && price(3) === 5 && price(4) === 7 && price(5) === 10, 'precios')
+    ok(oneOfEach().map(price).join() === '3,5,7,10', 'precios')
     give(13)
-    ok(price(0) === 1 && price(5) === 8, 'descuento')
+    ok(oneOfEach().map(price).join() === '1,3,5,8', 'descuento')
     fresh(0, 0, 25, 1)
     ok(!linked('Mautone') && !pool().includes(0) && !p.links.Comida, 'copias y consumibles')
     const sets = {
@@ -111,7 +111,10 @@
     ok(has(4) && p.money === 10 && !r.paid && swapId === 38, 'confirmación antes del cobro')
     choose(0)
     resume()
-    ok(!has(4) && has(38) && p.money === 5 && r.paid && run.buys === 1, 'reemplazo cobrado una vez')
+    ok(
+      !has(4) && has(38) && p.money === 10 - price(38) && r.paid && run.buys === 1,
+      'reemplazo cobrado una vez',
+    )
     fresh(23, 22, 55, 1)
     ok(linked('Odella') && slot('Consumible') === 1 && !pool().includes(55), 'creatina pasiva de Odella')
     room()
@@ -217,4 +220,11 @@
   } finally {
     Math.random = random
   }
+}
+
+// Cada rareza tiene de dónde sortear, y la mesa del D20 siempre encuentra un pasivo.
+for (const tier of Object.keys(tiers)) {
+  const ids = activeIds.filter(i => loot[i].tier === tier)
+  check(ids.length >= 4, 'pocos objetos de rareza ' + tier)
+  check(ids.filter(i => loot[i].kind === 'Pasivo').length >= 3, 'pocos pasivos de rareza ' + tier)
 }
